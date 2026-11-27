@@ -12,6 +12,8 @@ services:
         sync: false
       - key: CONTACT_EMAIL
         value: info@hackwork.space
+      - key: BOLLETTE_EMAIL
+        sync: false
       - key: ADMIN_PASSWORD
         sync: false
       - key: NODE_ENV

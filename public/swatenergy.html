@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bolletta a Zero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: poche parole, frasi che pungono. Curiosità, perdita, esclusività.
+   IDEA: la bolletta che arriva a zero, e il conto di una vita di bollette.
+   PICTURE: una bolletta il cui totale scende fino a € 0,00 con il timbro "per sempre".
+   COLOUR/TYPE: palette STEP ONE: viola → magenta, rosa per le parole chiave, arancio d'accento, lavanda. Montserrat.
+   LAYOUT: hero, calcolatore della vita, 3 colpi, 3 passi, modulo corto, 3 FAQ. */
+:root{color-scheme:light dark;
+ --purple:#4a1d7a;--pink:#e5397a;--orange:#ff7a3d;
+ --bg:light-dark(#f8f3fb,#150b22);--ink:light-dark(#2a1240,#f7eefa);--muted:light-dark(#62527a,#bfaed3);
+ --card:light-dark(#fff,#21123a);--line:light-dark(#e8dcf0,#3a2556);
+ --hl:light-dark(#c2286a,#ff6fa3);--head:light-dark(#4a1d7a,#f3e8fb);
+ --grad:linear-gradient(110deg,#4a1d7a,#9b2c86 55%,#e5397a);--grad2:linear-gradient(100deg,#e5397a,#ff7a3d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.6 Montserrat,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.05;text-wrap:balance;margin:0;font-weight:900}
+h2{font-size:clamp(30px,4.4vw,48px);color:var(--head)}
+h2 em,h1 em{font-style:normal;color:var(--hl)}
+p{margin:0}
+.wrap{max-width:1180px;margin:0 auto}
+.band{padding:clamp(48px,7vw,100px) max(5vw,16px)}
+.c{text-align:center}
+.muted{color:var(--muted)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:54px;padding:0 28px;border-radius:999px;border:0;background:var(--grad2);color:#fff;font:800 16px Montserrat,sans-serif;text-decoration:none;cursor:pointer;box-shadow:0 12px 30px -10px rgba(229,57,122,.75);white-space:nowrap}
+.btn:focus-visible,input:focus-visible,summary:focus-visible,.drop:focus-within{outline:3px solid var(--orange);outline-offset:3px}
+nav{position:sticky;top:0;z-index:20;background:rgba(61,23,104,.94);backdrop-filter:blur(10px);color:#fff}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px max(5vw,16px)}
+.logo{font:900 19px Montserrat,sans-serif;white-space:nowrap}.logo em{font-style:normal;color:#ff9cc2}
+nav .btn{min-height:44px;padding:0 18px;font-size:14px}
+/* hero */
+.hero{position:relative;background:radial-gradient(800px 520px at 90% 10%,rgba(229,57,122,.55),transparent 60%),var(--grad);color:#fff;padding-bottom:clamp(110px,11vw,160px)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(28px,5vw,70px);align-items:center}
+.hero h1{font-size:clamp(40px,6vw,76px);letter-spacing:-.02em}
+.hero h1 em{color:#ff9cc2}
+.hero .lead{font-size:clamp(18px,1.7vw,21px);color:#f0dff5;margin:20px 0 30px;max-width:480px}
+.chips{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:22px;font-size:14.5px;color:#f0dff5}
+.chips b{color:#ffb38a}
+.dots{position:absolute;width:84px;height:60px;background:radial-gradient(circle,currentColor 2.2px,transparent 2.6px) 0 0/14px 14px;opacity:.6;pointer-events:none}
+.wave{position:absolute;left:0;right:0;bottom:-1px;width:100%;height:clamp(60px,8vw,120px);display:block}
+.bill{position:relative;background:#fff;color:#2a1240;border-radius:18px;padding:24px;box-shadow:0 40px 80px -30px rgba(0,0,0,.6);transform:rotate(2deg);max-width:420px;margin-inline:auto;width:100%}
+.bill .hd{display:flex;justify-content:space-between;font-size:13px;color:#7a6b84;border-bottom:1px dashed #dccbe6;padding-bottom:12px}
+.bill .row{display:flex;justify-content:space-between;padding:9px 0;font-size:15px;border-bottom:1px solid #efe4f4}
+.bill .row b{white-space:nowrap;font-variant-numeric:tabular-nums}
+.tot{display:flex;justify-content:space-between;align-items:center;margin-top:16px;gap:10px}
+.tot span:first-child{color:#7a6b84;font-size:14px}
+#num{font:900 clamp(36px,4vw,46px) Montserrat,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--purple)}
+#num.zero{color:#e5397a}
+.stamp{position:absolute;right:-10px;bottom:-30px;transform:rotate(-8deg) scale(.6);opacity:0;background:var(--grad2);color:#fff;font:900 22px Montserrat,sans-serif;padding:10px 20px;border-radius:14px;box-shadow:0 14px 30px -10px rgba(229,57,122,.8);transition:.4s cubic-bezier(.3,1.6,.5,1);white-space:nowrap}
+.stamp.on{opacity:1;transform:rotate(-8deg) scale(1)}
+.sample{font-size:12.5px;color:#f1dcf0;text-align:center;margin-top:46px}
+/* ticker */
+.ticker{background:var(--grad2);color:#fff;overflow:hidden;white-space:nowrap;font:800 17px Montserrat,sans-serif;padding:15px 0}
+.ticker div{display:inline-block;animation:run 40s linear infinite}
+.ticker span{margin:0 24px}.ticker span:after{content:"✦";margin-left:48px;opacity:.7}
+@keyframes run{to{transform:translateX(-50%)}}
+/* calcolatore */
+.calc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center;margin-top:36px;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:clamp(22px,4vw,44px)}
+.sl{display:grid;gap:8px;margin-bottom:26px}
+.sl div{display:flex;justify-content:space-between;font-weight:700}
+.sl output{color:var(--hl);font-weight:900;font-size:20px;white-space:nowrap}
+input[type=range]{width:100%;accent-color:#e5397a;height:32px}
+.life{text-align:center}
+.life small{display:block;font-weight:700;color:var(--muted)}
+#life{display:block;font:900 clamp(46px,7vw,84px)/1 Montserrat,sans-serif;color:var(--head);margin:10px 0;font-variant-numeric:tabular-nums;white-space:nowrap}
+.life p{font:800 20px/1.3 Montserrat,sans-serif;color:var(--hl);margin:6px auto 16px;max-width:420px;text-wrap:balance}
+.pas{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.pas button{min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:700 14.5px Montserrat,sans-serif;cursor:pointer}
+.ic{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-3px;margin-right:7px}
+.ic.big{width:22px;height:22px;vertical-align:-4px}
+.pas button{display:inline-flex;align-items:center}
+.sl label{display:inline-flex;align-items:center}
+.sl .ic{color:var(--hl)}
+.files span{display:inline-flex;align-items:center}
+.pas button[aria-checked=true]{background:var(--grad);color:#fff;border-color:transparent}
+.pas button:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.eq{margin:18px 0 22px;font:800 20px Montserrat,sans-serif;color:var(--head)}
+.eq b{font-size:40px;font-weight:900;color:var(--hl);font-variant-numeric:tabular-nums}
+/* colpi */
+.hits{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:34px}
+.hit{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px;font:800 21px/1.25 Montserrat,sans-serif;color:var(--head)}
+.hit em{font-style:normal;color:var(--hl)}
+.hit:after{content:"";display:block;width:34px;height:3px;border-radius:3px;background:var(--pink);margin-top:14px}
+/* passi */
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:34px}
+.step{display:flex;gap:14px;align-items:center;font-weight:700;font-size:17px}
+.step b{flex:none;width:48px;height:48px;border-radius:50%;background:var(--grad);color:#fff;display:grid;place-items:center;font-size:19px;font-weight:900}
+/* modulo */
+.dark{background:var(--grad);color:#fff}
+.dark h2{color:#fff}.dark h2 em{color:#ff9cc2}
+.formband .wrap{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(28px,5vw,70px);align-items:center}
+.formband .lead{font-size:18px;color:#f0dff5;margin-top:16px}
+form{background:var(--card);color:var(--ink);border-radius:22px;padding:clamp(22px,3vw,32px);box-shadow:0 40px 80px -40px rgba(0,0,0,.6);display:grid;gap:14px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+label{display:grid;gap:6px;font-weight:700;font-size:14px}
+input[type=text],input[type=tel]{font:500 16px Montserrat,sans-serif;min-height:52px;padding:0 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg label{display:block}
+.seg input{position:absolute;opacity:0;width:1px;height:1px}
+.seg span{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid var(--line);cursor:pointer;font-weight:700}
+.seg input:checked+span{background:var(--grad);border-color:transparent;color:#fff}
+.seg input:focus-visible+span{outline:3px solid var(--orange);outline-offset:2px}
+.drop{position:relative;border:2px dashed var(--hl);border-radius:16px;padding:22px 16px;text-align:center;cursor:pointer;background:light-dark(#fdf0f6,#2a1435)}
+.drop.over{background:light-dark(#fbe0ec,#3a1a48)}
+.drop input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.drop strong{display:block;font-weight:900;font-size:17px;color:var(--hl)}
+.drop small{color:var(--muted)}
+.files{display:grid;gap:6px;font-size:13px;margin-top:8px}
+.files span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.drop.has{border-style:solid;background:light-dark(#f7e6f0,#33163f)}
+.files div{display:flex;justify-content:space-between;gap:10px;padding:8px 12px;border-radius:10px;background:var(--bg)}
+.files button{border:0;background:none;color:var(--hl);font-weight:800;cursor:pointer;min-height:28px}
+.check{display:flex;gap:10px;align-items:flex-start;font-weight:500;font-size:13.5px;color:var(--muted)}
+.check input{width:22px;height:22px;flex:none;margin-top:1px;accent-color:#e5397a}
+.check a{color:inherit}
+.err{color:var(--hl);font-size:14px;font-weight:700;min-height:1em}
+.ok{display:none;text-align:center;padding:30px 10px;background:var(--card);color:var(--ink);border-radius:22px}
+.ok p:first-of-type{font:900 30px Montserrat,sans-serif;margin:8px 0;color:var(--head)}
+/* faq */
+.faq{max-width:820px}
+details{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:16px;align-items:center;min-height:60px;font-weight:800;font-size:18px;color:var(--head)}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"+";font-size:26px;color:var(--hl);flex:none}
+details[open] summary:after{content:"–"}
+details p{color:var(--muted);padding:0 0 18px}
+footer{font-size:13px;padding:30px max(5vw,16px);background:#3d1768;color:#d9c7e6}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
+@media(max-width:860px){.hero .wrap,.calc,.formband .wrap{grid-template-columns:minmax(0,1fr)}.hits,.steps{grid-template-columns:minmax(0,1fr)}.dots{display:none}}
+@media(max-width:520px){.two{grid-template-columns:minmax(0,1fr)}.logo{font-size:16px}.stamp{right:4px;font-size:19px}.bill{transform:rotate(1deg)}}
+@media(prefers-reduced-motion:reduce){.ticker div{animation:none}html{scroll-behavior:auto}.stamp{transition:none}}
+</style>
+</head>
+<body>
+<nav><div class="wrap">
+ <span class="logo">Bolletta a <em>Zero</em></span>
+ <a class="btn" href="#analisi">Analisi gratuita</a>
+</div></nav>
+
+<header class="hero band">
+ <span class="dots" style="top:28px;right:5vw;color:#fff"></span>
+ <span class="dots" style="bottom:160px;right:46%;color:#ff9cc2"></span>
+ <div class="wrap">
+  <div>
+   <h1>Hai mai visto una bolletta a <em>zero</em>? Per sempre.</h1>
+   <p class="lead">Esiste. In pochi lo sanno. Mandaci la tua bolletta e ti mostriamo come arrivarci.</p>
+   <a class="btn" href="#analisi">Voglio la mia bolletta a zero</a>
+   <div class="chips"><span><b>✓</b> Gratis</span><span><b>✓</b> Senza impegno</span><span><b>✓</b> Risposta in 24 ore</span></div>
+  </div>
+  <div>
+   <div class="bill" aria-label="Bolletta d'esempio che scende a zero">
+    <div class="hd"><span>Bolletta luce e gas</span><span>Mese corrente</span></div>
+    <div class="row"><span>Energia e gas</span><b id="r1">€ 96,40</b></div>
+    <div class="row"><span>Trasporto e oneri</span><b id="r2">€ 46,00</b></div>
+    <div class="row"><span>Imposte e IVA</span><b id="r3">€ 22,10</b></div>
+    <div class="tot"><span>Totale da pagare</span><span id="num">€ 164,50</span></div>
+    <div class="stamp" id="stamp">per sempre ✓</div>
+   </div>
+   <p class="sample">Esempio illustrativo</p>
+  </div>
+ </div>
+ <svg class="wave" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0 70 C 240 10 480 10 720 55 S 1200 120 1440 40 L1440 120 L0 120Z" fill="#ff7a3d" opacity=".9"/><path d="M0 85 C 260 30 500 35 740 72 S 1200 125 1440 62 L1440 120 L0 120Z" fill="var(--bg)"/></svg>
+</header>
+
+<div class="ticker" aria-hidden="true"><div id="tick"></div></div>
+
+<section class="band" id="calcolo"><div class="wrap">
+ <h2 class="c">Quanto paghi di bollette <em>in tutta la tua vita?</em></h2>
+ <div class="calc">
+  <div>
+   <div class="sl"><div><label for="ml"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>Luce al mese</label><output id="mlo">€ 80</output></div><input id="ml" type="range" min="0" max="400" step="5" value="80"></div>
+   <div class="sl"><div><label for="mg"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.4-.5-2-1-3-1.1-2.1-.2-4.1 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.2.4-2.3 1-3.4.3 1.5 1.3 2.9 2.5 2.9z"/></svg>Gas al mese</label><output id="mgo">€ 70</output></div><input id="mg" type="range" min="0" max="400" step="5" value="70"></div>
+   <div class="sl"><div><label for="a">La tua età</label><output id="ao">35 anni</output></div><input id="a" type="range" min="18" max="75" step="1" value="35"></div>
+   <p class="muted" style="font-size:13px">Stima a prezzi di oggi, fino a 85 anni. Senza contare i rincari.</p>
+  </div>
+  <div class="life">
+   <small>Nei prossimi <span id="yy">50</span> anni pagherai circa</small>
+   <span id="life">€ 90.000</span>
+   <p>E se li usassi per le tue passioni, invece che per l’energia?</p>
+   <div class="pas" id="pas" role="radiogroup" aria-label="Le tue passioni"></div>
+   <div class="eq"><b id="eqn">91</b> <span id="eqt">viaggi da sogno</span></div>
+   <a class="btn" href="#analisi">Voglio la mia bolletta a zero</a>
+  </div>
+ </div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+ <div class="hits">
+  <div class="hit">Lo sconto di benvenuto finisce. <em>La bolletta no.</em></div>
+  <div class="hit">Fino al <em>+51%</em> sulla luce indicizzata a fine 2026.*</div>
+  <div class="hit">Il gas potrebbe restare caro <em>anche nel 2027.</em>*</div>
+ </div>
+ <p class="muted" style="font-size:12.5px;margin-top:14px">* Stime Facile.it, novembre 2026; nota Istat, 11 novembre 2026.</p>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+ <h2 class="c">Non è uno sconto. <em>È un metodo.</em></h2>
+ <div class="steps">
+  <div class="step"><b>1</b>Ci mandi la bolletta</div>
+  <div class="step"><b>2</b>Ti mostriamo quanto risparmi</div>
+  <div class="step"><b>3</b>Ogni amico che porti la abbassa, fino a zero</div>
+ </div>
+</div></section>
+
+<section class="band dark formband" id="analisi"><div class="wrap">
+ <div>
+  <h2>La tua bolletta a zero <em>parte da qui.</em></h2>
+  <p class="lead">30 secondi. Ti richiamiamo noi, una volta sola.</p>
+ </div>
+ <div>
+  <form id="f" novalidate>
+   <div class="two">
+    <label>Nome<input type="text" id="nome" name="nome" autocomplete="name"></label>
+    <label>Telefono / WhatsApp<input type="tel" id="tel" name="telefono" autocomplete="tel" inputmode="tel"></label>
+   </div>
+   <div class="two">
+    <div><div class="drop" data-k="luce">
+     <input type="file" accept="image/*,application/pdf" multiple aria-label="Carica la bolletta della luce">
+     <strong><svg class="ic big" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>Bolletta luce</strong><small>Foto o PDF</small>
+    </div><div class="files" data-l="luce"></div></div>
+    <div><div class="drop" data-k="gas">
+     <input type="file" accept="image/*,application/pdf" multiple aria-label="Carica la bolletta del gas">
+     <strong><svg class="ic big" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.4-.5-2-1-3-1.1-2.1-.2-4.1 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.2.4-2.3 1-3.4.3 1.5 1.3 2.9 2.5 2.9z"/></svg>Bolletta gas</strong><small>Foto o PDF</small>
+    </div><div class="files" data-l="gas"></div></div>
+   </div>
+   <label class="check"><input type="checkbox" id="privacy"><span>Accetto l’<a href="#analisi">informativa privacy</a> per ricevere l’analisi.</span></label>
+   <label class="check"><input type="checkbox" id="mkt"><span>Accetto di ricevere offerte su luce e gas (facoltativo).</span></label>
+   <p class="err" id="err" role="alert"></p>
+   <button class="btn" type="submit" id="send">Voglio la mia analisi gratuita</button>
+  </form>
+  <div class="ok" id="ok" role="status" aria-live="polite">
+   <div style="font-size:44px">✓</div>
+   <p>Ricevuta!</p>
+   <p class="muted">Ti contattiamo entro 24 ore.</p>
+  </div>
+ </div>
+</div></section>
+
+<section class="band"><div class="wrap faq">
+ <h2 style="margin-bottom:18px">Domande veloci</h2>
+ <details><summary>Quanto costa?</summary><p>Niente. L’analisi è gratis e senza impegno.</p></details>
+ <details><summary>Resto senza luce o gas durante il cambio?</summary><p>No. Cambia solo chi ti manda la bolletta: contatore e fornitura restano gli stessi, senza interruzioni.</p></details>
+ <details><summary>Come arriva davvero a zero?</summary><p><a href="#analisi" style="color:var(--hl);font-weight:800">Scoprilo →</a></p></details>
+</div></section>
+
+
+<script>
+{
+/* Dove arrivano le bollette: URL del servizio moduli (Formspree, Google Apps Script…). Vuoto = anteprima. */
+const ENDPOINT='/api/bolletta';
+const eur=n=>'€ '+n.toLocaleString('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2});
+const eur0=n=>'€ '+Math.round(n).toLocaleString('it-IT');
+
+const tk=['Hai mai visto una bolletta a zero?','Lo sconto finisce. La bolletta no.','Quanto hai già pagato quest’anno?','Il prezzo bloccato? Bloccato per loro.','E se ci fosse un altro modo?'];
+document.getElementById('tick').innerHTML=[...tk,...tk].map(t=>`<span>${t}</span>`).join('');
+
+/* bolletta che scende a zero */
+const num=document.getElementById('num'),stamp=document.getElementById('stamp'),rows=[['r1',96.4],['r2',46],['r3',22.1]];
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const fin=()=>{num.textContent=eur(0);num.classList.add('zero');rows.forEach(([id])=>document.getElementById(id).textContent=eur(0));stamp.classList.add('on')};
+if(still)fin();else{let t0=null;const D=2200;const go=t=>{if(!t0)t0=t;const k=Math.min(1,(t-t0)/D),e=1-Math.pow(1-k,3);
+ num.textContent=eur(164.5*(1-e));rows.forEach(([id,v])=>document.getElementById(id).textContent=eur(v*(1-e)));
+ if(k<1)requestAnimationFrame(go);else fin()};setTimeout(()=>requestAnimationFrame(go),900)}
+
+/* calcolatore vita */
+const ml=document.getElementById('ml'),mg=document.getElementById('mg'),a=document.getElementById('a');let life=0;
+const calc=()=>{const yrs=Math.max(10,85-+a.value);life=(+ml.value+ +mg.value)*12*yrs;
+ document.getElementById('mlo').textContent='€ '+ml.value;document.getElementById('mgo').textContent='€ '+mg.value;document.getElementById('ao').textContent=a.value+' anni';
+ document.getElementById('yy').textContent=yrs;document.getElementById('life').textContent=eur0(life)};
+const ICONS={"plane": "<path d=\"M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z\"/>", "car": "<path d=\"M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9L18 10l-2.7-3.6A2 2 0 0 0 13.7 5.6H8.3a2 2 0 0 0-1.7.9L4 10l-1.5.6C1.7 11 1 11.7 1 12.6V16c0 .6.4 1 1 1h2\"/><circle cx=\"7\" cy=\"17\" r=\"2\"/><circle cx=\"17\" cy=\"17\" r=\"2\"/><path d=\"M9 17h6\"/>", "moto": "<circle cx=\"5.5\" cy=\"17\" r=\"3.5\"/><circle cx=\"18.5\" cy=\"17\" r=\"3.5\"/><path d=\"M15 6h2l3 11\"/><path d=\"M5.5 17 9 11h7l-3 6H5.5\"/><path d=\"M9 11 8 8H5\"/>", "food": "<path d=\"M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2\"/><path d=\"M7 2v20\"/><path d=\"M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3zm0 0v7\"/>", "music": "<path d=\"M9 18V5l12-2v13\"/><circle cx=\"6\" cy=\"18\" r=\"3\"/><circle cx=\"18\" cy=\"16\" r=\"3\"/>", "home": "<path d=\"M3 10.5 12 3l9 7.5\"/><path d=\"M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5\"/>", "bolt": "<path d=\"M13 2 3 14h9l-1 8 10-12h-9l1-8z\"/>", "flame": "<path d=\"M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.4-.5-2-1-3-1.1-2.1-.2-4.1 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.2.4-2.3 1-3.4.3 1.5 1.3 2.9 2.5 2.9z\"/>", "file": "<path d=\"M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z\"/><path d=\"M14 2v6h6\"/>"};
+const IC=k=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICONS[k]}</svg>`;
+const pas=[['plane','Viaggi',2000,'viaggi da sogno','viaggio da sogno'],['car','Auto',25000,'auto nuove','auto nuova'],['moto','Moto',12000,'moto nuove','moto nuova'],['food','Cene fuori',80,'cene per due','cena per due'],['music','Concerti',90,'concerti','concerto'],['home','Casa',30000,'anticipi per una casa','anticipo per una casa']];
+let sel=0;const pb=document.getElementById('pas');
+pb.innerHTML=pas.map((p,i)=>`<button type="button" role="radio" aria-checked="${i===0}" data-i="${i}">${IC(p[0])}${p[1]}</button>`).join('');
+const eq=()=>{const p=pas[sel],n=Math.floor(life/p[2]);document.getElementById('eqn').textContent=n.toLocaleString('it-IT');document.getElementById('eqt').textContent=n===1?p[4]:p[3]};
+pb.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;sel=+b.dataset.i;pb.querySelectorAll('button').forEach(x=>x.setAttribute('aria-checked',x===b));eq()});
+ml.addEventListener('input',()=>{calc();eq()});mg.addEventListener('input',()=>{calc();eq()});a.addEventListener('input',()=>{calc();eq()});calc();eq();
+
+/* upload: due spazi, luce e gas */
+const err=document.getElementById('err');
+const files={luce:[],gas:[]};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const render=k=>{document.querySelector(`.files[data-l=${k}]`).innerHTML=files[k].map((f,i)=>`<div><span>${IC('file')}${esc(f.name)}</span><button type="button" data-k="${k}" data-i="${i}">Rimuovi</button></div>`).join('');document.querySelector(`.drop[data-k=${k}]`).classList.toggle('has',files[k].length>0)};
+const add=(k,fl)=>{err.textContent='';for(const f of fl){if(f.size>8388608){err.textContent='File troppo grande (max 8 MB).';continue}if(files[k].length<4)files[k].push(f)}render(k)};
+document.querySelectorAll('.drop').forEach(dz=>{const k=dz.dataset.k,inp=dz.querySelector('input');
+ inp.addEventListener('change',()=>{add(k,inp.files);inp.value=''});
+ ['dragenter','dragover'].forEach(e=>dz.addEventListener(e,ev=>{ev.preventDefault();dz.classList.add('over')}));
+ ['dragleave','drop'].forEach(e=>dz.addEventListener(e,ev=>{ev.preventDefault();dz.classList.remove('over')}));
+ dz.addEventListener('drop',ev=>add(k,ev.dataTransfer.files))});
+document.querySelectorAll('.files').forEach(l=>l.addEventListener('click',ev=>{const b=ev.target.closest('button');if(b){files[b.dataset.k].splice(+b.dataset.i,1);render(b.dataset.k)}}));
+
+/* invio */
+const form=document.getElementById('f'),send=document.getElementById('send');
+form.addEventListener('submit',async ev=>{
+ ev.preventDefault();err.textContent='';
+ const tel=form.telefono.value.replace(/\s/g,'');
+ if(form.nome.value.trim().length<2)return err.textContent='Scrivi il tuo nome.';
+ if(!/^\+?\d{8,14}$/.test(tel))return err.textContent='Controlla il telefono.';
+ if(!files.luce.length&&!files.gas.length)return err.textContent='Carica almeno una bolletta, luce o gas.';
+ if(!document.getElementById('privacy').checked)return err.textContent='Serve il consenso privacy.';
+ const d=new FormData(form);files.luce.forEach((f,i)=>d.append('bolletta_luce_'+(i+1),f));files.gas.forEach((f,i)=>d.append('bolletta_gas_'+(i+1),f));
+ d.append('luce_mese',ml.value);d.append('gas_mese',mg.value);d.append('eta',a.value);d.append('spesa_vita',Math.round(life));d.append('passione',pas[sel][1]);
+ d.append('consenso_marketing',document.getElementById('mkt').checked?'sì':'no');d.append('inviato',new Date().toISOString());
+ send.disabled=true;send.textContent='Invio…';
+ try{if(ENDPOINT){const r=await fetch(ENDPOINT,{method:'POST',body:d,headers:{Accept:'application/json'}});if(!r.ok)throw 0}
+  form.style.display='none';document.getElementById('ok').style.display='block'}
+ catch(e){err.textContent='Invio non riuscito, riprova.';send.disabled=false;send.textContent='Voglio la mia analisi gratuita'}
+});
+}
+</script>
+</body>
+</html>

@@ -4,6 +4,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const { Resend } = require('resend');
+const multer = require('multer');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -28,6 +29,12 @@ app.use((req, res, next) => {
   if (req.path.startsWith('/wp-') || /^\/20\d\d\//.test(req.path)) return res.redirect(301, '/blog');
   // /pagina/ → /pagina
   if (req.path.length > 1 && req.path.endsWith('/')) return res.redirect(301, req.path.slice(0, -1) + (req.url.slice(req.path.length) || ''));
+  next();
+});
+
+// ─── SWAT Energy: sottodominio swatenergy.hackwork.space → landing Bolletta a Zero ───
+app.use((req, res, next) => {
+  if (req.hostname && req.hostname.startsWith('swatenergy.') && req.path === '/') return res.sendFile(path.join(__dirname, 'public', 'swatenergy.html'));
   next();
 });
 
@@ -111,6 +118,57 @@ app.post('/api/contact', async (req, res) => {
     await sendContactEmail(c);
   } catch (e) {
     console.error('Email Resend:', e.message);
+  }
+  res.json({ ok: true });
+});
+
+// ─── SWAT Energy: raccolta bollette luce e gas (landing /swatenergy) ───
+const BOLLETTE_FILE = path.join(DATA_DIR, 'bollette.json');
+const BOLLETTE_EMAIL = process.env.BOLLETTE_EMAIL || CONTACT_EMAIL;
+const uploadBollette = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 8 * 1024 * 1024, files: 6, fields: 30 },
+  fileFilter: (req, f, cb) => cb(null, /^(image\/|application\/pdf)/.test(f.mimetype)),
+});
+app.post('/api/bolletta', (req, res, next) => uploadBollette.any()(req, res, (err) => err ? res.status(400).json({ error: 'File non valido o troppo grande (max 8 MB).' }) : next()), async (req, res) => {
+  const b = req.body || {};
+  const ip = (req.headers['x-forwarded-for'] || req.ip || '').split(',')[0].trim();
+  const now = Date.now();
+  const hits = (recent.get('b:' + ip) || []).filter((t) => now - t < 10 * 60e3);
+  if (hits.length >= 5) return res.status(429).json({ error: 'Troppe richieste, riprova tra qualche minuto.' });
+  recent.set('b:' + ip, [...hits, now]);
+  const clip = (v, n) => String(v || '').trim().slice(0, n);
+  const files = req.files || [];
+  const L = {
+    id: crypto.randomUUID(), data: new Date().toISOString(),
+    nome: clip(b.nome, 120), telefono: clip(b.telefono, 40),
+    luce_mese: clip(b.luce_mese, 10), gas_mese: clip(b.gas_mese, 10), eta: clip(b.eta, 4),
+    spesa_vita: clip(b.spesa_vita, 12), passione: clip(b.passione, 40), consenso_marketing: clip(b.consenso_marketing, 4),
+    file_luce: files.filter((f) => f.fieldname.startsWith('bolletta_luce')).length,
+    file_gas: files.filter((f) => f.fieldname.startsWith('bolletta_gas')).length,
+  };
+  if (!L.nome || !/^\+?\d{8,14}$/.test(L.telefono.replace(/\s/g, '')) || !files.length) return res.status(400).json({ error: 'Nome, telefono e almeno una bolletta sono obbligatori.' });
+  try { const all = (() => { try { return JSON.parse(fs.readFileSync(BOLLETTE_FILE, 'utf8')); } catch { return []; } })(); all.unshift(L); fs.mkdirSync(DATA_DIR, { recursive: true }); fs.writeFileSync(BOLLETTE_FILE, JSON.stringify(all, null, 2)); } catch (e) { console.error('Salvataggio bolletta:', e.message); }
+  try {
+    if (!process.env.RESEND_API_KEY) throw new Error('RESEND_API_KEY mancante');
+    const resend = new Resend(process.env.RESEND_API_KEY);
+    const row = (k, v) => v ? `<tr><td style="padding:7px 0;font-size:12px;color:#888;width:170px">${k}</td><td style="padding:7px 0">${esc(v)}</td></tr>` : '';
+    const { error } = await resend.emails.send({
+      from: process.env.RESEND_FROM || 'HackWork <noreply@hackwork.space>',
+      to: BOLLETTE_EMAIL,
+      subject: `[Bolletta a Zero] ${L.nome} · ${L.telefono}`,
+      html: `<div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;color:#2a1240">
+        <div style="background:linear-gradient(110deg,#4a1d7a,#e5397a);padding:20px 28px;border-radius:12px 12px 0 0;color:#fff"><b style="font-size:20px">Nuova bolletta</b><br><small>Bolletta a Zero · SWAT Energy</small></div>
+        <div style="border:1px solid #eee;border-top:none;padding:24px 28px;border-radius:0 0 12px 12px"><table style="width:100%;border-collapse:collapse">
+        ${row('NOME', L.nome)}${row('TELEFONO', L.telefono)}${row('LUCE AL MESE', L.luce_mese && '€ ' + L.luce_mese)}${row('GAS AL MESE', L.gas_mese && '€ ' + L.gas_mese)}
+        ${row('ETÀ', L.eta)}${row('SPESA NELLA VITA', L.spesa_vita && '€ ' + Number(L.spesa_vita).toLocaleString('it-IT'))}${row('PASSIONE', L.passione)}
+        ${row('BOLLETTE', `luce: ${L.file_luce} · gas: ${L.file_gas}`)}${row('CONSENSO MARKETING', L.consenso_marketing)}</table></div></div>`,
+      attachments: files.map((f, i) => ({ filename: `${f.fieldname}${path.extname(f.originalname) || (f.mimetype === 'application/pdf' ? '.pdf' : '.jpg')}`, content: f.buffer })),
+    });
+    if (error) throw new Error(error.message || JSON.stringify(error));
+  } catch (e) {
+    console.error('Email bolletta:', e.message);
+    return res.status(502).json({ error: 'Invio non riuscito, riprova.' });
   }
   res.json({ ok: true });
 });
