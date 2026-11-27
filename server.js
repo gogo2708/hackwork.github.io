@@ -124,7 +124,7 @@ app.post('/api/contact', async (req, res) => {
 
 // ─── SWAT Energy: raccolta bollette luce e gas (landing /swatenergy) ───
 const BOLLETTE_FILE = path.join(DATA_DIR, 'bollette.json');
-const BOLLETTE_EMAIL = process.env.BOLLETTE_EMAIL || CONTACT_EMAIL;
+const BOLLETTE_EMAIL = process.env.BOLLETTE_EMAIL || 'georgefouad08@gmail.com';
 const uploadBollette = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: 8 * 1024 * 1024, files: 6, fields: 30 },
