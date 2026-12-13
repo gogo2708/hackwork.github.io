@@ -202,8 +202,8 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
  <div class="qwrap">
    <form class="qf" id="qf" novalidate>
     <p class="qt">Vuoi portarla a zero? Ti richiamiamo gratis</p>
-    <input type="text" name="nome" placeholder="Nome" autocomplete="name" aria-label="Nome">
-    <input type="tel" name="telefono" placeholder="Telefono / WhatsApp" autocomplete="tel" inputmode="tel" aria-label="Telefono">
+    <input type="tel" name="telefono" placeholder="Il tuo numero (anche WhatsApp)" autocomplete="tel" inputmode="tel" aria-label="Telefono">
+    <input type="text" name="nome" placeholder="Nome (facoltativo)" autocomplete="name" aria-label="Nome">
     <label class="qc"><input type="checkbox" name="privacy"><span>Accetto l’informativa privacy per essere ricontattato</span></label>
     <p class="qe" role="alert"></p>
     <button class="btn" type="submit">Richiamami gratis</button>
@@ -341,13 +341,13 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 
 /* modulo rapido in cima */
 {const qf=document.getElementById('qf'),qe=qf.querySelector('.qe');
-qf.addEventListener('focusin',()=>T1('inizia_modulo'));
+qf.addEventListener('focusin',()=>T1('inizia_modulo'));qf.addEventListener('input',()=>T1('inizia_modulo'));
 qf.addEventListener('submit',async ev=>{ev.preventDefault();qe.textContent='';T('invio_tentato',{rapido:1});
  const nome=qf.nome.value.trim(),tel=qf.telefono.value.replace(/[\s.\-()\/]/g,'').replace(/^00/,'+');
- if(nome.length<2){qe.textContent='Scrivi il tuo nome.';return T('errore_nome')}
- if(!/^\+?\d{6,15}$/.test(tel)){qe.textContent='Controlla il numero di telefono.';return T('errore_telefono')}
- if(!qf.privacy.checked){qe.textContent='Spunta la casella della privacy per inviare.';return T('errore_privacy')}
- const d=new FormData();d.append('nome',nome);d.append('telefono',tel);d.append('sessione',SID);d.append('consenso_marketing','no');d.append('passione','modulo rapido');
+ if(!tel){qe.textContent='Scrivi il tuo numero: ti richiamiamo noi.';qf.telefono.focus();return T('errore_vuoto')}
+ if(!/^\+?\d{6,15}$/.test(tel)){qe.textContent='Controlla il numero di telefono.';qf.telefono.focus();return T('errore_telefono')}
+ if(!qf.privacy.checked){qe.textContent='Spunta la casella qui sopra per inviare.';qf.privacy.focus();return T('errore_privacy')}
+ const d=new FormData();d.append('nome',nome.length>1?nome:'Senza nome');d.append('telefono',tel);d.append('sessione',SID);d.append('consenso_marketing','no');d.append('passione','modulo rapido');
  const b=qf.querySelector('button');b.disabled=true;b.textContent='Invio…';
  try{const r=await fetch(ENDPOINT,{method:'POST',body:d,headers:{Accept:'application/json'}});if(!r.ok)throw 0;T('inviato',{rapido:1});qf.style.display='none';document.getElementById('qok').style.display='block'}
  catch(e){T('invio_fallito');qe.textContent='Invio non riuscito, riprova.';b.disabled=false;b.textContent='Richiamami gratis'}
