@@ -125,6 +125,9 @@ app.post('/api/contact', async (req, res) => {
 // ─── SWAT Energy: raccolta bollette luce e gas (landing /swatenergy) ───
 const BOLLETTE_FILE = path.join(DATA_DIR, 'bollette.json');
 const BOLLETTE_EMAIL = process.env.BOLLETTE_EMAIL || 'georgefouad08@gmail.com';
+const BOLLETTE_DIR = path.join(DATA_DIR, 'bollette');
+const readBollette = () => { try { return JSON.parse(fs.readFileSync(BOLLETTE_FILE, 'utf8')); } catch { return []; } };
+let ultimoErroreEmail = null;
 const uploadBollette = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: 8 * 1024 * 1024, files: 6, fields: 30 },
@@ -148,12 +151,19 @@ app.post('/api/bolletta', (req, res, next) => uploadBollette.any()(req, res, (er
     file_gas: files.filter((f) => f.fieldname.startsWith('bolletta_gas')).length,
   };
   if (!L.nome || !/^\+?\d{8,14}$/.test(L.telefono.replace(/\s/g, '')) || !files.length) return res.status(400).json({ error: 'Nome, telefono e almeno una bolletta sono obbligatori.' });
-  try { const all = (() => { try { return JSON.parse(fs.readFileSync(BOLLETTE_FILE, 'utf8')); } catch { return []; } })(); all.unshift(L); fs.mkdirSync(DATA_DIR, { recursive: true }); fs.writeFileSync(BOLLETTE_FILE, JSON.stringify(all, null, 2)); } catch (e) { console.error('Salvataggio bolletta:', e.message); }
+  // 1) salva sempre il contatto e i file sul server, così non si perde nulla anche se l'email non parte
+  let saved = false;
+  const safe = (n) => String(n).replace(/[^\w.\-]+/g, '_').slice(-80);
+  try {
+    const dir = path.join(BOLLETTE_DIR, L.id); fs.mkdirSync(dir, { recursive: true });
+    L.files = files.map((f, i) => { const name = `${f.fieldname}_${i + 1}_${safe(f.originalname || 'file')}`; fs.writeFileSync(path.join(dir, name), f.buffer); return name; });
+    const all = readBollette(); all.unshift(L); fs.mkdirSync(DATA_DIR, { recursive: true }); fs.writeFileSync(BOLLETTE_FILE, JSON.stringify(all, null, 2)); saved = true;
+  } catch (e) { console.error('Salvataggio bolletta:', e.message); }
   try {
     if (!process.env.RESEND_API_KEY) throw new Error('RESEND_API_KEY mancante');
     const resend = new Resend(process.env.RESEND_API_KEY);
     const row = (k, v) => v ? `<tr><td style="padding:7px 0;font-size:12px;color:#888;width:170px">${k}</td><td style="padding:7px 0">${esc(v)}</td></tr>` : '';
-    const { error } = await resend.emails.send({
+    const send = (withFiles) => resend.emails.send({
       from: process.env.RESEND_FROM || 'HackWork <noreply@hackwork.space>',
       to: BOLLETTE_EMAIL,
       subject: `[Bolletta a Zero] ${L.nome} · ${L.telefono}`,
@@ -162,15 +172,41 @@ app.post('/api/bolletta', (req, res, next) => uploadBollette.any()(req, res, (er
         <div style="border:1px solid #eee;border-top:none;padding:24px 28px;border-radius:0 0 12px 12px"><table style="width:100%;border-collapse:collapse">
         ${row('NOME', L.nome)}${row('TELEFONO', L.telefono)}${row('LUCE AL MESE', L.luce_mese && '€ ' + L.luce_mese)}${row('GAS AL MESE', L.gas_mese && '€ ' + L.gas_mese)}
         ${row('ETÀ', L.eta)}${row('SPESA NELLA VITA', L.spesa_vita && '€ ' + Number(L.spesa_vita).toLocaleString('it-IT'))}${row('PASSIONE', L.passione)}
-        ${row('BOLLETTE', `luce: ${L.file_luce} · gas: ${L.file_gas}`)}${row('CONSENSO MARKETING', L.consenso_marketing)}</table></div></div>`,
-      attachments: files.map((f, i) => ({ filename: `${f.fieldname}${path.extname(f.originalname) || (f.mimetype === 'application/pdf' ? '.pdf' : '.jpg')}`, content: f.buffer })),
+        ${row('BOLLETTE', `luce: ${L.file_luce} · gas: ${L.file_gas} · anche su hackwork.space/admin/bollette`)}${row('CONSENSO MARKETING', L.consenso_marketing)}</table></div></div>`,
+      ...(withFiles ? { attachments: files.map((f, i) => ({ filename: `${f.fieldname}_${i + 1}${path.extname(f.originalname || '') || (f.mimetype === 'application/pdf' ? '.pdf' : '.jpg')}`, content: f.buffer })) } : {}),
     });
+    let { error } = await send(true);
+    if (error) { console.error('Email bolletta con allegati:', error.message || JSON.stringify(error)); ({ error } = await send(false)); }
     if (error) throw new Error(error.message || JSON.stringify(error));
+    ultimoErroreEmail = null;
   } catch (e) {
+    ultimoErroreEmail = { data: new Date().toISOString(), errore: e.message };
     console.error('Email bolletta:', e.message);
-    return res.status(502).json({ error: 'Invio non riuscito, riprova.' });
+    if (!saved) return res.status(502).json({ error: 'Invio non riuscito, riprova.' });
   }
   res.json({ ok: true });
+});
+
+// ─── Area riservata: bollette ricevute dalla landing SWAT Energy ───
+app.get('/admin/bollette', requireAdmin, (req, res) => {
+  const list = readBollette();
+  const rows = list.map((L) => `<tr><td>${esc(new Date(L.data).toLocaleString('it-IT', { timeZone: 'Europe/Rome' }))}</td>
+    <td><b>${esc(L.nome)}</b><br><a href="tel:${esc(L.telefono)}">${esc(L.telefono)}</a></td>
+    <td>Luce € ${esc(L.luce_mese || '–')} · Gas € ${esc(L.gas_mese || '–')}<br><small>${esc(L.passione || '')} · marketing: ${esc(L.consenso_marketing || 'no')}</small></td>
+    <td>${(L.files || []).map((f) => `<a href="/admin/bollette/${esc(L.id)}/${encodeURIComponent(f)}" target="_blank">${esc(f.replace(/_\d+_.*/, '').replace('bolletta_', ''))}</a>`).join('<br>') || '–'}</td></tr>`).join('');
+  res.send(`<!DOCTYPE html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+  <title>Bollette — SWAT Energy</title><style>body{font-family:system-ui,sans-serif;background:#120a1d;color:#f3e8fb;margin:0;padding:24px}h1{margin:0 0 6px}p{color:#bfaed3}
+  table{width:100%;border-collapse:collapse;background:#21123a;border-radius:12px;overflow:hidden}th,td{text-align:left;padding:12px;border-bottom:1px solid #3a2556;vertical-align:top;font-size:14px}
+  a{color:#ff9cc2}.err{background:#4a1428;padding:12px 16px;border-radius:10px;margin-bottom:16px}</style></head><body>
+  <h1>Bollette ricevute</h1><p>${list.length} contatti dalla landing /swatenergy</p>
+  ${ultimoErroreEmail ? `<div class="err">Ultimo errore email (${esc(new Date(ultimoErroreEmail.data).toLocaleString('it-IT', { timeZone: 'Europe/Rome' }))}): ${esc(ultimoErroreEmail.errore)}</div>` : ''}
+  <table><thead><tr><th>Data</th><th>Contatto</th><th>Spesa</th><th>Bollette</th></tr></thead><tbody>${rows || '<tr><td colspan="4">Nessuna bolletta ancora.</td></tr>'}</tbody></table></body></html>`);
+});
+app.get('/admin/bollette/:id/:file', requireAdmin, (req, res) => {
+  const id = String(req.params.id).replace(/[^\w-]/g, ''), f = path.basename(req.params.file);
+  const p = path.join(BOLLETTE_DIR, id, f);
+  if (!p.startsWith(BOLLETTE_DIR) || !fs.existsSync(p)) return res.status(404).send('Non trovato');
+  res.sendFile(p);
 });
 
 // ─── Area riservata: elenco contatti (password in ADMIN_PASSWORD) ───
