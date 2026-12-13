@@ -136,8 +136,9 @@ input[type=text],input[type=tel]{font:500 16px Montserrat,sans-serif;min-height:
 .qf .qc{display:flex;gap:10px;align-items:flex-start;font-size:13px;color:#62527a;font-weight:500}.qf .qc input{width:22px;height:22px;flex:none;accent-color:#e5397a}
 .qf .qe{color:#c2286a;font-weight:700;font-size:14px;margin:0;min-height:0}.qf .qe:empty{display:none}
 .qf .btn{width:100%}.qf small{font-size:13px;color:#62527a}.qf small a{color:#c2286a;font-weight:700}
+.qwrap{display:grid;justify-items:center;gap:12px;margin-top:22px}.qwrap .chips{margin-top:0;justify-content:center}.qwrap .chips span{color:var(--ink)}.qwrap .chips b{color:#e5397a}.qwrap .qf{width:100%;border:2px solid #e5397a}
 .qok{display:none;background:#fff;color:#2a1240;border-radius:22px;padding:22px;max-width:460px;font-size:17px;line-height:1.5}.qok b{color:#4a1d7a;font-size:22px}.qok a{color:#c2286a;font-weight:700}
-@media(max-width:860px){.hero .bill,.hero .sample{display:none}.hero{padding-top:28px}.hero .lead{margin:14px 0 18px}}
+@media(max-width:860px){.hero .bill,.hero .sample{display:none}.hero{padding-top:28px;padding-bottom:70px}.hero h1{font-size:36px}.hero .lead{margin:12px 0 16px}#calcolo{padding-top:8px}#calcolo .calc{margin-top:16px}#calcolo h2{font-size:26px}}
 /* faq */
 .faq{max-width:820px}
 details{border-bottom:1px solid var(--line)}
@@ -161,18 +162,8 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
  <div class="wrap">
   <div>
    <h1>Hai mai visto una bolletta a <em>zero</em>? Per sempre.</h1>
-   <p class="lead">Esiste. In pochi lo sanno. Lasciaci il numero: in 24 ore ti mostriamo come arrivarci.</p>
-   <form class="qf" id="qf" novalidate>
-    <p class="qt">Scopri gratis se puoi farlo anche tu</p>
-    <input type="text" name="nome" placeholder="Nome" autocomplete="name" aria-label="Nome">
-    <input type="tel" name="telefono" placeholder="Telefono / WhatsApp" autocomplete="tel" inputmode="tel" aria-label="Telefono">
-    <label class="qc"><input type="checkbox" name="privacy"><span>Accetto l’informativa privacy per essere ricontattato</span></label>
-    <p class="qe" role="alert"></p>
-    <button class="btn" type="submit">Richiamami gratis</button>
-    <small>Hai la bolletta sotto mano? <a href="#analisi">Caricala qui</a> e acceleriamo.</small>
-   </form>
-   <div class="qok" id="qok" role="status"><b>✓ Fatto!</b> Ti richiamiamo entro 24 ore.<br><a href="#analisi">Vuoi accelerare? Carica la bolletta →</a></div>
-   <div class="chips"><span><b>✓</b> Gratis</span><span><b>✓</b> Senza impegno</span><span><b>✓</b> Risposta in 24 ore</span></div>
+   <p class="lead">Esiste. Prima scopri quanto paghi di bollette in tutta la tua vita.</p>
+   <a class="btn" href="#calcolo">Calcola in 10 secondi ↓</a>
   </div>
   <div>
    <div class="bill" aria-label="Bolletta d'esempio che scende a zero">
@@ -206,8 +197,20 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
    <p>E se li usassi per le tue passioni, invece che per l’energia?</p>
    <div class="pas" id="pas" role="radiogroup" aria-label="Le tue passioni"></div>
    <div class="eq"><b id="eqn">91</b> <span id="eqt">viaggi da sogno</span></div>
-   <a class="btn" href="#analisi">Capisci come funziona</a>
   </div>
+ </div>
+ <div class="qwrap">
+   <form class="qf" id="qf" novalidate>
+    <p class="qt">Vuoi portarla a zero? Ti richiamiamo gratis</p>
+    <input type="text" name="nome" placeholder="Nome" autocomplete="name" aria-label="Nome">
+    <input type="tel" name="telefono" placeholder="Telefono / WhatsApp" autocomplete="tel" inputmode="tel" aria-label="Telefono">
+    <label class="qc"><input type="checkbox" name="privacy"><span>Accetto l’informativa privacy per essere ricontattato</span></label>
+    <p class="qe" role="alert"></p>
+    <button class="btn" type="submit">Richiamami gratis</button>
+    <small>Hai la bolletta sotto mano? <a href="#analisi">Caricala qui</a> e acceleriamo.</small>
+   </form>
+   <div class="qok" id="qok" role="status"><b>✓ Fatto!</b> Ti richiamiamo entro 24 ore.<br><a href="#analisi">Vuoi accelerare? Carica la bolletta →</a></div>
+   <div class="chips"><span><b>✓</b> Gratis</span><span><b>✓</b> Senza impegno</span><span><b>✓</b> Risposta in 24 ore</span></div>
  </div>
 </div></section>
 
@@ -272,7 +275,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
 </div></section>
 
 
-<a class="btn sticky" id="sticky" href="#analisi">Analisi gratuita · 30 secondi</a>
+<a class="btn sticky" id="sticky" href="#qf">Richiamami gratis · 10 secondi</a>
 <script>
 {
 /* Dove arrivano le bollette: URL del servizio moduli (Formspree, Google Apps Script…). Vuoto = anteprima. */
@@ -329,7 +332,7 @@ const T1=(ev,x)=>{if(!sent.has(ev)){sent.add(ev);T(ev,x)}};
 T1('visita');
 addEventListener('scroll',()=>{const p=(scrollY+innerHeight)/document.body.scrollHeight;[25,50,75,100].forEach(v=>{if(p>=v/100-.02)T1('scroll_'+v)});document.getElementById('sticky').classList.toggle('on',scrollY>500&&!formVis)},{passive:true});
 let formVis=false;
-new IntersectionObserver(es=>{es.forEach(x=>{formVis=x.isIntersecting;if(formVis){T1('vede_modulo');document.getElementById('sticky').classList.remove('on')}})},{threshold:.25}).observe(document.getElementById('analisi'));
+{const vis=new Set(),io=new IntersectionObserver(es=>{es.forEach(x=>{x.isIntersecting?vis.add(x.target):vis.delete(x.target)});formVis=vis.size>0;if(formVis){T1('vede_modulo');document.getElementById('sticky').classList.remove('on')}},{threshold:.25});io.observe(document.getElementById('analisi'));io.observe(document.querySelector('.qwrap'))}
 document.querySelectorAll('input[type=range]').forEach(r=>r.addEventListener('input',()=>T1('usa_calcolatore'),{once:true}));
 document.querySelectorAll('a[href="#analisi"],a[href="#calcolo"]').forEach(l=>l.addEventListener('click',()=>T('click_'+(l.id||'bottone'))));
 document.getElementById('f').addEventListener('focusin',()=>T1('inizia_modulo'));
