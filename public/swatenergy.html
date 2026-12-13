@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Bolletta a Zero</title>
+<title>Quanto paghi di bollette in tutta la vita? · SWAT Energy</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&display=swap" rel="stylesheet">
@@ -161,8 +161,8 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
  <span class="dots" style="bottom:160px;right:46%;color:#ff9cc2"></span>
  <div class="wrap">
   <div>
-   <h1>Hai mai visto una bolletta a <em>zero</em>? Per sempre.</h1>
-   <p class="lead">Esiste. Prima scopri quanto paghi di bollette in tutta la tua vita.</p>
+   <h1>Quanto paghi di bollette <em>in tutta la tua vita?</em></h1>
+   <p class="lead">Fai il conto in 10 secondi. La cifra ti sorprenderà.</p>
    <a class="btn" href="#calcolo">Calcola in 10 secondi ↓</a>
   </div>
   <div>
@@ -183,7 +183,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
 <div class="ticker" aria-hidden="true"><div id="tick"></div></div>
 
 <section class="band" id="calcolo"><div class="wrap">
- <h2 class="c">Quanto paghi di bollette <em>in tutta la tua vita?</em></h2>
+ <h2 class="c">Muovi i cursori. <em>Guarda il totale.</em></h2>
  <div class="calc">
   <div>
    <div class="sl"><div><label for="ml"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>Luce al mese</label><output id="mlo">€ 80</output></div><input id="ml" type="range" min="0" max="400" step="5" value="80"></div>
@@ -283,7 +283,7 @@ const ENDPOINT='https://atomicstudios.it/api/swat/bolletta';
 const eur=n=>'€ '+n.toLocaleString('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2});
 const eur0=n=>'€ '+Math.round(n).toLocaleString('it-IT');
 
-const tk=['Hai mai visto una bolletta a zero?','Lo sconto finisce. La bolletta no.','Quanto hai già pagato quest’anno?','Il prezzo bloccato? Bloccato per loro.','E se ci fosse un altro modo?'];
+const tk=['Quanto paghi in tutta la vita?','Lo sconto finisce. La bolletta no.','Quanto hai già pagato quest’anno?','Il prezzo bloccato? Bloccato per loro.','E se ci fosse un altro modo?'];
 document.getElementById('tick').innerHTML=[...tk,...tk].map(t=>`<span>${t}</span>`).join('');
 
 /* bolletta che scende a zero */
