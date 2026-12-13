@@ -252,7 +252,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
 <script>
 {
 /* Dove arrivano le bollette: URL del servizio moduli (Formspree, Google Apps Script…). Vuoto = anteprima. */
-const ENDPOINT='/api/bolletta';
+const ENDPOINT='https://atomicstudios.it/api/swat/bolletta';
 const eur=n=>'€ '+n.toLocaleString('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2});
 const eur0=n=>'€ '+Math.round(n).toLocaleString('it-IT');
 
