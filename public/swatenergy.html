@@ -130,6 +130,14 @@ input[type=text],input[type=tel]{font:500 16px Montserrat,sans-serif;min-height:
 .sticky{position:fixed;left:12px;right:12px;bottom:12px;z-index:40;display:none;text-align:center}
 .sticky.on{display:block}
 @media(min-width:861px){.sticky{display:none!important}}
+.qf{background:#fff;color:#2a1240;border-radius:22px;padding:20px;display:grid;gap:10px;max-width:460px;box-shadow:0 30px 60px -30px rgba(0,0,0,.6)}
+.qf .qt{font:800 19px Montserrat,sans-serif;color:#4a1d7a;margin:0}
+.qf input[type=text],.qf input[type=tel]{font:500 16px Montserrat,sans-serif;min-height:50px;padding:0 14px;border-radius:12px;border:1.5px solid #e8dcf0;background:#f8f3fb;color:#2a1240;width:100%}
+.qf .qc{display:flex;gap:10px;align-items:flex-start;font-size:13px;color:#62527a;font-weight:500}.qf .qc input{width:22px;height:22px;flex:none;accent-color:#e5397a}
+.qf .qe{color:#c2286a;font-weight:700;font-size:14px;margin:0;min-height:0}.qf .qe:empty{display:none}
+.qf .btn{width:100%}.qf small{font-size:13px;color:#62527a}.qf small a{color:#c2286a;font-weight:700}
+.qok{display:none;background:#fff;color:#2a1240;border-radius:22px;padding:22px;max-width:460px;font-size:17px;line-height:1.5}.qok b{color:#4a1d7a;font-size:22px}.qok a{color:#c2286a;font-weight:700}
+@media(max-width:860px){.hero .bill,.hero .sample{display:none}.hero{padding-top:28px}.hero .lead{margin:14px 0 18px}}
 /* faq */
 .faq{max-width:820px}
 details{border-bottom:1px solid var(--line)}
@@ -153,8 +161,17 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
  <div class="wrap">
   <div>
    <h1>Hai mai visto una bolletta a <em>zero</em>? Per sempre.</h1>
-   <p class="lead">Esiste. In pochi lo sanno. Mandaci la tua bolletta e ti mostriamo come arrivarci.</p>
-   <a class="btn" href="#analisi">Scopri se puoi farlo anche tu</a>
+   <p class="lead">Esiste. In pochi lo sanno. Lasciaci il numero: in 24 ore ti mostriamo come arrivarci.</p>
+   <form class="qf" id="qf" novalidate>
+    <p class="qt">Scopri gratis se puoi farlo anche tu</p>
+    <input type="text" name="nome" placeholder="Nome" autocomplete="name" aria-label="Nome">
+    <input type="tel" name="telefono" placeholder="Telefono / WhatsApp" autocomplete="tel" inputmode="tel" aria-label="Telefono">
+    <label class="qc"><input type="checkbox" name="privacy"><span>Accetto l’informativa privacy per essere ricontattato</span></label>
+    <p class="qe" role="alert"></p>
+    <button class="btn" type="submit">Richiamami gratis</button>
+    <small>Hai la bolletta sotto mano? <a href="#analisi">Caricala qui</a> e acceleriamo.</small>
+   </form>
+   <div class="qok" id="qok" role="status"><b>✓ Fatto!</b> Ti richiamiamo entro 24 ore.<br><a href="#analisi">Vuoi accelerare? Carica la bolletta →</a></div>
    <div class="chips"><span><b>✓</b> Gratis</span><span><b>✓</b> Senza impegno</span><span><b>✓</b> Risposta in 24 ore</span></div>
   </div>
   <div>
@@ -318,6 +335,20 @@ document.querySelectorAll('a[href="#analisi"],a[href="#calcolo"]').forEach(l=>l.
 document.getElementById('f').addEventListener('focusin',()=>T1('inizia_modulo'));
 document.querySelectorAll('.drop input').forEach(i=>i.addEventListener('change',()=>T1('carica_bolletta')));
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')T('esce',{sec:Math.round((Date.now()-T0)/1000)})});
+
+/* modulo rapido in cima */
+{const qf=document.getElementById('qf'),qe=qf.querySelector('.qe');
+qf.addEventListener('focusin',()=>T1('inizia_modulo'));
+qf.addEventListener('submit',async ev=>{ev.preventDefault();qe.textContent='';T('invio_tentato',{rapido:1});
+ const nome=qf.nome.value.trim(),tel=qf.telefono.value.replace(/[\s.\-()\/]/g,'').replace(/^00/,'+');
+ if(nome.length<2){qe.textContent='Scrivi il tuo nome.';return T('errore_nome')}
+ if(!/^\+?\d{6,15}$/.test(tel)){qe.textContent='Controlla il numero di telefono.';return T('errore_telefono')}
+ if(!qf.privacy.checked){qe.textContent='Spunta la casella della privacy per inviare.';return T('errore_privacy')}
+ const d=new FormData();d.append('nome',nome);d.append('telefono',tel);d.append('sessione',SID);d.append('consenso_marketing','no');d.append('passione','modulo rapido');
+ const b=qf.querySelector('button');b.disabled=true;b.textContent='Invio…';
+ try{const r=await fetch(ENDPOINT,{method:'POST',body:d,headers:{Accept:'application/json'}});if(!r.ok)throw 0;T('inviato',{rapido:1});qf.style.display='none';document.getElementById('qok').style.display='block'}
+ catch(e){T('invio_fallito');qe.textContent='Invio non riuscito, riprova.';b.disabled=false;b.textContent='Richiamami gratis'}
+});}
 
 /* invio */
 const form=document.getElementById('f'),send=document.getElementById('send');
