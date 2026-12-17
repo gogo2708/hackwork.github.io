@@ -103,6 +103,7 @@ module.exports = function attach(app, server, { dataDir, requireAdmin, express }
   // la versione cambia a ogni deploy: il browser scarica subito i file nuovi invece di usare quelli in cache
   const BUILD = Date.now().toString(36);
   const INDEX = fs.readFileSync(path.join(PUB, 'index.html'), 'utf8').replace(/\?v=\d+/g, '?v=' + BUILD);
+  app.get('/pokernova/version', (req, res) => { res.setHeader('Cache-Control', 'no-store'); res.json({ v: BUILD }); });
   app.get('/pokernova', (req, res) => { res.setHeader('Cache-Control', 'no-cache'); res.type('html').send(INDEX); });
   app.get('/pokernova/sw.js', (req, res) => { res.setHeader('Service-Worker-Allowed', '/pokernova'); res.setHeader('Cache-Control', 'no-cache'); res.sendFile(path.join(__dirname, 'sw.js')); });
 
