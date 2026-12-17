@@ -35,15 +35,60 @@ const SNG_FEE = 0.1;
 
 module.exports = function attach(app, server, { dataDir, requireAdmin, express }) {
   const FILE = path.join(dataDir, 'pokernova.json');
-  let db = { users: {}, tokens: {}, redemptions: [], purchases: [], house: { rakeGC: 0, rakeSC: 0, hands: 0 }, casinoLog: [], sngLog: [] };
+  const DEFAULTS = () => ({ users: {}, tokens: {}, redemptions: [], purchases: [], house: { rakeGC: 0, rakeSC: 0, hands: 0 }, casinoLog: [], sngLog: [] });
+  let db = DEFAULTS();
   try { db = Object.assign(db, JSON.parse(fs.readFileSync(FILE, 'utf8'))); } catch (e) { /* primo avvio */ }
-  db.house = Object.assign({ rakeGC: 0, rakeSC: 0, hands: 0, casino: { GC: 0, SC: 0 }, casinoWagered: { GC: 0, SC: 0 }, casinoRounds: 0, sng: { GC: 0, SC: 0 }, sngPlayed: 0 }, db.house);
-  db.casinoLog = db.casinoLog || []; db.sngLog = db.sngLog || [];
-  // Al riavvio: tornei interrotti rimborsati
-  // Al riavvio i coin rimasti sui tavoli tornano nei wallet
-  Object.values(db.users).forEach((u) => { if (u.inPlay && u.inPlay.amount > 0) { credit(u, u.inPlay.currency, u.inPlay.amount, 'Table refund (server restart)'); } u.inPlay = null; if (u.sng) { credit(u, u.sng.currency, u.sng.buyIn, 'Sit & Go refund (server restart)'); u.sng = null; } if (u.casinoOpen) { credit(u, u.casinoOpen.currency, u.casinoOpen.amount, 'Casino round refund (server restart)'); u.casinoOpen = null; } });
-  let saveT = null;
-  function save() { clearTimeout(saveT); saveT = setTimeout(() => { fs.mkdirSync(dataDir, { recursive: true }); fs.writeFileSync(FILE + '.tmp', JSON.stringify(db)); fs.renameSync(FILE + '.tmp', FILE); }, 400); }
+  function prepare() {
+    db.house = Object.assign({ rakeGC: 0, rakeSC: 0, hands: 0, casino: { GC: 0, SC: 0 }, casinoWagered: { GC: 0, SC: 0 }, casinoRounds: 0, sng: { GC: 0, SC: 0 }, sngPlayed: 0 }, db.house);
+    db.casinoLog = db.casinoLog || []; db.sngLog = db.sngLog || [];
+    // Al riavvio: coin rimasti sui tavoli, tornei interrotti e giocate al casinò aperte tornano nei wallet
+    Object.values(db.users).forEach((u) => {
+      if (u.inPlay && u.inPlay.amount > 0) credit(u, u.inPlay.currency, u.inPlay.amount, 'Table refund (server restart)');
+      u.inPlay = null;
+      if (u.sng) { credit(u, u.sng.currency, u.sng.buyIn, 'Sit & Go refund (server restart)'); u.sng = null; }
+      if (u.casinoOpen) { credit(u, u.casinoOpen.currency, u.casinoOpen.amount, 'Casino round refund (server restart)'); u.casinoOpen = null; }
+    });
+  }
+
+  // ─── Salvataggio: database Postgres (Neon) se è impostato DATABASE_URL, altrimenti file JSON ───
+  const DB_URL = process.env.POKERNOVA_DATABASE_URL || process.env.DATABASE_URL;
+  let pool = null;
+  let ready = Promise.resolve();
+  if (DB_URL) {
+    const { Pool } = require('pg');
+    pool = new Pool({ connectionString: DB_URL, ssl: /localhost|127\.0\.0\.1/.test(DB_URL) ? false : { rejectUnauthorized: false }, max: 3, idleTimeoutMillis: 30000 });
+    pool.on('error', (e) => console.error('PokerNova DB:', e.message));
+    ready = (async () => {
+      for (let i = 0; i < 5; i++) {
+        try {
+          await pool.query('CREATE TABLE IF NOT EXISTS pokernova_state (id int PRIMARY KEY, data jsonb NOT NULL, updated_at timestamptz NOT NULL DEFAULT now())');
+          const r = await pool.query('SELECT data FROM pokernova_state WHERE id = 1');
+          if (r.rows.length) db = Object.assign(DEFAULTS(), r.rows[0].data);
+          prepare();
+          await writeDb();
+          console.log('PokerNova: dati caricati dal database (' + Object.keys(db.users).length + ' utenti)');
+          return;
+        } catch (e) { console.error('PokerNova DB, tentativo ' + (i + 1) + ':', e.message); await new Promise((r) => setTimeout(r, 2000 * (i + 1))); }
+      }
+      console.error('PokerNova: database non raggiungibile, uso il file locale'); pool = null; prepare();
+    })();
+  } else prepare();
+
+  let saveT = null; let writing = Promise.resolve();
+  function writeDb() {
+    const json = JSON.stringify(db);
+    writing = writing.then(() => pool.query('INSERT INTO pokernova_state (id, data, updated_at) VALUES (1, $1, now()) ON CONFLICT (id) DO UPDATE SET data = EXCLUDED.data, updated_at = now()', [json])).catch((e) => console.error('PokerNova DB save:', e.message));
+    return writing;
+  }
+  function flush() {
+    clearTimeout(saveT); saveT = null;
+    try { fs.mkdirSync(dataDir, { recursive: true }); fs.writeFileSync(FILE + '.tmp', JSON.stringify(db)); fs.renameSync(FILE + '.tmp', FILE); } catch (e) { /* il file è solo una copia */ }
+    return pool ? writeDb() : Promise.resolve();
+  }
+  function save() { if (saveT) return; saveT = setTimeout(flush, 800); }
+  // Render manda SIGTERM prima di ogni riavvio: salvo tutto prima di uscire
+  let closing = false;
+  for (const sig of ['SIGTERM', 'SIGINT']) process.on(sig, () => { if (closing) return; closing = true; flush().finally(() => process.exit(0)); setTimeout(() => process.exit(0), 5000); });
 
   const hash = (pw, salt) => crypto.scryptSync(String(pw), salt, 32).toString('hex');
   const pub = (u) => ({ id: u.id, username: u.username, gc: u.gc, sc: u.sc, refCode: u.refCode, firstPurchaseDone: !!u.firstPurchaseDone, seeAll: !!u.seeAll, avatar: u.avatar, lang: u.lang || 'en', txs: (u.txs || []).slice(-30).reverse(), stats: u.stats || { hands: 0, net: { GC: 0, SC: 0 } }, vip: vipTier(u), redemptions: db.redemptions.filter((r) => r.userId === u.id).slice(-10).reverse() });
@@ -63,6 +108,7 @@ module.exports = function attach(app, server, { dataDir, requireAdmin, express }
 
   // ─── API giocatori ───
   const api = express.Router();
+  api.use((req, res, next) => ready.then(() => next()));
   api.post('/register', (req, res) => {
     const username = String(req.body.username || '').trim();
     const password = String(req.body.password || '');
@@ -286,9 +332,10 @@ module.exports = function attach(app, server, { dataDir, requireAdmin, express }
   });
   wss.on('connection', (ws) => {
     sockets.add(ws); ws.isAlive = true; ws.on('pong', () => { ws.isAlive = true; });
-    ws.on('message', (raw) => {
+    ws.on('message', async (raw) => {
       let m; try { m = JSON.parse(raw); } catch (e) { return; }
       if (m.type === 'auth') {
+        await ready;
         const id = db.tokens[m.token]; const u = id && db.users[id];
         if (!u || u.disabled) return send(ws, { type: 'auth', ok: false });
         ws.user = u; u.lastSeen = Date.now();
@@ -334,7 +381,8 @@ module.exports = function attach(app, server, { dataDir, requireAdmin, express }
 
   // ─── Pannello admin (stessa password dell'area riservata del sito) ───
   app.get('/pokernova/admin', requireAdmin, (req, res) => res.sendFile(path.join(__dirname, 'admin.html')));
-  app.get('/pokernova/admin/api/state', requireAdmin, (req, res) => {
+  app.get('/pokernova/admin/api/state', requireAdmin, async (req, res) => {
+    await ready;
     const users = Object.values(db.users).map((u) => ({ id: u.id, username: u.username, gc: u.gc, sc: u.sc, inPlay: u.inPlay, createdAt: u.createdAt, lastSeen: u.lastSeen, spentUsd: u.spentUsd || 0, vip: vipTier(u), stats: u.stats, seeAll: !!u.seeAll, disabled: !!u.disabled, referrals: u.referrals || 0, referredBy: u.referredBy ? (db.users[u.referredBy] || {}).username : null, online: [...sockets].some((s) => s.user && s.user.id === u.id), txs: (u.txs || []).slice(-15).reverse() }));
     const sum = (k) => users.reduce((t, u) => t + u[k], 0);
     const inPlay = { GC: 0, SC: 0 }; tables.forEach((t) => t.seats.forEach((s) => { if (s && !s.bot && !t.sng) inPlay[t.currency] += s.stack + s.total; }));
@@ -371,6 +419,6 @@ module.exports = function attach(app, server, { dataDir, requireAdmin, express }
   });
   app.post('/pokernova/admin/api/bot-tables', requireAdmin, (req, res) => { res.json({ ok: true }); });
 
-  return { tables, db, RAKE };
+  return { tables, get db() { return db; }, RAKE, ready };
 };
 module.exports.RAKE = RAKE;
