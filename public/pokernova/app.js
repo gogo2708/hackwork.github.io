@@ -9,19 +9,19 @@ const $toast = document.getElementById('toast');
 const T = {
   en: {
     lobby: 'Lobby', premium: 'Premium', play: 'Play', wallet: 'Coins', profile: 'Me',
-    heroTag: 'SUNDAY MAJOR · 25,000 SC GUARANTEED', hero1: 'Pull up a seat.', hero2: 'Play to win.',
+    heroTag: 'SUNDAY MAJOR · $25,000 GUARANTEED', hero1: 'Pull up a seat.', hero2: 'Play to win.',
     heroP: "Hold'em against bots, with friends by invite, or online against real players.", playNow: 'Play Now', howTo: 'How to play',
     jackpot: 'JACKPOT', modes: 'How do you want to play?', solo: 'Play Solo', soloS: 'Against bots, right now', online: 'Online Tables', onlineS: 'Join real players', friend: 'Challenge a Friend', friendS: 'Create a table, share the link', tour: 'Tournaments', tourS: 'Coming soon',
-    welcome: 'WELCOME OFFER', welcomeH: '+100% on your first purchase', welcomeP: 'Double coins on your first Gold Coin package.', doubleBtn: 'Double My Coins',
-    invite: 'INVITE A FRIEND', inviteH: 'You both get 10 free SC', inviteP: 'When your friend signs up with your code.', copy: 'Copy', share: 'Share',
+    welcome: 'WELCOME OFFER', welcomeH: '+100% on your first deposit', welcomeP: 'Deposit $50, play with $100 in Cash Chips (bonus up to $500).', doubleBtn: 'Deposit now',
+    invite: 'INVITE A FRIEND', inviteH: 'You both get $10 in Cash Chips', inviteP: 'When your friend signs up with your code.', copy: 'Copy', share: 'Share',
     poker: 'Poker', casino: 'Casino Card Games', liveTables: 'Live Tables', soon: 'SOON', liveB: 'LIVE', practice: 'PRACTICE',
     takeSeat: 'Sit', players: 'players', all: 'All',
     signin: 'Sign In', signup: 'Sign Up', username: 'Username', password: 'Password', refCode: 'Referral code (optional)', createAcc: 'Create Account', enter: 'Enter',
-    authH1: 'Every hand could', authH2: 'make your night.', authP: 'Free to play. On signup: 50,000 Gold Coins to play for fun + 5 Sweeps Coins to play for real prizes.',
-    demo: 'DEMO · test environment · play money only, no real payments',
+    authH1: 'Every hand could', authH2: 'make your night.', authP: 'Practice free with 50,000 Fun Chips, then buy Cash Chips in dollars to play for real money. First deposit +100%.',
+    demo: 'DEMO · test environment · deposits and withdrawals are simulated, no card is charged',
     fold: 'Fold', check: 'Check', call: 'Call', raise: 'Raise', bet: 'Bet', allin: 'All-in', halfPot: '½ Pot', potB: 'Pot', yourTurn: 'Your turn', waiting: 'Waiting for players…', nextHand: 'Next hand starting…', leave: 'Leave', chat: 'Chat', send: 'Send', rebuy: 'Rebuy', sitOut: 'Sit out', sitIn: "I'm back", pot: 'POT', wins: 'wins', invited: 'Invite',
     buyIn: 'Buy-in', join: 'Join Table', cancel: 'Cancel', min: 'Min', max: 'Max', insufficient: 'Not enough coins for this table', getCoins: 'Get Coins',
-    gcLabel: 'Gold Coins · play for fun', scLabel: 'Sweeps Coins · play for prizes', getGC: 'Get Gold Coins', firstX2: 'FIRST PURCHASE +100%', free: 'FREE', redeem: 'Redeem Prizes', redeemBtn: 'Redeem', amountSC: 'Amount (SC)', method: 'Prize method', activity: 'Recent Activity', demoPay: 'Demo: coins are added instantly, nothing is charged.', redeemNote: '1 SC = $1. Minimum 50 SC. Requests are reviewed by the team.',
+    gcLabel: 'Fun Chips · free practice', scLabel: 'Cash Chips · real money', getGC: 'Buy Cash Chips', firstX2: 'FIRST DEPOSIT +100%', free: 'BONUS', redeem: 'Withdraw', redeemBtn: 'Withdraw', amountSC: 'Amount ($)', method: 'Payout method', activity: 'Recent Activity', demoPay: 'Demo: chips are added instantly, no card is charged.', redeemNote: '1 Cash Chip = $1. Minimum withdrawal $20. Requests are reviewed by the team.',
     premiumH1: 'High stakes.', premiumH2: 'Bigger pots.', premiumP: 'Every table has a minimum balance. Get in with the balance shown.', unlock: 'Get Coins to Unlock', yourTier: 'Your tier',
     createH: 'Create your table', tableName: 'Table name', coins: 'Coins', stakes: 'Stakes', seats: 'Seats', fillBots: 'Fill empty seats with bots', create: 'Create Table', ready: 'TABLE READY', inviteFriends: 'Invite your friends', code: 'Table code', copyLink: 'Copy link', goTable: 'Go to table',
     soloH: 'Play solo vs bots', soloP: 'A private table just for you and the bots. Pick the stakes.', start: 'Start',
@@ -30,26 +30,26 @@ const T = {
     tut1h: "Hi! I'm Jess. Let's play your first hand.", tut1p: 'You get 2 private cards. 5 shared cards land in the middle. Make the best 5-card hand.',
     tut2h: 'On your turn you have 3 moves.', tut2p: 'Fold if your hand is weak, Check/Call to stay in, Raise when you feel strong. You have 20 seconds.',
     tut3h: 'Know which hands win.', tut3p: 'Royal Flush › Straight Flush › Four of a Kind › Full House › Flush › Straight › Three of a Kind › Two Pair › Pair › High Card.',
-    tut4h: 'Two kinds of coins.', tut4p: 'Gold Coins are play money for fun. Sweeps Coins are always free and can be won and redeemed for real prizes. Switch between them at the top.',
+    tut4h: 'Two kinds of chips.', tut4p: 'Fun Chips are free, for practice. Cash Chips are real money: you buy them, play with them and withdraw your winnings. Switch between them at the top.',
     logout: 'Sign Out', language: 'Language', stats: 'Your stats', hands: 'Hands played', net: 'Net result', yourCode: 'Your invite code', vip: 'VIP tier', referrals: 'Friends invited', seeAllOn: 'Test mode: you can see all cards',
     bjTitle: 'Blackjack · practice', bjP: 'Practice chips, your coins are not used.', deal: 'Deal', hit: 'Hit', stand: 'Stand', dbl: 'Double', dealer: 'DEALER', you: 'YOU', bjWin: 'You win!', bjLose: 'Dealer wins', bjPush: 'Push', bjBJ: 'Blackjack!', chips: 'Practice chips',
-    copied: 'Copied!', bought: 'Coins added', doubled: 'First purchase doubled!', requested: 'Redemption requested', errLogin: 'Wrong username or password', errTaken: 'Username already taken', errUser: 'Username: 3-16 letters or numbers', errPass: 'Password: at least 4 characters', offline: 'Reconnecting…', notFound: 'Table not found', locked: 'Premium: balance too low',
+    copied: 'Copied!', bought: 'Chips added', doubled: 'First deposit doubled!', requested: 'Withdrawal requested', errLogin: 'Wrong username or password', errTaken: 'Username already taken', errUser: 'Username: 3-16 letters or numbers', errPass: 'Password: at least 4 characters', offline: 'Reconnecting…', notFound: 'Table not found', locked: 'Premium: balance too low',
   },
   es: {
     lobby: 'Lobby', premium: 'Premium', play: 'Jugar', wallet: 'Monedas', profile: 'Yo',
-    heroTag: 'GRAN DOMINGO · 25.000 SC GARANTIZADOS', hero1: 'Siéntate a la mesa.', hero2: 'Juega para ganar.',
+    heroTag: 'GRAN DOMINGO · $25.000 GARANTIZADOS', hero1: 'Siéntate a la mesa.', hero2: 'Juega para ganar.',
     heroP: "Hold'em contra bots, con amigos por invitación u online contra jugadores reales.", playNow: 'Jugar ahora', howTo: 'Cómo se juega',
     jackpot: 'BOTE', modes: '¿Cómo quieres jugar?', solo: 'Jugar solo', soloS: 'Contra bots, ya', online: 'Mesas online', onlineS: 'Con jugadores reales', friend: 'Reta a un amigo', friendS: 'Crea una mesa, comparte el link', tour: 'Torneos', tourS: 'Muy pronto',
-    welcome: 'OFERTA DE BIENVENIDA', welcomeH: '+100% en tu primera compra', welcomeP: 'Monedas dobles en tu primer paquete de Gold Coins.', doubleBtn: 'Duplicar monedas',
-    invite: 'INVITA A UN AMIGO', inviteH: 'Ambos reciben 10 SC gratis', inviteP: 'Cuando tu amigo se registra con tu código.', copy: 'Copiar', share: 'Compartir',
+    welcome: 'OFERTA DE BIENVENIDA', welcomeH: '+100% en tu primer depósito', welcomeP: 'Deposita $50 y juega con $100 en Cash Chips (bono hasta $500).', doubleBtn: 'Depositar',
+    invite: 'INVITA A UN AMIGO', inviteH: 'Ambos reciben $10 en Cash Chips', inviteP: 'Cuando tu amigo se registra con tu código.', copy: 'Copiar', share: 'Compartir',
     poker: 'Póker', casino: 'Juegos de casino', liveTables: 'Mesas en vivo', soon: 'PRONTO', liveB: 'EN VIVO', practice: 'PRÁCTICA',
     takeSeat: 'Entrar', players: 'jugadores', all: 'Todas',
     signin: 'Entrar', signup: 'Registrarse', username: 'Usuario', password: 'Contraseña', refCode: 'Código de invitación (opcional)', createAcc: 'Crear cuenta', enter: 'Entrar',
-    authH1: 'Cada mano puede', authH2: 'cambiar tu noche.', authP: 'Gratis. Al registrarte: 50.000 Gold Coins para divertirte + 5 Sweeps Coins para jugar por premios reales.',
-    demo: 'DEMO · entorno de prueba · solo dinero ficticio, sin pagos reales',
+    authH1: 'Cada mano puede', authH2: 'cambiar tu noche.', authP: 'Practica gratis con 50.000 Fun Chips y compra Cash Chips en dólares para jugar con dinero real. Primer depósito +100%.',
+    demo: 'DEMO · entorno de prueba · depósitos y retiros simulados, sin cargos en la tarjeta',
     fold: 'Retirarse', check: 'Pasar', call: 'Igualar', raise: 'Subir', bet: 'Apostar', allin: 'All-in', halfPot: '½ Bote', potB: 'Bote', yourTurn: 'Tu turno', waiting: 'Esperando jugadores…', nextHand: 'Siguiente mano…', leave: 'Salir', chat: 'Chat', send: 'Enviar', rebuy: 'Recomprar', sitOut: 'Ausente', sitIn: 'Volví', pot: 'BOTE', wins: 'gana', invited: 'Invitar',
     buyIn: 'Buy-in', join: 'Entrar a la mesa', cancel: 'Cancelar', min: 'Mín', max: 'Máx', insufficient: 'No tienes monedas suficientes', getCoins: 'Comprar monedas',
-    gcLabel: 'Gold Coins · para divertirse', scLabel: 'Sweeps Coins · para premios', getGC: 'Comprar Gold Coins', firstX2: 'PRIMERA COMPRA +100%', free: 'GRATIS', redeem: 'Canjear premios', redeemBtn: 'Canjear', amountSC: 'Cantidad (SC)', method: 'Método', activity: 'Actividad reciente', demoPay: 'Demo: las monedas se añaden al instante, sin cargo.', redeemNote: '1 SC = $1. Mínimo 50 SC. El equipo revisa cada solicitud.',
+    gcLabel: 'Fun Chips · práctica gratis', scLabel: 'Cash Chips · dinero real', getGC: 'Comprar Cash Chips', firstX2: 'PRIMER DEPÓSITO +100%', free: 'BONO', redeem: 'Retirar', redeemBtn: 'Retirar', amountSC: 'Cantidad ($)', method: 'Método de pago', activity: 'Actividad reciente', demoPay: 'Demo: las fichas se añaden al instante, sin cargo en la tarjeta.', redeemNote: '1 Cash Chip = $1. Retiro mínimo $20. El equipo revisa cada solicitud.',
     premiumH1: 'Apuestas altas.', premiumH2: 'Botes más grandes.', premiumP: 'Cada mesa tiene un saldo mínimo.', unlock: 'Consigue monedas', yourTier: 'Tu nivel',
     createH: 'Crea tu mesa', tableName: 'Nombre de la mesa', coins: 'Monedas', stakes: 'Ciegas', seats: 'Asientos', fillBots: 'Llenar asientos con bots', create: 'Crear mesa', ready: 'MESA LISTA', inviteFriends: 'Invita a tus amigos', code: 'Código', copyLink: 'Copiar link', goTable: 'Ir a la mesa',
     soloH: 'Jugar solo contra bots', soloP: 'Una mesa privada solo para ti y los bots.', start: 'Empezar',
@@ -58,26 +58,26 @@ const T = {
     tut1h: '¡Hola! Soy Jess. Juguemos tu primera mano.', tut1p: 'Recibes 2 cartas privadas. 5 cartas comunes en el centro. Haz la mejor mano de 5.',
     tut2h: 'En tu turno tienes 3 opciones.', tut2p: 'Retírate si tu mano es débil, iguala para seguir, sube cuando te sientas fuerte. Tienes 20 segundos.',
     tut3h: 'Qué manos ganan.', tut3p: 'Escalera real › Escalera de color › Póker › Full › Color › Escalera › Trío › Doble pareja › Pareja › Carta alta.',
-    tut4h: 'Dos tipos de monedas.', tut4p: 'Gold Coins: dinero de juego para divertirse. Sweeps Coins: siempre gratis, se ganan y se canjean por premios reales. Cambia arriba.',
+    tut4h: 'Dos tipos de fichas.', tut4p: 'Fun Chips: gratis, para practicar. Cash Chips: dinero real, las compras, juegas y retiras lo que ganas. Cambia arriba.',
     logout: 'Cerrar sesión', language: 'Idioma', stats: 'Tus estadísticas', hands: 'Manos jugadas', net: 'Resultado neto', yourCode: 'Tu código', vip: 'Nivel VIP', referrals: 'Amigos invitados', seeAllOn: 'Modo prueba: ves todas las cartas',
     bjTitle: 'Blackjack · práctica', bjP: 'Fichas de práctica, no usa tus monedas.', deal: 'Repartir', hit: 'Pedir', stand: 'Plantarse', dbl: 'Doblar', dealer: 'CRUPIER', you: 'TÚ', bjWin: '¡Ganas!', bjLose: 'Gana la banca', bjPush: 'Empate', bjBJ: '¡Blackjack!', chips: 'Fichas de práctica',
-    copied: '¡Copiado!', bought: 'Monedas añadidas', doubled: '¡Primera compra duplicada!', requested: 'Canje solicitado', errLogin: 'Usuario o contraseña incorrectos', errTaken: 'Usuario ya existe', errUser: 'Usuario: 3-16 letras o números', errPass: 'Contraseña: mínimo 4 caracteres', offline: 'Reconectando…', notFound: 'Mesa no encontrada', locked: 'Premium: saldo insuficiente',
+    copied: '¡Copiado!', bought: 'Fichas añadidas', doubled: '¡Primer depósito duplicado!', requested: 'Retiro solicitado', errLogin: 'Usuario o contraseña incorrectos', errTaken: 'Usuario ya existe', errUser: 'Usuario: 3-16 letras o números', errPass: 'Contraseña: mínimo 4 caracteres', offline: 'Reconectando…', notFound: 'Mesa no encontrada', locked: 'Premium: saldo insuficiente',
   },
   it: {
     lobby: 'Lobby', premium: 'Premium', play: 'Gioca', wallet: 'Monete', profile: 'Io',
-    heroTag: 'TORNEO DELLA DOMENICA · 25.000 SC GARANTITI', hero1: 'Il tavolo è aperto.', hero2: 'Siediti e vinci.',
+    heroTag: 'TORNEO DELLA DOMENICA · 25.000 $ GARANTITI', hero1: 'Il tavolo è aperto.', hero2: 'Siediti e vinci.',
     heroP: "Hold'em contro i bot, con gli amici su invito o online con giocatori reali.", playNow: 'Gioca ora', howTo: 'Come si gioca',
     jackpot: 'JACKPOT', modes: 'Come vuoi giocare?', solo: 'Gioca da solo', soloS: 'Contro i bot, subito', online: 'Tavoli online', onlineS: 'Con giocatori reali', friend: 'Sfida un amico', friendS: 'Crea un tavolo, condividi il link', tour: 'Tornei', tourS: 'In arrivo',
-    welcome: 'BONUS DI BENVENUTO', welcomeH: '+100% sul primo acquisto', welcomeP: 'Monete raddoppiate sul primo pacchetto di Gold Coins.', doubleBtn: 'Raddoppia le monete',
-    invite: 'INVITA UN AMICO', inviteH: 'Ricevete 10 SC gratis a testa', inviteP: 'Quando il tuo amico si iscrive con il tuo codice.', copy: 'Copia', share: 'Condividi',
+    welcome: 'BONUS DI BENVENUTO', welcomeH: '+100% sul primo deposito', welcomeP: 'Depositi 50 $ e giochi con 100 $ in Cash Chips (bonus fino a 500 $).', doubleBtn: 'Deposita ora',
+    invite: 'INVITA UN AMICO', inviteH: 'Ricevete 10 $ in Cash Chips a testa', inviteP: 'Quando il tuo amico si iscrive con il tuo codice.', copy: 'Copia', share: 'Condividi',
     poker: 'Poker', casino: 'Giochi di carte da casinò', liveTables: 'Tavoli live', soon: 'PRESTO', liveB: 'LIVE', practice: 'PROVA',
     takeSeat: 'Siediti', players: 'giocatori', all: 'Tutti',
     signin: 'Accedi', signup: 'Registrati', username: 'Nome utente', password: 'Password', refCode: 'Codice invito (facoltativo)', createAcc: 'Crea account', enter: 'Entra',
-    authH1: 'Ogni mano può', authH2: 'cambiarti la serata.', authP: 'Gratis. All\'iscrizione: 50.000 Gold Coins per giocare per divertimento + 5 Sweeps Coins per giocare a premi veri.',
-    demo: 'DEMO · ambiente di test · solo monete finte, nessun pagamento reale',
+    authH1: 'Ogni mano può', authH2: 'cambiarti la serata.', authP: 'Allenati gratis con 50.000 Fun Chips, poi compra le Cash Chips in dollari per giocare con soldi veri. Primo deposito +100%.',
+    demo: 'DEMO · ambiente di test · depositi e prelievi simulati, nessun addebito sulla carta',
     fold: 'Passa', check: 'Check', call: 'Vedi', raise: 'Rilancia', bet: 'Punta', allin: 'All-in', halfPot: '½ piatto', potB: 'Piatto', yourTurn: 'Tocca a te', waiting: 'In attesa di giocatori…', nextHand: 'Prossima mano…', leave: 'Esci', chat: 'Chat', send: 'Invia', rebuy: 'Ricompra', sitOut: 'Pausa', sitIn: 'Ci sono', pot: 'PIATTO', wins: 'vince', invited: 'Invita',
     buyIn: 'Buy-in', join: 'Siediti al tavolo', cancel: 'Annulla', min: 'Min', max: 'Max', insufficient: 'Monete insufficienti per questo tavolo', getCoins: 'Prendi monete',
-    gcLabel: 'Gold Coins · per divertirsi', scLabel: 'Sweeps Coins · per i premi', getGC: 'Acquista Gold Coins', firstX2: 'PRIMO ACQUISTO +100%', free: 'GRATIS', redeem: 'Riscatta premi', redeemBtn: 'Riscatta', amountSC: 'Importo (SC)', method: 'Metodo', activity: 'Movimenti recenti', demoPay: 'Demo: le monete arrivano subito, nessun addebito.', redeemNote: '1 SC = $1. Minimo 50 SC. Le richieste sono controllate dal team.',
+    gcLabel: 'Fun Chips · allenamento gratis', scLabel: 'Cash Chips · soldi veri', getGC: 'Compra Cash Chips', firstX2: 'PRIMO DEPOSITO +100%', free: 'BONUS', redeem: 'Preleva', redeemBtn: 'Preleva', amountSC: 'Importo ($)', method: 'Metodo di pagamento', activity: 'Movimenti recenti', demoPay: 'Demo: le fiches arrivano subito, nessun addebito sulla carta.', redeemNote: '1 Cash Chip = 1 $. Prelievo minimo 20 $. Le richieste sono controllate dal team.',
     premiumH1: 'Tavoli alti.', premiumH2: "Piatti all'altezza.", premiumP: 'Ogni tavolo ha un saldo minimo per entrare.', unlock: 'Prendi monete per sbloccare', yourTier: 'Il tuo livello',
     createH: 'Crea il tuo tavolo', tableName: 'Nome del tavolo', coins: 'Monete', stakes: 'Bui', seats: 'Posti', fillBots: 'Riempi i posti vuoti con bot', create: 'Crea tavolo', ready: 'TAVOLO PRONTO', inviteFriends: 'Invita i tuoi amici', code: 'Codice tavolo', copyLink: 'Copia link', goTable: 'Vai al tavolo',
     soloH: 'Gioca da solo contro i bot', soloP: 'Un tavolo privato solo per te e i bot. Scegli i bui.', start: 'Inizia',
@@ -86,10 +86,10 @@ const T = {
     tut1h: 'Ciao! Sono Jess. Giochiamo la tua prima mano.', tut1p: 'Ricevi 2 carte coperte. Al centro escono 5 carte comuni. Fai la miglior mano da 5.',
     tut2h: 'Quando tocca a te hai 3 mosse.', tut2p: 'Passa se la mano è debole, Check/Vedi per restare, Rilancia quando sei forte. Hai 20 secondi.',
     tut3h: 'Quali mani vincono.', tut3p: 'Scala reale › Scala colore › Poker › Full › Colore › Scala › Tris › Doppia coppia › Coppia › Carta alta.',
-    tut4h: 'Due tipi di monete.', tut4p: 'Gold Coins: monete finte per divertirsi. Sweeps Coins: sempre gratis, si vincono e si riscattano in premi veri. Le cambi dal pulsante in alto.',
+    tut4h: 'Due tipi di fiches.', tut4p: 'Fun Chips: gratis, per allenarti. Cash Chips: soldi veri, le compri, ci giochi e prelevi le vincite. Le cambi dal pulsante in alto.',
     logout: 'Esci', language: 'Lingua', stats: 'Le tue statistiche', hands: 'Mani giocate', net: 'Risultato netto', yourCode: 'Il tuo codice invito', vip: 'Livello VIP', referrals: 'Amici invitati', seeAllOn: 'Modalità test: vedi tutte le carte',
     bjTitle: 'Blackjack · prova', bjP: 'Fiches di prova, le tue monete non vengono usate.', deal: 'Distribuisci', hit: 'Carta', stand: 'Stai', dbl: 'Raddoppia', dealer: 'BANCO', you: 'TU', bjWin: 'Hai vinto!', bjLose: 'Vince il banco', bjPush: 'Pareggio', bjBJ: 'Blackjack!', chips: 'Fiches di prova',
-    copied: 'Copiato!', bought: 'Monete aggiunte', doubled: 'Primo acquisto raddoppiato!', requested: 'Riscatto richiesto', errLogin: 'Nome utente o password errati', errTaken: 'Nome utente già usato', errUser: 'Nome utente: 3-16 lettere o numeri', errPass: 'Password: almeno 4 caratteri', offline: 'Riconnessione…', notFound: 'Tavolo non trovato', locked: 'Premium: saldo insufficiente',
+    copied: 'Copiato!', bought: 'Fiches aggiunte', doubled: 'Primo deposito raddoppiato!', requested: 'Prelievo richiesto', errLogin: 'Nome utente o password errati', errTaken: 'Nome utente già usato', errUser: 'Nome utente: 3-16 lettere o numeri', errPass: 'Password: almeno 4 caratteri', offline: 'Riconnessione…', notFound: 'Tavolo non trovato', locked: 'Premium: saldo insufficiente',
   },
 };
 const T2 = {
@@ -125,8 +125,10 @@ if (!T[S.lang]) S.lang = 'en';
 const t = (k) => (T[S.lang] && T[S.lang][k]) || T.en[k] || k;
 const hn = (h) => (HAND_I18N[S.lang] && HAND_I18N[S.lang][h]) || h;
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const fmt = (units, cur) => cur === 'SC' ? (units / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : Math.round(units).toLocaleString('en-US');
-const fmtS = (units, cur) => cur === 'SC' ? (units / 100 >= 1000 ? (units / 100000).toFixed(1) + 'K' : (units / 100).toFixed(units % 100 ? 2 : 0)) : units >= 1e6 ? (units / 1e6).toFixed(units % 1e6 ? 1 : 0) + 'M' : units >= 1e4 ? Math.round(units / 1000) + 'K' : units.toLocaleString('en-US');
+const curL = (c) => (c === 'SC' ? '' : ' FUN');
+const curN = (c) => (c === 'SC' ? 'CASH $' : 'FUN');
+const fmt = (units, cur) => cur === 'SC' ? (units < 0 ? '-$' : '$') + (Math.abs(units) / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : Math.round(units).toLocaleString('en-US');
+const fmtS = (units, cur) => cur === 'SC' ? '$' + (units / 100 >= 1000 ? (units / 100000).toFixed(1) + 'K' : (units / 100).toFixed(units % 100 ? 2 : 0)) : units >= 1e6 ? (units / 1e6).toFixed(units % 1e6 ? 1 : 0) + 'M' : units >= 1e4 ? Math.round(units / 1000) + 'K' : units.toLocaleString('en-US');
 function toast(msg) { $toast.textContent = msg; $toast.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => $toast.classList.remove('on'), 2200); }
 function vib(ms) { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) { } }
 
@@ -281,7 +283,7 @@ function renderAuth(err) {
     } catch (x) { renderAuth({ login: t('errLogin'), taken: t('errTaken'), username: t('errUser'), password: t('errPass') }[x.code] || x.message); }
   };
 }
-async function loadMe() { const r = await api('/me'); S.user = r.user; S.packs = r.packs; S.minRedeem = r.minRedeem; if (r.user.lang && !localStorage.getItem('pn_lang')) S.lang = r.user.lang; }
+async function loadMe() { const r = await api('/me'); S.user = r.user; S.deposits = r.deposits; S.maxBonus = r.maxBonus; S.minRedeem = r.minRedeem; if (r.user.lang && !localStorage.getItem('pn_lang')) S.lang = r.user.lang; }
 function logout() { S.token = ''; S.user = null; localStorage.removeItem('pn_token'); try { S.ws && S.ws.close(); } catch (e) { } renderAuth(); }
 
 // ───────────────────────── LOBBY ─────────────────────────
@@ -302,14 +304,14 @@ const redC = (x) => /[♥♦]/.test(x) ? '#D1344B' : '#12161E';
 function tableRow(tb) {
   const locked = tb.premium && ((tb.currency === 'GC' ? S.user.gc : S.user.sc) < tb.minBalance);
   return `<div class="trow"><div class="t"><b><span class="dot"></span>${esc(tb.name)}</b><small>${esc(tb.game)} · ${tb.limit === 'PL' ? 'PL' : tb.limit === 'FL' ? 'FL' : 'NL'} · ${tb.seats}/${tb.maxSeats} ${t('players')}</small></div>
-  <div class="stake">${fmt(tb.sb, tb.currency)}/${fmt(tb.bb, tb.currency)}<br><small style="color:var(--dim);font-weight:500">${tb.currency}</small></div>
+  <div class="stake">${fmt(tb.sb, tb.currency)}/${fmt(tb.bb, tb.currency)}<br><small style="color:var(--dim);font-weight:500">${curN(tb.currency)}</small></div>
   <button class="btn ${locked ? 'btn-dark' : 'btn-outline'}" style="min-height:44px;padding:0 14px" data-join="${tb.id}">${locked ? '🔒' : t('takeSeat')}</button></div>`;
 }
 function viewLobby() {
   const u = S.user;
   const tables = S.lobby.filter((x) => !x.premium && x.currency === S.mode && (S.varFilter === 'all' || x.variant === S.varFilter));
   return `
-  <div class="jack"><span style="font-size:11px;font-weight:800;letter-spacing:.12em;color:var(--gold)">${t('jackpot')}</span><b class="sg gold-text">248,930.40 SC</b></div>
+  <div class="jack"><span style="font-size:11px;font-weight:800;letter-spacing:.12em;color:var(--gold)">${t('jackpot')}</span><b class="sg gold-text">$248,930.40</b></div>
   <section class="hero">
     <span class="chip chip-gold">${t('heroTag')}</span>
     <h1>${t('hero1')}<br><span class="gold-text">${t('hero2')}</span></h1>
@@ -335,7 +337,7 @@ function viewLobby() {
   <div class="hscroll">${VARIANTS.map((v) => { const n = S.lobby.filter((x) => x.variant === v.k).reduce((a, x) => a + x.seats, 0); return `<button class="variant" data-variant="${v.k}"><div class="art" style="background:${v.bg}">${v.c.map((c, i) => `<span class="mini" style="color:${redC(c)};transform:rotate(${(i - (v.c.length - 1) / 2) * 8}deg)${v.c.length > 2 ? ';width:26px;height:38px;font-size:11px' : ''}">${c}</span>`).join('')}</div><b>${v.n}</b><small>${v.lim}</small><br><span class="live">${t('liveB')}${n ? ' · ' + n : ''}</span></button>`; }).join('')}</div>
   <div class="sec"><h2>${t('casino')}</h2></div>
   <div class="hscroll">${CASINO.map((g) => `<button class="variant" style="border-top-color:rgba(233,188,82,.4)" data-casino="${g.k}"><div class="art" style="background:${g.bg};height:56px"><span class="sg" style="font-weight:700;font-size:22px;color:#fff">${g.s}</span></div><b>${g.n}</b><span class="live">${t('liveB')}</span></button>`).join('')}</div>
-  <div class="sec" id="live"><h2>${t('liveTables')}</h2><small>${S.mode === 'GC' ? 'Gold Coins' : 'Sweeps Coins'}</small></div>
+  <div class="sec" id="live"><h2>${t('liveTables')}</h2><small>${S.mode === 'GC' ? 'Fun Chips' : 'Cash Chips ($)'}</small></div>
   <div class="filters">${[['all', t('all')]].concat(VARIANTS.map((v) => [v.k, v.n])).map(([k, l]) => `<button data-vf="${k}" class="${S.varFilter === k ? 'on' : ''}">${l}</button>`).join('')}</div>
   ${tables.map(tableRow).join('') || `<div class="card wait">${t('noTables')}</div>`}`;
 }
@@ -351,8 +353,8 @@ function viewPremium() {
   <div class="tier">${tiers.map((x) => `<div class="${S.user.vip === x ? 'on' : ''}"><b style="color:${x === 'GOLD' ? 'var(--gold-l)' : x === 'DIAMOND' ? '#9FE7FF' : '#D6E2F0'}">${x}</b>${S.user.vip === x ? t('yourTier') : ''}</div>`).join('')}</div>
   <div style="height:14px"></div>
   ${rooms.map((r, i) => { const bal = r.currency === 'GC' ? S.user.gc : S.user.sc; const ok = bal >= r.minBalance; const pct = Math.min(100, Math.round(bal / r.minBalance * 100));
-    return `<div class="room"><div class="top" style="background:${bgs[i % 3]}"><div style="display:flex;justify-content:space-between"><span class="chip" style="background:rgba(7,9,13,.6);color:var(--gold-l)">${esc(r.game).toUpperCase()} · ${r.currency}</span><span class="chip" style="background:rgba(7,9,13,.6)">${r.tier}</span></div><b>${esc(r.name)}</b></div>
-    <div class="body"><div class="stats"><div><small>Min</small><b class="gold-text">${fmtS(r.minBalance, r.currency)} ${r.currency}</b></div><div><small>Blinds</small><b>${fmtS(r.sb, r.currency)}/${fmtS(r.bb, r.currency)}</b></div><div><small>${t('seats')}</small><b>${r.seats}/${r.maxSeats}</b></div></div>
+    return `<div class="room"><div class="top" style="background:${bgs[i % 3]}"><div style="display:flex;justify-content:space-between"><span class="chip" style="background:rgba(7,9,13,.6);color:var(--gold-l)">${esc(r.game).toUpperCase()} · ${curN(r.currency)}</span><span class="chip" style="background:rgba(7,9,13,.6)">${r.tier}</span></div><b>${esc(r.name)}</b></div>
+    <div class="body"><div class="stats"><div><small>Min</small><b class="gold-text">${fmtS(r.minBalance, r.currency)}${curL(r.currency)}</b></div><div><small>Blinds</small><b>${fmtS(r.sb, r.currency)}/${fmtS(r.bb, r.currency)}</b></div><div><small>${t('seats')}</small><b>${r.seats}/${r.maxSeats}</b></div></div>
     ${ok ? `<button class="btn btn-gold btn-block" data-join="${r.id}">${t('takeSeat')}</button>` : `<div style="height:6px;border-radius:3px;background:var(--line)"><div style="height:100%;width:${pct}%;background:var(--gold);border-radius:3px"></div></div><button class="btn btn-outline btn-block" data-go="wallet">${t('unlock')}</button>`}</div></div>`; }).join('')}`;
 }
 
@@ -367,22 +369,27 @@ function viewWallet() {
   </div>
   <details class="card coinsdet" ${localStorage.getItem('pn_coins_seen') ? '' : 'open'} ontoggle="localStorage.setItem('pn_coins_seen','1')"><summary>${cz().more}</summary>${coinsInfoHtml()}</details>
   <div class="sec"><h2>${t('getGC')}</h2>${u.firstPurchaseDone ? '' : `<span class="chip" style="background:var(--g-grad);color:#1A1405">${t('firstX2')}</span>`}</div>
-  <div class="grid3">${Object.entries(packs).map(([k, p]) => { const m = u.firstPurchaseDone ? 1 : 2; return `<button class="pack ${k === 'best' ? 'hot' : ''}" data-buy="${k}"><span class="tag">${meta[k]}</span><b>${fmt(p.gc * m, 'GC')} GC</b><span class="fr">+ ${fmt(p.sc * m, 'SC')} SC ${t('free')}</span><span class="pr">$${p.usd}</span></button>`; }).join('')}</div>
+  <div class="grid3">${(S.deposits || [10, 25, 50, 100, 250, 500]).map((d) => { const bonus = u.firstPurchaseDone ? 0 : Math.min(d, S.maxBonus || 500); return `<button class="pack ${d === 50 ? 'hot' : ''}" data-dep="${d}"><span class="tag">${d === 50 ? 'POPULAR' : d >= 250 ? 'HIGH ROLLER' : 'CASH CHIPS'}</span><b>${fmt((d + bonus) * 100, 'SC')}</b>${bonus ? `<span class="fr">+${fmt(bonus * 100, 'SC')} ${t('free')}</span>` : '<span class="fr">&nbsp;</span>'}<span class="pr">$${d}</span></button>`; }).join('')}</div>
+  <form id="depf" class="card" style="display:flex;gap:8px;align-items:flex-end;margin-top:10px"><label class="field" style="flex:1">${t('amountSC')}<input name="amount" inputmode="decimal" placeholder="75"></label><button class="btn btn-gold" type="submit" style="min-height:50px">${t('getGC')}</button></form>
+  <div class="card" style="display:flex;align-items:center;gap:12px;margin-top:10px"><i class="coin coin-gc" style="width:28px;height:28px"></i><div style="flex:1"><b>Fun Chips</b><br><small style="color:var(--dim)">${t('gcLabel')}</small></div><button class="btn btn-dark" data-refill ${u.gc >= 10000 ? 'disabled style="opacity:.5"' : ''}>+50,000 FUN</button></div>
   <p class="footer-note" style="margin-top:8px">${t('demoPay')}</p>
   <div class="sec"><h2>${t('redeem')}</h2></div>
   <form class="card" id="redf" style="display:flex;flex-direction:column;gap:12px">
-    <label class="field">${t('amountSC')}<input name="amount" inputmode="decimal" value="${Math.max(50, Math.floor(u.sc / 100))}"></label>
+    <label class="field">${t('amountSC')}<input name="amount" inputmode="decimal" value="${Math.max(20, Math.floor(u.sc / 100))}"></label>
     <label class="field">${t('method')}<select name="method"><option>Bank transfer (ACH)</option><option>Debit card</option><option>Gift card</option></select></label>
     <button class="btn btn-green" type="submit">${t('redeemBtn')}</button>
     <small style="color:var(--dim)">${t('redeemNote')}</small>
   </form>
-  ${u.redemptions.length ? `<div class="card" style="margin-top:10px">${u.redemptions.map((r) => `<div class="txrow"><div class="t">${esc(r.method)}<small>${new Date(r.at).toLocaleString()}</small></div><div class="amt">${fmt(r.sc, 'SC')} SC<br><small style="color:${r.status === 'paid' ? 'var(--win)' : r.status === 'rejected' ? 'var(--red)' : 'var(--gold-l)'}">${r.status.toUpperCase()}</small></div></div>`).join('')}</div>` : ''}
+  ${u.redemptions.length ? `<div class="card" style="margin-top:10px">${u.redemptions.map((r) => `<div class="txrow"><div class="t">${esc(r.method)}<small>${new Date(r.at).toLocaleString()}</small></div><div class="amt">${fmt(r.sc, 'SC')}<br><small style="color:${r.status === 'paid' ? 'var(--win)' : r.status === 'rejected' ? 'var(--red)' : 'var(--gold-l)'}">${r.status.toUpperCase()}</small></div></div>`).join('')}</div>` : ''}
   <div class="sec"><h2>${t('activity')}</h2></div>
-  <div class="card">${u.txs.map((x) => `<div class="txrow"><div class="t">${esc(x.title)}<small>${new Date(x.at).toLocaleString()}</small></div><div class="amt">${x.gc ? `<span class="${x.gc > 0 ? 'pos' : 'neg'}">${x.gc > 0 ? '+' : ''}${fmt(x.gc, 'GC')} GC</span><br>` : ''}${x.sc ? `<span class="${x.sc > 0 ? 'pos' : 'neg'}">${x.sc > 0 ? '+' : ''}${fmt(x.sc, 'SC')} SC</span>` : ''}</div></div>`).join('')}</div>`;
+  <div class="card">${u.txs.map((x) => `<div class="txrow"><div class="t">${esc(x.title)}<small>${new Date(x.at).toLocaleString()}</small></div><div class="amt">${x.gc ? `<span class="${x.gc > 0 ? 'pos' : 'neg'}">${x.gc > 0 ? '+' : ''}${fmt(x.gc, 'GC')} FUN</span><br>` : ''}${x.sc ? `<span class="${x.sc > 0 ? 'pos' : 'neg'}">${x.sc > 0 ? '+' : ''}${fmt(x.sc, 'SC')}</span>` : ''}</div></div>`).join('')}</div>`;
 }
 function bindWallet() {
-  $app.querySelectorAll('[data-buy]').forEach((b) => b.onclick = async () => { b.disabled = true; try { const r = await api('/buy', { pack: b.dataset.buy }); S.user = r.user; toast(r.doubled ? t('doubled') : t('bought')); vib(40); render(); } catch (e) { toast(e.message); b.disabled = false; } });
-  const f = document.getElementById('redf'); if (f) f.onsubmit = async (e) => { e.preventDefault(); const d = new FormData(f); try { const r = await api('/redeem', { amount: d.get('amount'), method: d.get('method') }); S.user = r.user; toast(t('requested')); render(); } catch (x) { toast(x.code === 'min' ? 'Min 50 SC' : x.code === 'balance' ? t('insufficient') : x.message); } };
+  const dep = async (amount, b) => { if (b) b.disabled = true; try { const r = await api('/deposit', { amount }); S.user = r.user; S.mode = 'SC'; localStorage.setItem('pn_mode', 'SC'); toast(r.doubled ? t('doubled') : t('bought')); vib(40); render(); } catch (e) { toast(e.code === 'amount' ? '$10 – $5,000' : e.message); if (b) b.disabled = false; } };
+  $app.querySelectorAll('[data-dep]').forEach((b) => b.onclick = () => dep(+b.dataset.dep, b));
+  const df = document.getElementById('depf'); if (df) df.onsubmit = (e) => { e.preventDefault(); dep(+String(df.elements.amount.value).replace(',', '.')); };
+  const rf = $app.querySelector('[data-refill]'); if (rf) rf.onclick = async () => { try { const r = await api('/refill', {}); S.user = r.user; toast('+50,000 FUN'); render(); } catch (e) { toast(e.message); } };
+  const f = document.getElementById('redf'); if (f) f.onsubmit = async (e) => { e.preventDefault(); const d = new FormData(f); try { const r = await api('/redeem', { amount: d.get('amount'), method: d.get('method') }); S.user = r.user; toast(t('requested')); render(); } catch (x) { toast(x.code === 'min' ? 'Min $20' : x.code === 'balance' ? t('insufficient') : x.message); } };
 }
 
 // ───────────────────────── PROFILO ─────────────────────────
@@ -393,8 +400,8 @@ function viewProfile() {
   ${u.seeAll ? `<div class="err" style="margin-top:10px">${t('seeAllOn')}</div>` : ''}
   <div class="sec"><h2>${t('stats')}</h2></div>
   <div class="grid2"><div class="card"><small style="color:var(--dim)">${t('hands')}</small><div class="sg" style="font-size:26px;font-weight:700">${st.hands}</div></div>
-  <div class="card"><small style="color:var(--dim)">${t('net')}</small><div class="sg" style="font-weight:700;font-size:15px"><span class="${(st.net.GC || 0) >= 0 ? 'pos' : 'neg'}">${fmt(st.net.GC || 0, 'GC')} GC</span><br><span class="${(st.net.SC || 0) >= 0 ? 'pos' : 'neg'}">${fmt(st.net.SC || 0, 'SC')} SC</span></div></div></div>
-  <div class="grid2" style="margin-top:10px"><div class="card"><small style="color:var(--dim)">${t('casinoStats')}</small><div class="sg" style="font-weight:700;font-size:15px">${(st.casino || {}).rounds || 0} ${t('rounds')}<br><span class="${((st.casino || { net: {} }).net.GC || 0) >= 0 ? 'pos' : 'neg'}">${fmt((st.casino || { net: {} }).net.GC || 0, 'GC')} GC</span> · <span class="${((st.casino || { net: {} }).net.SC || 0) >= 0 ? 'pos' : 'neg'}">${fmt((st.casino || { net: {} }).net.SC || 0, 'SC')} SC</span></div></div>
+  <div class="card"><small style="color:var(--dim)">${t('net')}</small><div class="sg" style="font-weight:700;font-size:15px"><span class="${(st.net.GC || 0) >= 0 ? 'pos' : 'neg'}">${fmt(st.net.GC || 0, 'GC')} FUN</span><br><span class="${(st.net.SC || 0) >= 0 ? 'pos' : 'neg'}">${fmt(st.net.SC || 0, 'SC')}</span></div></div></div>
+  <div class="grid2" style="margin-top:10px"><div class="card"><small style="color:var(--dim)">${t('casinoStats')}</small><div class="sg" style="font-weight:700;font-size:15px">${(st.casino || {}).rounds || 0} ${t('rounds')}<br><span class="${((st.casino || { net: {} }).net.GC || 0) >= 0 ? 'pos' : 'neg'}">${fmt((st.casino || { net: {} }).net.GC || 0, 'GC')} FUN</span> · <span class="${((st.casino || { net: {} }).net.SC || 0) >= 0 ? 'pos' : 'neg'}">${fmt((st.casino || { net: {} }).net.SC || 0, 'SC')}</span></div></div>
   <div class="card"><small style="color:var(--dim)">${t('sngStats')}</small><div class="sg" style="font-weight:700;font-size:15px">${(st.sng || {}).played || 0} ${t('played')}<br>${(st.sng || {}).itm || 0} ${t('itm')}</div></div></div>
   <div class="sec"><h2>${t('yourCode')}</h2></div>
   <div class="refbox"><span>${esc(u.refCode)}</span><button class="btn btn-dark" data-copy="${base()}?ref=${encodeURIComponent(u.refCode)}">${t('copy')}</button><button class="btn btn-green" data-share="${base()}?ref=${encodeURIComponent(u.refCode)}">${ICONS.share}</button></div>
@@ -420,7 +427,7 @@ function viewCreate() {
   <form id="cf" class="card" style="display:flex;flex-direction:column;gap:14px">
     <label class="field">${t('tableName')}<input name="name" maxlength="28" value="${esc(S.user.username)}'s table"></label>
     <div class="field">${t('game')}${pick('variant', VARIANTS.map((v) => [v.k, v.n]), 'holdem')}</div>
-    <div class="field">${t('coins')}${pick('currency', [['GC', 'Gold Coins'], ['SC', 'Sweeps Coins']], S.mode)}</div>
+    <div class="field">${t('coins')}${pick('currency', [['SC', 'Cash Chips ($)'], ['GC', 'Fun Chips']], S.mode)}</div>
     <div class="field">${t('stakes')}${pick('stakes', S.mode === 'GC' ? [[0, '100/200'], [1, '500/1K'], [2, '1K/2K'], [3, '5K/10K']] : [[0, '0.05/0.10'], [1, '0.25/0.50'], [2, '0.50/1'], [3, '2.50/5']], 1)}</div>
     <div class="field">${t('seats')}${pick('seats', [[2, 'Heads-up'], [6, '6'], [9, '9']], 6)}</div>
     <label style="display:flex;gap:10px;align-items:center;font-size:14px;min-height:44px"><input type="checkbox" name="bots" checked style="width:22px;height:22px;accent-color:var(--gold)">${t('fillBots')}</label>
@@ -459,8 +466,8 @@ function openBuyIn(tb) {
   if (tb.premium && bal < tb.minBalance) { toast(t('locked')); return go('wallet'); }
   if (bal < minB) { toast(t('insufficient')); return go('wallet'); }
   const step = tb.currency === 'SC' ? 1 : Math.max(1, Math.round(tb.bb / 10));
-  openSheet(`<div class="grab"></div><h3>${esc(tb.name)}</h3><small style="color:var(--dim)">${esc(tb.game || "Texas Hold'em")} · ${fmt(tb.sb, tb.currency)}/${fmt(tb.bb, tb.currency)} ${tb.currency}</small>
-  <div class="raise"><div class="top"><span>${t('buyIn')}</span><b id="bv">${fmt(maxB, tb.currency)} ${tb.currency}</b></div><input id="br" type="range" min="${minB}" max="${maxB}" step="${step}" value="${maxB}" aria-label="${t('buyIn')}"><div class="top"><small>${t('min')} ${fmt(minB, tb.currency)}</small><small>${t('max')} ${fmt(maxB, tb.currency)}</small></div></div>
+  openSheet(`<div class="grab"></div><h3>${esc(tb.name)}</h3><small style="color:var(--dim)">${esc(tb.game || "Texas Hold'em")} · ${fmt(tb.sb, tb.currency)}/${fmt(tb.bb, tb.currency)}${curL(tb.currency)}</small>
+  <div class="raise"><div class="top"><span>${t('buyIn')}</span><b id="bv">${fmt(maxB, tb.currency)}${curL(tb.currency)}</b></div><input id="br" type="range" min="${minB}" max="${maxB}" step="${step}" value="${maxB}" aria-label="${t('buyIn')}"><div class="top"><small>${t('min')} ${fmt(minB, tb.currency)}</small><small>${t('max')} ${fmt(maxB, tb.currency)}</small></div></div>
   <button class="btn btn-gold btn-block" id="bj" style="min-height:54px">${t('join')}</button><button class="btn btn-dark" data-close>${t('cancel')}</button>`);
   const r = document.getElementById('br'); r.oninput = () => { document.getElementById('bv').textContent = fmt(+r.value, tb.currency) + ' ' + tb.currency; };
   document.getElementById('bj').onclick = () => { wsend({ type: 'join', tableId: tb.id, buyIn: +r.value }); closeSheet(); };
@@ -470,7 +477,7 @@ function openSolo(variant) {
   const opts = cur === 'GC' ? [[0, '100/200'], [1, '500/1K'], [2, '1K/2K'], [3, '5K/10K']] : [[0, '0.05/0.10'], [1, '0.25/0.50'], [2, '0.50/1'], [3, '2.50/5']];
   openSheet(`<div class="grab"></div><h3>${t('soloH')}</h3><p style="margin:0;color:var(--muted)">${t('soloP')}</p>
   <div class="filters" style="margin:0">${VARIANTS.map((v) => `<button data-vr="${v.k}" class="${v.k === vr ? 'on' : ''}">${v.n}</button>`).join('')}</div>
-  <div class="filters" style="margin:0">${opts.map(([v, l]) => `<button data-st="${v}" class="${v === 1 ? 'on' : ''}">${l} ${cur}</button>`).join('')}</div>
+  <div class="filters" style="margin:0">${opts.map(([v, l]) => `<button data-st="${v}" class="${v === 1 ? 'on' : ''}">${l}${curL(cur)}</button>`).join('')}</div>
   <div class="filters" style="margin:0">${[[2, 'Heads-up'], [6, '6 max'], [9, '9 max']].map(([v, l]) => `<button data-se="${v}" class="${v === 6 ? 'on' : ''}">${l}</button>`).join('')}</div>
   <button class="btn btn-gold btn-block" id="ss" style="min-height:54px">${t('start')}</button><button class="btn btn-dark" data-close>${t('cancel')}</button>`);
   let st = 1, se = 6;
@@ -555,12 +562,12 @@ function renderTable(full) {
   else if (draw && tb.street === 'draw') middle = `<span class="chip chip-gold">${t('drawPhase')}</span>`;
   // overlay torneo
   let sngBox = '';
-  if (sng && tb.state === 'registering') sngBox = `<div class="sngbox"><b>${t('startsIn')} <span id="sngcd">…</span></b><small>${t('registered')} ${tb.seats.filter(Boolean).length}/${sng.maxPlayers} · ${t('prizes')} ${sng.prizes.map((p, i) => `${i + 1}° ${fmtS(p, tb.currency)}`).join(' · ')} ${tb.currency}</small></div>`;
+  if (sng && tb.state === 'registering') sngBox = `<div class="sngbox"><b>${t('startsIn')} <span id="sngcd">…</span></b><small>${t('registered')} ${tb.seats.filter(Boolean).length}/${sng.maxPlayers} · ${t('prizes')} ${sng.prizes.map((p, i) => `${i + 1}° ${fmtS(p, tb.currency)}`).join(' · ')}${curL(tb.currency)}</small></div>`;
   if (sng && tb.state === 'finished') sngBox = `<div class="sngbox"><b>🏆 ${t('results')}</b>${sng.places.map((p) => `<div class="pl ${sng.prizes[p.place - 1] ? 'itm' : ''}"><span>#${p.place}</span><span>${esc(p.name)}</span><span>${sng.prizes[p.place - 1] ? fmtS(sng.prizes[p.place - 1], tb.currency) + ' ' + tb.currency : ''}</span></div>`).join('')}</div>`;
   const chatHtml = S.chatOpen ? `<div class="backdrop" id="chatbd"><div class="sheet"><div class="grab"></div><h3>${t('chat')}</h3><div style="display:flex;flex-direction:column;gap:6px;max-height:40vh;overflow:auto" id="chatlog">${tb.chat.map((c) => `<div style="font-size:14px"><b style="color:var(--gold-l)">${esc(c.name)}</b> <span style="color:#C3CCD8">${esc(c.text)}</span></div>`).join('') || '<small style="color:var(--dim)">…</small>'}</div><form id="chatf" style="display:flex;gap:8px"><input name="m" aria-label="${t('chat')}" maxlength="140" autocomplete="off" style="flex:1;min-height:48px;padding:0 12px;border-radius:12px;background:var(--panel2);border:1px solid var(--line2);color:var(--text)"><button class="btn btn-gold">${t('send')}</button></form></div></div>` : '';
   const lim = tb.limit === 'PL' ? 'PL' : tb.limit === 'FL' ? 'FL' : 'NL';
   const sub = sng ? `${esc(tb.game)} · ${t('level')} ${sng.level} · ${fmt(tb.sb, cur)}/${fmt(tb.bb, cur)}${tb.state !== 'registering' && tb.state !== 'finished' ? ` · ${t('nextLevel')} ${sng.nextLevelIn} ${t('handsW')}` : ''}`
-    : `${esc(tb.game)} ${lim} · ${fmt(tb.sb, cur)}/${fmt(tb.bb, cur)} ${cur}${tb.ante && stud ? ' · ante ' + fmt(tb.ante, cur) : ''}${tb.code ? ' · #' + tb.code : ''}`;
+    : `${esc(tb.game)} ${lim} · ${fmt(tb.sb, cur)}/${fmt(tb.bb, cur)}${curL(cur)}${tb.ante && stud ? ' · ante ' + fmt(tb.ante, cur) : ''}${tb.code ? ' · #' + tb.code : ''}`;
   // le mie carte
   let mine = '';
   if (meS && (meS.hole.length || (meS.up || []).length)) {
@@ -574,7 +581,7 @@ function renderTable(full) {
       <div class="ti"><b>${esc(tb.name)}</b><small>${sub}</small></div>
       ${tb.code ? `<button class="icon-btn" id="shbtn" aria-label="${t('invited')}">${ICONS.share}</button>` : ''}
       <button class="icon-btn" id="chbtn" aria-label="${t('chat')}">${ICONS.chat}</button></div>
-    ${sng && tb.state !== 'registering' && tb.state !== 'finished' ? `<div class="sngstrip">🏆 ${sng.prizes.map((p, i) => `${i + 1}° <b>${fmtS(p, tb.currency)} ${tb.currency}</b>`).join(' · ')} · ${tb.seats.filter(Boolean).length}/${sng.entrants}</div>` : ''}
+    ${sng && tb.state !== 'registering' && tb.state !== 'finished' ? `<div class="sngstrip">🏆 ${sng.prizes.map((p, i) => `${i + 1}° <b>${fmtS(p, tb.currency)}${curL(tb.currency)}</b>`).join(' · ')} · ${tb.seats.filter(Boolean).length}/${sng.entrants}</div>` : ''}
     <div class="felt-wrap">
       ${tb.seeAll ? `<span class="peek-tag">TEST · ALL CARDS VISIBLE</span>` : ''}
       <div class="felt"><div></div></div>
@@ -636,7 +643,7 @@ function showTutorial(force) {
   const box = document.createElement('div'); box.className = 'tut'; document.body.appendChild(box);
   const steps = [[t('tut1h'), t('tut1p'), `<div style="display:flex;gap:5px;align-items:center">${card('As', 'lg')}${card('Kh', 'lg')}<span style="color:var(--dim);padding:0 4px">+</span>${card('Qc')}${card('Js')}${card('Td')}<b style="color:var(--win);font-size:13px;margin-left:6px">Straight!</b></div>`],
     [t('tut2h'), t('tut2p'), `<div style="display:flex;gap:6px;flex-wrap:wrap"><span class="btn btn-red" style="min-height:40px">${t('fold')}</span><span class="btn btn-dark" style="min-height:40px">${t('call')}</span><span class="btn btn-gold" style="min-height:40px">${t('raise')}</span></div>`],
-    [t('tut3h'), t('tut3p'), ''], [t('tut4h'), t('tut4p'), `<div class="coins-two"><div class="cbox gc"><span class="ctag">${cz().gcTag}</span><b><i class="coin coin-gc"></i> Gold Coins</b><ul><li>${cz().gc[2]}</li></ul></div><div class="cbox sc"><span class="ctag">${cz().scTag}</span><b><i class="coin coin-sc"></i> Sweeps Coins</b><ul><li>${cz().sc[2]}</li></ul></div></div>`]];
+    [t('tut3h'), t('tut3p'), ''], [t('tut4h'), t('tut4p'), `<div class="coins-two"><div class="cbox gc"><span class="ctag">${cz().gcTag}</span><b><i class="coin coin-gc"></i> Fun Chips</b><ul><li>${cz().gc[2]}</li></ul></div><div class="cbox sc"><span class="ctag">${cz().scTag}</span><b><i class="coin coin-sc"></i> Cash Chips</b><ul><li>${cz().sc[2]}</li></ul></div></div>`]];
   const done = () => { localStorage.setItem('pn_tut', '1'); box.remove(); };
   const draw = () => {
     const [h, p, x] = steps[i];
@@ -707,16 +714,16 @@ function viewTour() {
   <p style="color:var(--muted);margin:0 0 14px">${t('tourP')}</p>
   ${inSng ? `<button class="btn btn-green btn-block" data-go="table" style="margin-bottom:12px">${t('returnTable')} →</button>` : ''}
   ${S.sngs.map((g) => `<div class="room"><div class="top" style="background:${g.currency === 'SC' ? 'linear-gradient(135deg,#12593B,#0A2E20 60%,#3A2A0A)' : 'linear-gradient(135deg,#3A2A0A,#17140B 60%,#0F131B)'}">
-      <div style="display:flex;justify-content:space-between;gap:8px"><span class="chip" style="background:rgba(7,9,13,.6);color:var(--gold-l)">${esc(g.game).toUpperCase()} · ${g.currency}</span>${g.running ? `<span class="chip" style="background:rgba(7,9,13,.6)">${g.running} ${t('running')}</span>` : ''}</div><b>${esc(g.name)}</b></div>
+      <div style="display:flex;justify-content:space-between;gap:8px"><span class="chip" style="background:rgba(7,9,13,.6);color:var(--gold-l)">${esc(g.game).toUpperCase()} · ${curN(g.currency)}</span>${g.running ? `<span class="chip" style="background:rgba(7,9,13,.6)">${g.running} ${t('running')}</span>` : ''}</div><b>${esc(g.name)}</b></div>
     <div class="body"><div class="stats"><div><small>${t('buyIn')}</small><b class="gold-text">${fmt(g.buyIn, g.currency)}</b><small>+${fmt(g.fee, g.currency)} ${t('fee')}</small></div><div><small>${t('prizes')}</small><b>${g.prizes.map((p) => fmt(p, g.currency)).join(" / ")}</b></div><div><small>${t('registered')}</small><b>${g.registered}/${g.maxPlayers}</b>${g.startAt ? `<small>${t('startsIn')} <span data-cd="${g.startAt}">…</span></small>` : `<small>${t('waitPlayers')}</small>`}</div></div>
     <div style="height:6px;border-radius:3px;background:var(--line)"><div style="height:100%;width:${Math.round(g.registered / g.maxPlayers * 100)}%;background:var(--win);border-radius:3px"></div></div>
-    <button class="btn btn-gold btn-block" data-sng="${g.key}">${t("register")} · ${fmt(g.buyIn + g.fee, g.currency)} ${g.currency}</button></div></div>`).join('')}`;
+    <button class="btn btn-gold btn-block" data-sng="${g.key}">${t("register")} · ${fmt(g.buyIn + g.fee, g.currency)}${curL(g.currency)}</button></div></div>`).join('')}`;
 }
 function showSngResult(m) {
   vib(m.prize ? 120 : 40);
   openSheet(`<div class="grab"></div><span class="chip ${m.prize ? 'chip-green' : 'chip-gold'}" style="align-self:flex-start">${esc(m.name)}</span>
   <h3 style="font-size:28px">${t('finished')} #${m.place}</h3>
-  ${m.prize ? `<div class="sg gold-text" style="font-size:34px;font-weight:700">${t('youWon')} ${fmt(m.prize, m.currency)} ${m.currency}</div>` : ''}
+  ${m.prize ? `<div class="sg gold-text" style="font-size:34px;font-weight:700">${t('youWon')} ${fmt(m.prize, m.currency)}${curL(m.currency)}</div>` : ''}
   <button class="btn btn-gold btn-block" id="sngnext">${t('tourH')}</button><button class="btn btn-dark" data-close>OK</button>`);
   const b = document.getElementById('sngnext'); if (b) b.onclick = () => { closeSheet(); if (S.table) { wsend({ type: 'leave' }); S.table = null; } go('tournaments'); };
 }
@@ -771,17 +778,17 @@ function viewCasino() {
   if (live) {
     const acts = g.k === 'blackjack' ? ['hit', 'stand', 'double', 'split'].filter((a) => r.can[a]) : r.can;
     ctrl = `<div class="cbtns">${acts.map((a) => `<button class="btn ${a === 'fold' ? 'btn-red' : /stand|play|call|raise/.test(a) ? 'btn-gold' : 'btn-dark'}" data-ca="${a}">${/raise/.test(a) ? t('raise') + ' ' + CLBL[a] : t(CLBL[a])}${/raise/.test(a) ? ' · ' + fmtS(r.bets.ante * +a.slice(5), cur) : a === 'call' ? ' · ' + fmtS(r.bets.ante * 2, cur) : a === 'play' ? ' · ' + fmtS(r.bets.ante, cur) : a === 'double' || a === 'split' ? ' · ' + fmtS(r.hands[r.active].bet, cur) : ''}</button>`).join('')}</div>
-    <small style="color:var(--dim)">${t('bet')}: ${fmt(r.wagered, cur)} ${cur}</small>`;
+    <small style="color:var(--dim)">${t('bet')}: ${fmt(r.wagered, cur)}${curL(cur)}</small>`;
   } else {
     const need = g.k === 'uth' ? amt * 6 : g.k === 'caribbean' || g.k === 'casinoholdem' ? amt * 3 : g.k === 'threecard' ? amt * (S.pp ? 3 : 2) : g.k === 'blackjack' ? amt : amt;
     const label = g.k === 'blackjack' || g.k === 'baccarat' ? t('bet') : t('ante');
-    ctrl = `${r && r.done ? `<div class="cnet ${r.net > 0 ? 'pos' : r.net < 0 ? 'neg' : ''}">${t('lastResult')}: ${r.net > 0 ? '+' : ''}${fmt(r.net, cur)} ${cur}</div>` : ''}
+    ctrl = `${r && r.done ? `<div class="cnet ${r.net > 0 ? 'pos' : r.net < 0 ? 'neg' : ''}">${t('lastResult')}: ${r.net > 0 ? '+' : ''}${fmt(r.net, cur)}${curL(cur)}</div>` : ''}
     ${g.k === 'baccarat' ? `<div class="filters" style="margin:0">${['player', 'banker', 'tie'].map((sd) => `<button data-side="${sd}" class="${S.bacSide === sd ? 'on' : ''}">${t(sd)} ${sd === 'tie' ? '8:1' : sd === 'banker' ? '0.95:1' : '1:1'}</button>`).join('')}</div>` : ''}
     ${g.k === 'threecard' ? `<label style="display:flex;gap:10px;align-items:center;font-size:14px;min-height:40px"><input type="checkbox" id="ppchk" ${S.pp ? 'checked' : ''} style="width:22px;height:22px;accent-color:var(--gold)">${t('pairplus')} (= ${t('ante')})</label>` : ''}
-    ${g.k === 'uth' ? `<small style="color:var(--dim)">${t('ante')} + ${t('blind')} = ${fmtS(amt * 2, cur)} ${cur}</small>` : ''}
+    ${g.k === 'uth' ? `<small style="color:var(--dim)">${t('ante')} + ${t('blind')} = ${fmtS(amt * 2, cur)}${curL(cur)}</small>` : ''}
     <div class="betchips">${amounts.map((a) => `<button data-amt="${a}" class="${a === amt ? 'on' : ''}"><i class="coin ${cur === 'GC' ? 'coin-gc' : 'coin-sc'}"></i>${fmtS(a, cur)}</button>`).join('')}</div>
-    <button class="btn btn-gold btn-block" data-deal style="min-height:54px">${r ? t('again') : t('deal')} · ${label} ${fmtS(amt, cur)} ${cur}</button>
-    <small style="color:var(--dim)">max ${fmt(need, cur)} ${cur} · ${cur === 'GC' ? t('gcLabel') : t('scLabel')}</small>`;
+    <button class="btn btn-gold btn-block" data-deal style="min-height:54px">${r ? t('again') : t('deal')} · ${label} ${fmtS(amt, cur)}${curL(cur)}</button>
+    <small style="color:var(--dim)">max ${fmt(need, cur)}${curL(cur)} · ${cur === 'GC' ? t('gcLabel') : t('scLabel')}</small>`;
   }
   const peek = live && r.peek ? `<div class="peekbox"><b>${t('peekT')}</b><div class="hand">${(r.peek.dealer || []).map((c) => card(c, 'peek')).join('')}${r.peek.board ? '<span style="width:8px"></span>' + r.peek.board.map((c) => card(c, 'peek')).join('') : ''}${r.peek.next ? '<span style="width:8px"></span>' + r.peek.next.map((c) => card(c, 'peek')).join('') : ''}</div></div>` : '';
   return `<div class="filters">${CASINO.map((x) => `<button data-cgo="${x.k}" class="${x.k === g.k ? 'on' : ''}" ${live && x.k !== g.k ? 'disabled style="opacity:.4"' : ''}>${x.n}</button>`).join('')}</div>
@@ -816,27 +823,27 @@ function bindCasino() {
 
 // ───────────────────────── COME FUNZIONANO LE MONETE (sweepstakes) ─────────────────────────
 const COINS = {
-  en: { title: 'How coins work', sub: 'Two currencies, two purposes. Switch between them with the button at the top.',
-    gcT: 'Gold Coins', gcTag: 'PLAY FOR FUN', gc: ['Play money: you play every game just for fun.', 'You get 50,000 free on signup and you can buy more packs.', 'They have no cash value and can never be redeemed.'],
-    scT: 'Sweeps Coins', scTag: 'PLAY FOR PRIZES', sc: ['Promotional coins: they are never sold, they are always a gift.', 'You get them free on signup, when you invite friends and as a bonus with every Gold Coin pack.', 'Win more of them at the tables and redeem them for real prizes: 1 SC = $1 (minimum 50 SC).'],
-    flowT: 'How you get to a prize', flow: ['Get free Sweeps Coins', 'Switch to SC and play', 'Win more SC', 'Redeem them for a prize'],
-    whyT: 'Why two coins?', why: 'This is the "sweepstakes" model used by social casinos in the US. You never pay to play for a prize: when you buy, you buy Gold Coins for fun, and the Sweeps Coins come as a free gift. No purchase is ever necessary to get Sweeps Coins.',
-    rows: [['', 'Gold Coins', 'Sweeps Coins'], ['What for', 'Fun', 'Prizes'], ['Can you buy them?', 'Yes', 'No, always free'], ['Redeemable', 'No', 'Yes, 1 SC = $1'], ['Free on signup', '50,000', '5']],
-    more: 'How coins work', ok: 'Got it' },
-  es: { title: 'Cómo funcionan las monedas', sub: 'Dos monedas, dos usos. Cambia entre ellas con el botón de arriba.',
-    gcT: 'Gold Coins', gcTag: 'PARA DIVERTIRSE', gc: ['Monedas de juego: juegas a todo solo por diversión.', 'Recibes 50.000 gratis al registrarte y puedes comprar más.', 'No tienen valor en dinero y nunca se canjean.'],
-    scT: 'Sweeps Coins', scTag: 'PARA PREMIOS', sc: ['Monedas promocionales: nunca se venden, siempre son un regalo.', 'Las recibes gratis al registrarte, al invitar amigos y de regalo con cada paquete de Gold Coins.', 'Gana más en las mesas y canjéalas por premios reales: 1 SC = $1 (mínimo 50 SC).'],
-    flowT: 'Cómo llegas a un premio', flow: ['Recibe Sweeps Coins gratis', 'Cambia a SC y juega', 'Gana más SC', 'Canjéalas por un premio'],
-    whyT: '¿Por qué dos monedas?', why: 'Es el modelo "sweepstakes" de los casinos sociales en EE. UU. Nunca pagas para jugar por un premio: si compras, compras Gold Coins para divertirte y las Sweeps Coins llegan de regalo. Nunca hace falta comprar para tener Sweeps Coins.',
-    rows: [['', 'Gold Coins', 'Sweeps Coins'], ['Para qué', 'Diversión', 'Premios'], ['¿Se compran?', 'Sí', 'No, siempre gratis'], ['Canjeables', 'No', 'Sí, 1 SC = $1'], ['Gratis al registrarte', '50.000', '5']],
-    more: 'Cómo funcionan las monedas', ok: 'Entendido' },
-  it: { title: 'Come funzionano le monete', sub: 'Due monete, due usi diversi. Passi dall\u2019una all\u2019altra con il pulsante in alto.',
-    gcT: 'Gold Coins', gcTag: 'PER DIVERTIRSI', gc: ['Monete finte: giochi a tutto solo per divertimento.', 'Ne ricevi 50.000 gratis all\u2019iscrizione e puoi comprarne altre.', 'Non valgono soldi e non si possono mai riscattare.'],
-    scT: 'Sweeps Coins', scTag: 'PER I PREMI', sc: ['Monete promozionali: non si vendono mai, sono sempre un regalo.', 'Le ricevi gratis all\u2019iscrizione, quando inviti un amico e in omaggio con ogni pacchetto di Gold Coins.', 'Vincine altre ai tavoli e riscattale in premi veri: 1 SC = 1 $ (minimo 50 SC).'],
-    flowT: 'Come si arriva a un premio', flow: ['Ricevi Sweeps Coins gratis', 'Passa a SC e gioca', 'Vinci altre SC', 'Riscattale in un premio'],
-    whyT: 'Perché due monete?', why: 'È il modello "sweepstakes" dei casinò social negli Stati Uniti. Non si paga mai per giocare a premi: chi acquista compra Gold Coins per divertirsi, e le Sweeps Coins arrivano in regalo. Per avere Sweeps Coins non serve mai comprare niente.',
-    rows: [['', 'Gold Coins', 'Sweeps Coins'], ['A cosa servono', 'Divertimento', 'Premi'], ['Si comprano?', 'Sì', 'No, sempre gratis'], ['Riscattabili', 'No', 'Sì, 1 SC = 1 $'], ['Gratis all\u2019iscrizione', '50.000', '5']],
-    more: 'Come funzionano le monete', ok: 'Ho capito' },
+  en: { title: 'How chips work', sub: 'Two kinds of chips. Switch between them with the button at the top.',
+    gcT: 'Fun Chips', gcTag: 'FREE PRACTICE', gc: ['Free chips to learn and practise every game.', 'You get 50,000 on signup and can top them up for free.', 'They have no money value: you cannot buy or withdraw them.'],
+    scT: 'Cash Chips', scTag: 'REAL MONEY', sc: ['Casino chips in dollars: 1 chip = $1.', 'You buy them with a deposit (first deposit +100%) and sit at the cash tables, casino games and tournaments.', 'What you win stays in your balance and you can withdraw it (minimum $20).'],
+    flowT: 'How it works', flow: ['Deposit dollars', 'Get Cash Chips', 'Play and win', 'Withdraw your winnings'],
+    whyT: 'Why two kinds?', why: 'Fun Chips let you try every game risk-free. When you are ready, switch to Cash Chips to play for real money.',
+    rows: [['', 'Fun Chips', 'Cash Chips'], ['What for', 'Practice', 'Real money'], ['How you get them', 'Free', 'Deposit in $'], ['Withdrawable', 'No', 'Yes, 1 chip = $1'], ['On signup', '50,000', 'First deposit +100%']],
+    more: 'How chips work', ok: 'Got it' },
+  es: { title: 'Cómo funcionan las fichas', sub: 'Dos tipos de fichas. Cambia entre ellas con el botón de arriba.',
+    gcT: 'Fun Chips', gcTag: 'PRÁCTICA GRATIS', gc: ['Fichas gratis para aprender y practicar todos los juegos.', 'Recibes 50.000 al registrarte y puedes recargarlas gratis.', 'No valen dinero: no se compran ni se retiran.'],
+    scT: 'Cash Chips', scTag: 'DINERO REAL', sc: ['Fichas de casino en dólares: 1 ficha = $1.', 'Las compras con un depósito (primer depósito +100%) y juegas en las mesas de dinero, el casino y los torneos.', 'Lo que ganas queda en tu saldo y lo puedes retirar (mínimo $20).'],
+    flowT: 'Cómo funciona', flow: ['Deposita dólares', 'Recibe Cash Chips', 'Juega y gana', 'Retira tus ganancias'],
+    whyT: '¿Por qué dos tipos?', why: 'Con las Fun Chips pruebas todos los juegos sin riesgo. Cuando quieras, pasas a las Cash Chips para jugar con dinero real.',
+    rows: [['', 'Fun Chips', 'Cash Chips'], ['Para qué', 'Práctica', 'Dinero real'], ['Cómo se obtienen', 'Gratis', 'Depósito en $'], ['Retirables', 'No', 'Sí, 1 ficha = $1'], ['Al registrarte', '50.000', 'Primer depósito +100%']],
+    more: 'Cómo funcionan las fichas', ok: 'Entendido' },
+  it: { title: 'Come funzionano le fiches', sub: 'Due tipi di fiches. Passi dall\u2019uno all\u2019altro con il pulsante in alto.',
+    gcT: 'Fun Chips', gcTag: 'ALLENAMENTO GRATIS', gc: ['Fiches gratis per imparare e allenarti con tutti i giochi.', 'Ne ricevi 50.000 all\u2019iscrizione e le ricarichi gratis.', 'Non valgono soldi: non si comprano e non si prelevano.'],
+    scT: 'Cash Chips', scTag: 'SOLDI VERI', sc: ['Fiches da casinò in dollari: 1 fiche = 1 $.', 'Le compri con un deposito (primo deposito +100%) e ti siedi ai tavoli cash, al casinò e nei tornei.', 'Quello che vinci resta nel saldo e lo puoi prelevare (minimo 20 $).'],
+    flowT: 'Come funziona', flow: ['Depositi dollari', 'Ricevi Cash Chips', 'Giochi e vinci', 'Prelevi le vincite'],
+    whyT: 'Perché due tipi?', why: 'Con le Fun Chips provi tutti i giochi senza rischi. Quando sei pronto passi alle Cash Chips e giochi con soldi veri.',
+    rows: [['', 'Fun Chips', 'Cash Chips'], ['A cosa servono', 'Allenamento', 'Soldi veri'], ['Come si ottengono', 'Gratis', 'Deposito in $'], ['Prelevabili', 'No', 'Sì, 1 fiche = 1 $'], ['All\u2019iscrizione', '50.000', 'Primo deposito +100%']],
+    more: 'Come funzionano le fiches', ok: 'Ho capito' },
 };
 const cz = () => COINS[S.lang] || COINS.en;
 function coinsInfoHtml() {

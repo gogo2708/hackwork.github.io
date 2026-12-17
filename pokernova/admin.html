@@ -41,10 +41,10 @@ button.green{background:var(--w);color:#04130C;border:0}button.red{background:#2
   <div class="kpis" id="kpis"></div>
   <h2>Utenti</h2>
   <div class="row" style="margin-bottom:10px"><input id="q" placeholder="Cerca utente…" style="flex:1;min-width:180px" oninput="drawUsers()"></div>
-  <div class="head"><span>Utente</span><span>Gold Coins</span><span>Sweeps Coins</span><span class="hide-m">Speso (demo)</span><span class="hide-m">Mani</span></div>
+  <div class="head"><span>Utente</span><span>Fun Chips</span><span>Cash ($)</span><span class="hide-m">Speso (demo)</span><span class="hide-m">Mani</span></div>
   <div id="users"></div>
-  <h2>Richieste di riscatto</h2><div class="list" id="red"></div>
-  <h2>Acquisti (demo)</h2><div class="list" id="pur"></div>
+  <h2>Richieste di prelievo</h2><div class="list" id="red"></div>
+  <h2>Depositi (demo)</h2><div class="list" id="pur"></div>
   <h2>Tavoli live</h2><div class="list" id="tab"></div>
   <h2>Casinò · ultime giocate</h2><div class="list" id="cas"></div>
   <h2>Sit & Go conclusi</h2><div class="list" id="sngl"></div>
@@ -52,7 +52,7 @@ button.green{background:var(--w);color:#04130C;border:0}button.red{background:#2
 <script>
 let D = null; const open = new Set();
 const gc = (v) => Math.round(v).toLocaleString('it-IT');
-const sc = (v) => (v / 100).toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const sc = (v) => (v < 0 ? '-' : '') + (Math.abs(v) / 100).toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' $';
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const dt = (t) => t ? new Date(t).toLocaleString('it-IT', { timeZone: 'Europe/Rome' }) : '–';
 async function load() {
@@ -65,21 +65,21 @@ function draw() {
   const k = (l, v, c) => `<div class="k"><small>${l}</small><b class="${c || ''}">${v}</b></div>`;
   document.getElementById('kpis').innerHTML = [
     k('Utenti registrati', T.users), k('Online ora', T.online, 'green'), k('Mani giocate', gc(T.hands)),
-    k('Acquisti demo ($)', '$' + T.purchasesUsd.toLocaleString('it-IT'), 'gold'), k('N. acquisti', T.purchases),
-    k('GC nei wallet', gc(T.gcWallets), 'gold'), k('SC nei wallet', sc(T.scWallets), 'green'),
-    k('GC ai tavoli', gc(T.inPlay.GC)), k('SC ai tavoli', sc(T.inPlay.SC)),
-    k('Riscatti in attesa (SC)', sc(T.redeemPending), T.redeemPending ? 'red' : ''), k('Riscatti pagati (SC)', sc(T.redeemPaid)),
-    k('Rake casa GC', gc(T.rakeGC), 'gold'), k('Rake casa SC', sc(T.rakeSC), 'green'),
-    k('Casinò: utile casa GC', gc(T.casino.GC), T.casino.GC >= 0 ? 'gold' : 'red'), k('Casinò: utile casa SC', sc(T.casino.SC), T.casino.SC >= 0 ? 'green' : 'red'),
-    k('Casinò: giocato GC / SC', gc(T.casinoWagered.GC) + ' / ' + sc(T.casinoWagered.SC)), k('Casinò: giocate', gc(T.casinoRounds)),
-    k('Sit & Go: utile casa GC', gc(T.sng.GC), T.sng.GC >= 0 ? 'gold' : 'red'), k('Sit & Go: utile casa SC', sc(T.sng.SC), T.sng.SC >= 0 ? 'green' : 'red'), k('Sit & Go giocati', T.sngPlayed),
+    k('Depositi demo ($)', '$' + T.purchasesUsd.toLocaleString('it-IT'), 'gold'), k('N. depositi', T.purchases),
+    k('Fun nei wallet', gc(T.gcWallets), 'gold'), k('$ nei wallet', sc(T.scWallets), 'green'),
+    k('Fun ai tavoli', gc(T.inPlay.GC)), k('$ ai tavoli', sc(T.inPlay.SC)),
+    k('Riscatti in attesa ($)', sc(T.redeemPending), T.redeemPending ? 'red' : ''), k('Riscatti pagati ($)', sc(T.redeemPaid)),
+    k('Rake casa Fun', gc(T.rakeGC), 'gold'), k('Rake casa $', sc(T.rakeSC), 'green'),
+    k('Casinò: utile casa Fun', gc(T.casino.GC), T.casino.GC >= 0 ? 'gold' : 'red'), k('Casinò: utile casa $', sc(T.casino.SC), T.casino.SC >= 0 ? 'green' : 'red'),
+    k('Casinò: giocato Fun / $', gc(T.casinoWagered.GC) + ' / ' + sc(T.casinoWagered.SC)), k('Casinò: giocate', gc(T.casinoRounds)),
+    k('Sit & Go: utile casa Fun', gc(T.sng.GC), T.sng.GC >= 0 ? 'gold' : 'red'), k('Sit & Go: utile casa $', sc(T.sng.SC), T.sng.SC >= 0 ? 'green' : 'red'), k('Sit & Go giocati', T.sngPlayed),
   ].join('');
   const GN = { blackjack: 'Blackjack', baccarat: 'Baccarat', threecard: 'Three Card Poker', caribbean: 'Caribbean Stud', casinoholdem: "Casino Hold'em", uth: "Ultimate Texas Hold'em" };
-  const am = (v, c) => c === 'SC' ? sc(v) + ' SC' : gc(v) + ' GC';
+  const am = (v, c) => c === 'SC' ? sc(v) : gc(v) + ' FUN';
   document.getElementById('cas').innerHTML = D.casinoLog.map((r) => { const net = r.returned - r.wagered; return `<div class="li"><div><b>${esc(r.username)}</b> · ${GN[r.game] || r.game}<br><small>${dt(r.at)}</small></div><div>puntato ${am(r.wagered, r.currency)} · <span class="${net > 0 ? 'green' : net < 0 ? 'red' : ''}">${net > 0 ? 'vince' : net < 0 ? 'perde' : 'pari'} ${am(Math.abs(net), r.currency)}</span></div></div>`; }).join('') || '<div class="li"><small>Nessuna giocata.</small></div>';
   document.getElementById('sngl').innerHTML = D.sngLog.map((x) => `<div class="li"><div><b>${esc(x.name)}</b> · buy-in ${am(x.buyIn, x.currency)}<br><small>${dt(x.at)}</small></div><div><small>${x.places.map((p) => '#' + p.place + ' ' + esc(p.name) + (p.bot ? ' (bot)' : '')).join(' · ')}</small></div></div>`).join('') || '<div class="li"><small>Nessun torneo concluso.</small></div>';
   drawUsers();
-  document.getElementById('red').innerHTML = D.redemptions.map((r) => `<div class="li"><div><b>${esc(r.username)}</b> · <span class="green">${sc(r.sc)} SC</span> ($${(r.sc / 100).toFixed(2)})<br><small>${esc(r.method)} · ${dt(r.at)}</small></div><div class="row">${r.status === 'pending' ? `<button class="green" onclick="post('/pokernova/admin/api/redemption/${r.id}',{status:'paid'})">Segna pagato</button><button class="red" onclick="if(confirm('Rifiutare e rimborsare?'))post('/pokernova/admin/api/redemption/${r.id}',{status:'rejected'})">Rifiuta</button>` : `<span class="tag ${r.status === 'paid' ? 'on' : 'warn'}">${r.status === 'paid' ? 'PAGATO' : 'RIFIUTATO'}</span>`}</div></div>`).join('') || '<div class="li"><small>Nessuna richiesta.</small></div>';
+  document.getElementById('red').innerHTML = D.redemptions.map((r) => `<div class="li"><div><b>${esc(r.username)}</b> · <span class="green">${sc(r.sc)}</span><br><small>${esc(r.method)} · ${dt(r.at)}</small></div><div class="row">${r.status === 'pending' ? `<button class="green" onclick="post('/pokernova/admin/api/redemption/${r.id}',{status:'paid'})">Segna pagato</button><button class="red" onclick="if(confirm('Rifiutare e rimborsare?'))post('/pokernova/admin/api/redemption/${r.id}',{status:'rejected'})">Rifiuta</button>` : `<span class="tag ${r.status === 'paid' ? 'on' : 'warn'}">${r.status === 'paid' ? 'PAGATO' : 'RIFIUTATO'}</span>`}</div></div>`).join('') || '<div class="li"><small>Nessuna richiesta.</small></div>';
   document.getElementById('pur').innerHTML = D.purchases.map((p) => `<div class="li"><div><b>${esc(p.username)}</b> · ${esc(p.pack)}${p.bonus ? ' <span class="tag vip">+100%</span>' : ''}<br><small>${dt(p.at)}</small></div><div>$${p.usd} · <span class="gold">${gc(p.gc)} GC</span> · <span class="green">${sc(p.sc)} SC</span></div></div>`).join('') || '<div class="li"><small>Nessun acquisto.</small></div>';
   document.getElementById('tab').innerHTML = D.tables.map((t) => `<div class="li"><div><b>${esc(t.name)}</b> <span class="tag">${esc(t.game)}</span>${t.sng ? ' <span class="tag vip">SIT & GO</span>' : ''} ${t.isPrivate ? '<span class="tag">PRIVATO #' + esc(t.code) + '</span>' : ''}${t.premium ? ' <span class="tag vip">PREMIUM</span>' : ''}<br><small>${t.currency} · bui ${t.currency === 'SC' ? sc(t.sb) + '/' + sc(t.bb) : gc(t.sb) + '/' + gc(t.bb)} · stato ${t.state} · ${t.hands} mani</small></div><div><small>${t.players.map((p) => esc(p.name) + (p.bot ? ' (bot)' : '') + ' ' + (t.currency === 'SC' ? sc(p.stack) : gc(p.stack))).join(' · ') || 'vuoto'}</small></div></div>`).join('');
 }
@@ -92,15 +92,15 @@ function drawUsers() {
     <span class="green">${sc(u.sc)}${u.inPlay && u.inPlay.currency === 'SC' ? '<br><small>+' + sc(u.inPlay.amount) + ' al tavolo</small>' : ''}</span>
     <span class="hide-m">$${u.spentUsd}</span><span class="hide-m">${u.stats ? u.stats.hands : 0}</span></summary>
     <div class="body">
-      <div class="row"><small style="color:var(--m)">Iscritto ${dt(u.createdAt)} · invitati ${u.referrals}${u.referredBy ? ' · invitato da ' + esc(u.referredBy) : ''} · netto GC ${gc((u.stats && u.stats.net.GC) || 0)} · netto SC ${sc((u.stats && u.stats.net.SC) || 0)} · casinò ${u.stats && u.stats.casino ? u.stats.casino.rounds + ' giocate, GC ' + gc(u.stats.casino.net.GC) + ', SC ' + sc(u.stats.casino.net.SC) : '—'} · Sit & Go ${u.stats && u.stats.sng ? u.stats.sng.played + ' (' + u.stats.sng.itm + ' a premio)' : '—'}</small></div>
-      <div class="row"><input id="g-${u.id}" type="number" placeholder="± Gold Coins" style="width:150px"><input id="s-${u.id}" type="number" step="0.01" placeholder="± Sweeps Coins" style="width:150px"><input id="n-${u.id}" placeholder="Nota (facoltativa)" style="flex:1;min-width:140px">
+      <div class="row"><small style="color:var(--m)">Iscritto ${dt(u.createdAt)} · invitati ${u.referrals}${u.referredBy ? ' · invitato da ' + esc(u.referredBy) : ''} · netto Fun ${gc((u.stats && u.stats.net.GC) || 0)} · netto $ ${sc((u.stats && u.stats.net.SC) || 0)} · casinò ${u.stats && u.stats.casino ? u.stats.casino.rounds + ' giocate, Fun ' + gc(u.stats.casino.net.GC) + ', $ ' + sc(u.stats.casino.net.SC) : '—'} · Sit & Go ${u.stats && u.stats.sng ? u.stats.sng.played + ' (' + u.stats.sng.itm + ' a premio)' : '—'}</small></div>
+      <div class="row"><input id="g-${u.id}" type="number" placeholder="± Fun Chips" style="width:150px"><input id="s-${u.id}" type="number" step="0.01" placeholder="± Cash $" style="width:150px"><input id="n-${u.id}" placeholder="Nota (facoltativa)" style="flex:1;min-width:140px">
         <button class="gold" onclick="adj('${u.id}')">Applica</button></div>
       <div class="row">
         <button onclick="post('/pokernova/admin/api/user/${u.id}',{seeAll:${!u.seeAll}})">${u.seeAll ? 'Disattiva' : 'Attiva'} "vede tutte le carte"</button>
         <button class="${u.disabled ? 'green' : 'red'}" onclick="post('/pokernova/admin/api/user/${u.id}',{disabled:${!u.disabled}})">${u.disabled ? 'Sblocca' : 'Blocca'} utente</button>
         <button onclick="const p=prompt('Nuova password per ${esc(u.username)} (min 4 caratteri)');if(p)post('/pokernova/admin/api/user/${u.id}',{password:p})">Reimposta password</button>
       </div>
-      <div class="tx">${u.txs.map((x) => `<div><span>${esc(x.title)} · ${dt(x.at)}</span><span>${x.gc ? (x.gc > 0 ? '+' : '') + gc(x.gc) + ' GC ' : ''}${x.sc ? (x.sc > 0 ? '+' : '') + sc(x.sc) + ' SC' : ''}</span></div>`).join('')}</div>
+      <div class="tx">${u.txs.map((x) => `<div><span>${esc(x.title)} · ${dt(x.at)}</span><span>${x.gc ? (x.gc > 0 ? '+' : '') + gc(x.gc) + ' FUN ' : ''}${x.sc ? (x.sc > 0 ? '+' : '') + sc(x.sc) : ''}</span></div>`).join('')}</div>
     </div>
   </details>`).join('') || '<div class="li"><small>Nessun utente ancora.</small></div>';
 }

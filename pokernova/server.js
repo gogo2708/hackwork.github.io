@@ -16,9 +16,11 @@ const PACKS = {
   value: { usd: 99.99, gc: 200000, sc: 10000 },
   high: { usd: 249.99, gc: 500000, sc: 25000 },
 };
-const SIGNUP = { gc: 50000, sc: 500 };      // 50.000 GC + 5 SC
-const REFERRAL_SC = 1000;                     // 10 SC a testa
-const MIN_REDEEM_SC = 5000;                   // 50 SC
+const SIGNUP = { gc: 50000, sc: 0 };        // 50.000 Fun Chips; le Cash Chips ($) si comprano
+const DEPOSITS = [10, 25, 50, 100, 250, 500]; // importi rapidi in $ (1 Cash Chip = 1 $)
+const MAX_BONUS = 500;                        // bonus primo deposito +100% fino a 500 $
+const REFERRAL_SC = 1000;                     // 10 $ a testa
+const MIN_REDEEM_SC = 2000;                   // prelievo minimo 20 $
 const RAKE = { pct: 0.05, capBB: 3 };         // rake del 5% (max 3 big blind) se si vede il flop
 // Sit & Go: 6 giocatori, 1.500 fiches, bui che salgono ogni 6 mani, premi 65% / 35%. Il banco garantisce il montepremi
 // (i posti vuoti vengono riempiti da bot) e trattiene una fee del 10% sul buy-in.
@@ -118,7 +120,7 @@ module.exports = function attach(app, server, { dataDir, requireAdmin, express }
     if (Object.values(db.users).some((u) => u.username.toLowerCase() === username.toLowerCase())) return res.status(409).json({ error: 'taken' });
     const salt = crypto.randomBytes(12).toString('hex');
     const u = { id: crypto.randomUUID(), username, salt, pass: hash(password, salt), gc: 0, sc: 0, createdAt: Date.now(), lastSeen: Date.now(), refCode: 'NOVA-' + username.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 10), avatar: avatarFor(username), lang: ['en', 'es', 'it'].includes(req.body.lang) ? req.body.lang : 'en', stats: { hands: 0, net: { GC: 0, SC: 0 } }, spentUsd: 0 };
-    credit(u, 'GC', SIGNUP.gc, 'Welcome bonus'); credit(u, 'SC', SIGNUP.sc, 'Welcome bonus');
+    credit(u, 'GC', SIGNUP.gc, 'Welcome · Fun Chips'); if (SIGNUP.sc) credit(u, 'SC', SIGNUP.sc, 'Welcome bonus');
     const ref = String(req.body.ref || '').trim().toUpperCase();
     const referrer = ref && Object.values(db.users).find((x) => x.refCode === ref);
     if (referrer) { u.referredBy = referrer.id; credit(u, 'SC', REFERRAL_SC, 'Referral bonus · invited by ' + referrer.username); credit(referrer, 'SC', REFERRAL_SC, 'Referral bonus · ' + username + ' joined'); referrer.referrals = (referrer.referrals || 0) + 1; }
@@ -133,8 +135,27 @@ module.exports = function attach(app, server, { dataDir, requireAdmin, express }
     u.lastSeen = Date.now(); const token = newToken(u); save();
     res.json({ token, user: pub(u) });
   });
-  api.get('/me', (req, res) => { const u = userFromReq(req); if (!u) return res.status(401).json({ error: 'auth' }); u.lastSeen = Date.now(); res.json({ user: pub(u), packs: PACKS, minRedeem: MIN_REDEEM_SC }); });
+  api.get('/me', (req, res) => { const u = userFromReq(req); if (!u) return res.status(401).json({ error: 'auth' }); u.lastSeen = Date.now(); res.json({ user: pub(u), deposits: DEPOSITS, maxBonus: MAX_BONUS, minRedeem: MIN_REDEEM_SC }); });
   api.post('/lang', (req, res) => { const u = userFromReq(req); if (!u) return res.status(401).end(); if (['en', 'es', 'it'].includes(req.body.lang)) u.lang = req.body.lang; save(); res.json({ ok: true }); });
+  // Deposito (DEMO: nessun pagamento reale, le Cash Chips vengono accreditate subito)
+  api.post('/deposit', (req, res) => {
+    const u = userFromReq(req); if (!u) return res.status(401).json({ error: 'auth' });
+    const usd = Math.round(Number(req.body.amount) * 100) / 100;
+    if (!(usd >= 10 && usd <= 5000)) return res.status(400).json({ error: 'amount' });
+    const bonus = u.firstPurchaseDone ? 0 : Math.min(usd, MAX_BONUS);
+    const cents = Math.round(usd * 100), bonusC = Math.round(bonus * 100);
+    u.sc += cents + bonusC; u.firstPurchaseDone = true; u.spentUsd = +((u.spentUsd || 0) + usd).toFixed(2);
+    tx(u, `Deposit $${usd.toFixed(2)} · DEMO`, 0, cents);
+    if (bonusC) tx(u, 'First deposit bonus +100%', 0, bonusC);
+    db.purchases.push({ at: Date.now(), userId: u.id, username: u.username, pack: 'deposit', usd, gc: 0, sc: cents + bonusC, bonus: !!bonusC });
+    save(); res.json({ user: pub(u), doubled: !!bonusC });
+  });
+  // Ricarica gratuita delle Fun Chips quando sono quasi finite
+  api.post('/refill', (req, res) => {
+    const u = userFromReq(req); if (!u) return res.status(401).json({ error: 'auth' });
+    if (u.gc >= 10000) return res.status(400).json({ error: 'not_needed' });
+    credit(u, 'GC', 50000, 'Free Fun Chips refill'); save(); res.json({ user: pub(u) });
+  });
   api.post('/buy', (req, res) => {
     const u = userFromReq(req); if (!u) return res.status(401).json({ error: 'auth' });
     const p = PACKS[req.body.pack]; if (!p) return res.status(400).json({ error: 'pack' });
@@ -149,7 +170,7 @@ module.exports = function attach(app, server, { dataDir, requireAdmin, express }
     const amt = Math.round(Number(req.body.amount) * 100);
     if (!(amt >= MIN_REDEEM_SC)) return res.status(400).json({ error: 'min' });
     if (amt > u.sc) return res.status(400).json({ error: 'balance' });
-    u.sc -= amt; tx(u, 'Prize redemption requested · ' + (req.body.method || 'ACH'), 0, -amt);
+    u.sc -= amt; tx(u, 'Withdrawal requested · ' + (req.body.method || 'ACH'), 0, -amt);
     db.redemptions.push({ id: crypto.randomBytes(5).toString('hex'), at: Date.now(), userId: u.id, username: u.username, sc: amt, method: String(req.body.method || 'ACH').slice(0, 40), status: 'pending' });
     save(); res.json({ user: pub(u) });
   });
@@ -168,7 +189,7 @@ module.exports = function attach(app, server, { dataDir, requireAdmin, express }
       save(); pushMe(u.id);
     },
   });
-  function fmtAmt(a, cur) { return cur === 'GC' ? a.toLocaleString('en-US') + ' GC' : (a / 100).toFixed(2) + ' SC'; }
+  function fmtAmt(a, cur) { return cur === 'GC' ? a.toLocaleString('en-US') + ' FUN' : '$' + (a / 100).toFixed(2); }
   api.get('/casino/current', (req, res) => { const u = userFromReq(req); if (!u) return res.status(401).json({ error: 'auth' }); res.json({ round: casino.get(u.id, u.seeAll), games: GAMES }); });
   api.post('/casino/start', (req, res) => {
     const u = userFromReq(req); if (!u) return res.status(401).json({ error: 'auth' });
