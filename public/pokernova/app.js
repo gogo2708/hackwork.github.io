@@ -604,6 +604,8 @@ function renderTable(full) {
   const ae = document.activeElement; const typing = ae && ae.name === 'm' ? ae.value : null;
   $app.innerHTML = html;
   if (typing != null) { const i = $app.querySelector('#chatf input'); i.value = typing; i.focus(); }
+  load3dDealer();
+  if (window.PNDealer && window.PNDealer.ready) window.PNDealer.mount($app.querySelector('.dlr3d'));
   bindTable();
 }
 function renderTableBar() { if (route() === 'table') renderTable(); }
@@ -644,6 +646,15 @@ setInterval(() => {
 }, 250);
 
 // ───────────────────────── CROUPIER ANIMATA ─────────────────────────
+// Croupier 3D (Meshy): caricata solo quando si apre un tavolo; se il WebGL non c'è resta quella disegnata
+let dealer3dLoading = false;
+function load3dDealer() {
+  if (dealer3dLoading) return; dealer3dLoading = true;
+  const v = ((document.querySelector('script[src*="app.js"]') || {}).src || '').split('v=')[1] || '1';
+  document.addEventListener('pn-dealer-ready', () => { if (route() === 'table') renderTable(); });
+  import('/pokernova/dealer3d.js?v=' + v).catch(() => { });
+}
+const dealerPlay = (n) => { try { window.PNDealer && window.PNDealer.play(n); } catch (e) { } };
 // Ritardo negativo calcolato sull'orologio: le animazioni continue non ripartono da zero a ogni aggiornamento del tavolo
 const phase = (sec) => `animation-delay:-${((Date.now() / 1000) % sec).toFixed(2)}s`;
 function dealerSvg(dealing) {
@@ -697,7 +708,8 @@ function dealerHtml(tb) {
   else if (tb.legal && tb.legal.draw) say = L.draw;
   else if (tb.legal) say = L.yours;
   else if (dealing) say = L.new;
-  return `<div class="dlr">${dealerSvg(dealing)}${say ? `<span class="dlr-say">${say}</span>` : ''}</div>`;
+  const has3d = window.PNDealer && window.PNDealer.ready;
+  return `<div class="dlr ${has3d ? 'has3d' : ''}"><div class="dlr3d"></div>${has3d ? '' : dealerSvg(dealing)}${say ? `<span class="dlr-say">${say}</span>` : ''}</div>`;
 }
 // carte che volano dalla croupier ai giocatori (in un livello sopra al tavolo, così non spariscono quando il tavolo si aggiorna)
 function flyCards(tb, targets) {
@@ -716,6 +728,8 @@ function flyCards(tb, targets) {
   });
 }
 function dealerAnimate(prev, tb) {
+  if (tb.mySeat >= 0 && (!prev || prev.id !== tb.id || prev.mySeat < 0)) dealerPlay('wave');
+  if (prev && prev.state !== 'showdown' && tb.state === 'showdown' && (tb.winners || []).some((w) => w.seat === tb.mySeat)) dealerPlay('wave');
   const newHand = tb.handNo && (!prev || prev.handNo !== tb.handNo || prev.id !== tb.id) && tb.state !== 'waiting' && tb.state !== 'showdown';
   const n = tb.maxSeats; const ref = tb.mySeat >= 0 ? tb.mySeat : 0;
   if (newHand) {
@@ -724,6 +738,7 @@ function dealerAnimate(prev, tb) {
     const targets = [];
     for (let r = 0; r < rounds; r++) seats.forEach((i) => { const p = seatPos(n, (i - ref + n) % n); targets.push({ x: p.x, y: i === tb.mySeat ? 96 : p.y }); });
     S.dealUntil = Date.now() + 400 + targets.length * 85;
+    dealerPlay('deal');
     flyCards(tb, targets);
     setTimeout(() => { if (route() === 'table') renderTable(); }, S.dealUntil - Date.now() + 30);
   } else if (prev && prev.id === tb.id && prev.handNo === tb.handNo && (tb.board || []).length > (prev.board || []).length) {
