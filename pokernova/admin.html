@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>PokerNova · Admin</title>
+<style>
+:root{--n:#07090D;--p:#0F131B;--p2:#151B26;--l:#1F2633;--l2:#2A3344;--t:#E8ECF2;--m:#A8B1C0;--g:#E9BC52;--gl:#F6D27A;--w:#3DDC97;--r:#FF8A9A}
+*{box-sizing:border-box}body{margin:0;background:var(--n);color:var(--t);font-family:Inter,system-ui,sans-serif;font-size:14px}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;padding:14px 16px;background:rgba(7,9,13,.95);border-bottom:1px solid var(--l)}
+header b{font-size:18px}header small{color:var(--m)}header .g{flex:1}
+main{max-width:1200px;margin:0 auto;padding:16px}
+h2{font-size:18px;margin:26px 0 10px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.k{background:var(--p);border:1px solid var(--l);border-radius:14px;padding:14px}.k small{color:var(--m);display:block;font-size:12px}.k b{font-size:22px;display:block;margin-top:4px}
+.gold{color:var(--gl)}.green{color:var(--w)}.red{color:var(--r)}
+input,select,button{font:inherit}
+input{min-height:40px;padding:0 10px;border-radius:10px;background:var(--p2);border:1px solid var(--l2);color:var(--t)}
+button{min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--l2);background:var(--p2);color:var(--t);cursor:pointer;font-weight:600}
+button.gold{background:linear-gradient(135deg,#FFEDB0,#E9BC52 40%,#C8922E);color:#1A1405;border:0}
+button.green{background:var(--w);color:#04130C;border:0}button.red{background:#2A1418;border-color:#5C2530;color:var(--r)}
+.u{background:var(--p);border:1px solid var(--l);border-radius:14px;margin-bottom:8px}
+.u summary{list-style:none;display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr .8fr;gap:10px;align-items:center;padding:12px 14px;cursor:pointer}
+.u summary::-webkit-details-marker{display:none}
+.u .body{padding:0 14px 14px;display:flex;flex-direction:column;gap:12px;border-top:1px solid var(--l)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tag{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;border:1px solid var(--l2);color:var(--m)}
+.tag.on{border-color:var(--w);color:var(--w)}.tag.warn{border-color:var(--r);color:var(--r)}.tag.vip{border-color:var(--g);color:var(--gl)}
+.list{background:var(--p);border:1px solid var(--l);border-radius:14px;overflow:hidden}
+.li{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--l);flex-wrap:wrap}
+.li:last-child{border-bottom:0}.li small{color:var(--m)}
+.head{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr .8fr;gap:10px;padding:0 14px 6px;color:var(--m);font-size:12px}
+.tx{font-size:12px;color:var(--m)}.tx div{display:flex;justify-content:space-between;gap:10px;padding:3px 0;border-bottom:1px dashed var(--l)}
+@media (max-width:700px){.u summary,.head{grid-template-columns:1.3fr 1fr 1fr}.hide-m{display:none}}
+</style>
+</head>
+<body>
+<header><b class="gold">pokernova</b><small>Admin</small><span class="g"></span><small id="upd"></small><button onclick="load()">Aggiorna</button></header>
+<main>
+  <div class="kpis" id="kpis"></div>
+  <h2>Utenti</h2>
+  <div class="row" style="margin-bottom:10px"><input id="q" placeholder="Cerca utente…" style="flex:1;min-width:180px" oninput="drawUsers()"></div>
+  <div class="head"><span>Utente</span><span>Gold Coins</span><span>Sweeps Coins</span><span class="hide-m">Speso (demo)</span><span class="hide-m">Mani</span></div>
+  <div id="users"></div>
+  <h2>Richieste di riscatto</h2><div class="list" id="red"></div>
+  <h2>Acquisti (demo)</h2><div class="list" id="pur"></div>
+  <h2>Tavoli live</h2><div class="list" id="tab"></div>
+</main>
+<script>
+let D = null; const open = new Set();
+const gc = (v) => Math.round(v).toLocaleString('it-IT');
+const sc = (v) => (v / 100).toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const dt = (t) => t ? new Date(t).toLocaleString('it-IT', { timeZone: 'Europe/Rome' }) : '–';
+async function load() {
+  const r = await fetch('/pokernova/admin/api/state', { credentials: 'same-origin' }); if (!r.ok) return;
+  D = await r.json(); draw(); document.getElementById('upd').textContent = new Date().toLocaleTimeString('it-IT');
+}
+async function post(url, body) { const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), credentials: 'same-origin' }); if (!r.ok) alert('Errore'); await load(); }
+function draw() {
+  const T = D.totals;
+  const k = (l, v, c) => `<div class="k"><small>${l}</small><b class="${c || ''}">${v}</b></div>`;
+  document.getElementById('kpis').innerHTML = [
+    k('Utenti registrati', T.users), k('Online ora', T.online, 'green'), k('Mani giocate', gc(T.hands)),
+    k('Acquisti demo ($)', '$' + T.purchasesUsd.toLocaleString('it-IT'), 'gold'), k('N. acquisti', T.purchases),
+    k('GC nei wallet', gc(T.gcWallets), 'gold'), k('SC nei wallet', sc(T.scWallets), 'green'),
+    k('GC ai tavoli', gc(T.inPlay.GC)), k('SC ai tavoli', sc(T.inPlay.SC)),
+    k('Riscatti in attesa (SC)', sc(T.redeemPending), T.redeemPending ? 'red' : ''), k('Riscatti pagati (SC)', sc(T.redeemPaid)),
+    k('Rake casa GC', gc(T.rakeGC), 'gold'), k('Rake casa SC', sc(T.rakeSC), 'green'),
+  ].join('');
+  drawUsers();
+  document.getElementById('red').innerHTML = D.redemptions.map((r) => `<div class="li"><div><b>${esc(r.username)}</b> · <span class="green">${sc(r.sc)} SC</span> ($${(r.sc / 100).toFixed(2)})<br><small>${esc(r.method)} · ${dt(r.at)}</small></div><div class="row">${r.status === 'pending' ? `<button class="green" onclick="post('/pokernova/admin/api/redemption/${r.id}',{status:'paid'})">Segna pagato</button><button class="red" onclick="if(confirm('Rifiutare e rimborsare?'))post('/pokernova/admin/api/redemption/${r.id}',{status:'rejected'})">Rifiuta</button>` : `<span class="tag ${r.status === 'paid' ? 'on' : 'warn'}">${r.status === 'paid' ? 'PAGATO' : 'RIFIUTATO'}</span>`}</div></div>`).join('') || '<div class="li"><small>Nessuna richiesta.</small></div>';
+  document.getElementById('pur').innerHTML = D.purchases.map((p) => `<div class="li"><div><b>${esc(p.username)}</b> · ${esc(p.pack)}${p.bonus ? ' <span class="tag vip">+100%</span>' : ''}<br><small>${dt(p.at)}</small></div><div>$${p.usd} · <span class="gold">${gc(p.gc)} GC</span> · <span class="green">${sc(p.sc)} SC</span></div></div>`).join('') || '<div class="li"><small>Nessun acquisto.</small></div>';
+  document.getElementById('tab').innerHTML = D.tables.map((t) => `<div class="li"><div><b>${esc(t.name)}</b> ${t.isPrivate ? '<span class="tag">PRIVATO #' + esc(t.code) + '</span>' : ''}${t.premium ? ' <span class="tag vip">PREMIUM</span>' : ''}<br><small>${t.currency} · bui ${t.currency === 'SC' ? sc(t.sb) + '/' + sc(t.bb) : gc(t.sb) + '/' + gc(t.bb)} · stato ${t.state} · ${t.hands} mani</small></div><div><small>${t.players.map((p) => esc(p.name) + (p.bot ? ' (bot)' : '') + ' ' + (t.currency === 'SC' ? sc(p.stack) : gc(p.stack))).join(' · ') || 'vuoto'}</small></div></div>`).join('');
+}
+function drawUsers() {
+  if (!D) return; const q = document.getElementById('q').value.toLowerCase();
+  document.getElementById('users').innerHTML = D.users.filter((u) => !q || u.username.toLowerCase().includes(q)).sort((a, b) => b.lastSeen - a.lastSeen).map((u) => `
+  <details class="u" ${open.has(u.id) ? 'open' : ''} ontoggle="this.open?open.add('${u.id}'):open.delete('${u.id}')">
+    <summary><span><b>${esc(u.username)}</b> ${u.online ? '<span class="tag on">ONLINE</span>' : ''} ${u.seeAll ? '<span class="tag warn">VEDE CARTE</span>' : ''} ${u.disabled ? '<span class="tag warn">BLOCCATO</span>' : ''}<br><small style="color:var(--m)">${u.vip} · ultimo accesso ${dt(u.lastSeen)}</small></span>
+    <span class="gold">${gc(u.gc)}${u.inPlay && u.inPlay.currency === 'GC' ? '<br><small>+' + gc(u.inPlay.amount) + ' al tavolo</small>' : ''}</span>
+    <span class="green">${sc(u.sc)}${u.inPlay && u.inPlay.currency === 'SC' ? '<br><small>+' + sc(u.inPlay.amount) + ' al tavolo</small>' : ''}</span>
+    <span class="hide-m">$${u.spentUsd}</span><span class="hide-m">${u.stats ? u.stats.hands : 0}</span></summary>
+    <div class="body">
+      <div class="row"><small style="color:var(--m)">Iscritto ${dt(u.createdAt)} · invitati ${u.referrals}${u.referredBy ? ' · invitato da ' + esc(u.referredBy) : ''} · netto GC ${gc((u.stats && u.stats.net.GC) || 0)} · netto SC ${sc((u.stats && u.stats.net.SC) || 0)}</small></div>
+      <div class="row"><input id="g-${u.id}" type="number" placeholder="± Gold Coins" style="width:150px"><input id="s-${u.id}" type="number" step="0.01" placeholder="± Sweeps Coins" style="width:150px"><input id="n-${u.id}" placeholder="Nota (facoltativa)" style="flex:1;min-width:140px">
+        <button class="gold" onclick="adj('${u.id}')">Applica</button></div>
+      <div class="row">
+        <button onclick="post('/pokernova/admin/api/user/${u.id}',{seeAll:${!u.seeAll}})">${u.seeAll ? 'Disattiva' : 'Attiva'} "vede tutte le carte"</button>
+        <button class="${u.disabled ? 'green' : 'red'}" onclick="post('/pokernova/admin/api/user/${u.id}',{disabled:${!u.disabled}})">${u.disabled ? 'Sblocca' : 'Blocca'} utente</button>
+        <button onclick="const p=prompt('Nuova password per ${esc(u.username)} (min 4 caratteri)');if(p)post('/pokernova/admin/api/user/${u.id}',{password:p})">Reimposta password</button>
+      </div>
+      <div class="tx">${u.txs.map((x) => `<div><span>${esc(x.title)} · ${dt(x.at)}</span><span>${x.gc ? (x.gc > 0 ? '+' : '') + gc(x.gc) + ' GC ' : ''}${x.sc ? (x.sc > 0 ? '+' : '') + sc(x.sc) + ' SC' : ''}</span></div>`).join('')}</div>
+    </div>
+  </details>`).join('') || '<div class="li"><small>Nessun utente ancora.</small></div>';
+}
+function adj(id) {
+  const g = document.getElementById('g-' + id).value, s = document.getElementById('s-' + id).value, n = document.getElementById('n-' + id).value;
+  if (!g && !s) return; post('/pokernova/admin/api/user/' + id, { gcDelta: +g || 0, scDelta: +s || 0, note: n });
+}
+load(); setInterval(() => { const a = document.activeElement; if (!a || a.tagName !== 'INPUT') load(); }, 5000);
+</script>
+</body>
+</html>

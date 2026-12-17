@@ -248,6 +248,7 @@ app.get('/admin/contatti.csv', requireAdmin, (req, res) => {
   res.set('Content-Type', 'text/csv; charset=utf-8').set('Content-Disposition', 'attachment; filename="contatti-hackwork.csv"').send('﻿' + csv);
 });
 
-app.use((req, res) => res.status(404).sendFile(path.join(PUBLIC, '404.html')));
+const server = app.listen(PORT, () => console.log(`HackWork online sulla porta ${PORT}`));
+require('./pokernova/server')(app, server, { dataDir: DATA_DIR, requireAdmin, express });
 
-app.listen(PORT, () => console.log(`HackWork online sulla porta ${PORT}`));
+app.use((req, res) => res.status(404).sendFile(path.join(PUBLIC, '404.html')));

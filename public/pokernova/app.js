@@ -1,0 +1,639 @@
+/* PokerNova — app web mobile-first (vanilla JS) */
+(() => {
+'use strict';
+const $app = document.getElementById('app');
+const $sheet = document.getElementById('sheet-root');
+const $toast = document.getElementById('toast');
+
+// ───────────────────────── i18n ─────────────────────────
+const T = {
+  en: {
+    lobby: 'Lobby', premium: 'Premium', play: 'Play', wallet: 'Coins', profile: 'Me',
+    heroTag: 'SUNDAY MAJOR · 25,000 SC GUARANTEED', hero1: 'Pull up a seat.', hero2: 'Play to win.',
+    heroP: "Hold'em against bots, with friends by invite, or online against real players.", playNow: 'Play Now', howTo: 'How to play',
+    jackpot: 'JACKPOT', modes: 'How do you want to play?', solo: 'Play Solo', soloS: 'Against bots, right now', online: 'Online Tables', onlineS: 'Join real players', friend: 'Challenge a Friend', friendS: 'Create a table, share the link', tour: 'Tournaments', tourS: 'Coming soon',
+    welcome: 'WELCOME OFFER', welcomeH: '+100% on your first purchase', welcomeP: 'Double coins on your first Gold Coin package.', doubleBtn: 'Double My Coins',
+    invite: 'INVITE A FRIEND', inviteH: 'You both get 10 free SC', inviteP: 'When your friend signs up with your code.', copy: 'Copy', share: 'Share',
+    poker: 'Poker', casino: 'Casino Card Games', liveTables: 'Live Tables', soon: 'SOON', liveB: 'LIVE', practice: 'PRACTICE',
+    takeSeat: 'Sit', players: 'players', all: 'All',
+    signin: 'Sign In', signup: 'Sign Up', username: 'Username', password: 'Password', refCode: 'Referral code (optional)', createAcc: 'Create Account', enter: 'Enter',
+    authH1: 'Every hand could', authH2: 'make your night.', authP: 'Free to play. 50,000 Gold Coins + 5 Sweeps Coins on signup.',
+    demo: 'DEMO · test environment · play money only, no real payments',
+    fold: 'Fold', check: 'Check', call: 'Call', raise: 'Raise', bet: 'Bet', allin: 'All-in', halfPot: '½ Pot', potB: 'Pot', yourTurn: 'Your turn', waiting: 'Waiting for players…', nextHand: 'Next hand starting…', leave: 'Leave', chat: 'Chat', send: 'Send', rebuy: 'Rebuy', sitOut: 'Sit out', sitIn: "I'm back", pot: 'POT', wins: 'wins', invited: 'Invite',
+    buyIn: 'Buy-in', join: 'Join Table', cancel: 'Cancel', min: 'Min', max: 'Max', insufficient: 'Not enough coins for this table', getCoins: 'Get Coins',
+    gcLabel: 'Gold Coins · play for fun', scLabel: 'Sweeps Coins · play for prizes', getGC: 'Get Gold Coins', firstX2: 'FIRST PURCHASE +100%', free: 'FREE', redeem: 'Redeem Prizes', redeemBtn: 'Redeem', amountSC: 'Amount (SC)', method: 'Prize method', activity: 'Recent Activity', demoPay: 'Demo: coins are added instantly, nothing is charged.', redeemNote: '1 SC = $1. Minimum 50 SC. Requests are reviewed by the team.',
+    premiumH1: 'High stakes.', premiumH2: 'Bigger pots.', premiumP: 'Every table has a minimum balance. Get in with the balance shown.', unlock: 'Get Coins to Unlock', yourTier: 'Your tier',
+    createH: 'Create your table', tableName: 'Table name', coins: 'Coins', stakes: 'Stakes', seats: 'Seats', fillBots: 'Fill empty seats with bots', create: 'Create Table', ready: 'TABLE READY', inviteFriends: 'Invite your friends', code: 'Table code', copyLink: 'Copy link', goTable: 'Go to table',
+    soloH: 'Play solo vs bots', soloP: 'A private table just for you and the bots. Pick the stakes.', start: 'Start',
+    installH: 'Install PokerNova', installP: 'Play from your home screen like a real app.', install: 'Install App', notNow: 'Not now', iosHint: 'On iPhone: tap Share, then "Add to Home Screen".',
+    tutSkip: 'Skip guide', next: 'Next', back: 'Back', letsPlay: "Let's play",
+    tut1h: "Hi! I'm Jess. Let's play your first hand.", tut1p: 'You get 2 private cards. 5 shared cards land in the middle. Make the best 5-card hand.',
+    tut2h: 'On your turn you have 3 moves.', tut2p: 'Fold if your hand is weak, Check/Call to stay in, Raise when you feel strong. You have 20 seconds.',
+    tut3h: 'Know which hands win.', tut3p: 'Royal Flush › Straight Flush › Four of a Kind › Full House › Flush › Straight › Three of a Kind › Two Pair › Pair › High Card.',
+    tut4h: 'Two kinds of coins.', tut4p: 'Gold Coins are just for fun. Sweeps Coins play for prizes you can redeem.',
+    logout: 'Sign Out', language: 'Language', stats: 'Your stats', hands: 'Hands played', net: 'Net result', yourCode: 'Your invite code', vip: 'VIP tier', referrals: 'Friends invited', seeAllOn: 'Test mode: you can see all cards',
+    bjTitle: 'Blackjack · practice', bjP: 'Practice chips, your coins are not used.', deal: 'Deal', hit: 'Hit', stand: 'Stand', dbl: 'Double', dealer: 'DEALER', you: 'YOU', bjWin: 'You win!', bjLose: 'Dealer wins', bjPush: 'Push', bjBJ: 'Blackjack!', chips: 'Practice chips',
+    copied: 'Copied!', bought: 'Coins added', doubled: 'First purchase doubled!', requested: 'Redemption requested', errLogin: 'Wrong username or password', errTaken: 'Username already taken', errUser: 'Username: 3-16 letters or numbers', errPass: 'Password: at least 4 characters', offline: 'Reconnecting…', notFound: 'Table not found', locked: 'Premium: balance too low',
+  },
+  es: {
+    lobby: 'Lobby', premium: 'Premium', play: 'Jugar', wallet: 'Monedas', profile: 'Yo',
+    heroTag: 'GRAN DOMINGO · 25.000 SC GARANTIZADOS', hero1: 'Siéntate a la mesa.', hero2: 'Juega para ganar.',
+    heroP: "Hold'em contra bots, con amigos por invitación u online contra jugadores reales.", playNow: 'Jugar ahora', howTo: 'Cómo se juega',
+    jackpot: 'BOTE', modes: '¿Cómo quieres jugar?', solo: 'Jugar solo', soloS: 'Contra bots, ya', online: 'Mesas online', onlineS: 'Con jugadores reales', friend: 'Reta a un amigo', friendS: 'Crea una mesa, comparte el link', tour: 'Torneos', tourS: 'Muy pronto',
+    welcome: 'OFERTA DE BIENVENIDA', welcomeH: '+100% en tu primera compra', welcomeP: 'Monedas dobles en tu primer paquete de Gold Coins.', doubleBtn: 'Duplicar monedas',
+    invite: 'INVITA A UN AMIGO', inviteH: 'Ambos reciben 10 SC gratis', inviteP: 'Cuando tu amigo se registra con tu código.', copy: 'Copiar', share: 'Compartir',
+    poker: 'Póker', casino: 'Juegos de casino', liveTables: 'Mesas en vivo', soon: 'PRONTO', liveB: 'EN VIVO', practice: 'PRÁCTICA',
+    takeSeat: 'Entrar', players: 'jugadores', all: 'Todas',
+    signin: 'Entrar', signup: 'Registrarse', username: 'Usuario', password: 'Contraseña', refCode: 'Código de invitación (opcional)', createAcc: 'Crear cuenta', enter: 'Entrar',
+    authH1: 'Cada mano puede', authH2: 'cambiar tu noche.', authP: 'Gratis. 50.000 Gold Coins + 5 Sweeps Coins al registrarte.',
+    demo: 'DEMO · entorno de prueba · solo dinero ficticio, sin pagos reales',
+    fold: 'Retirarse', check: 'Pasar', call: 'Igualar', raise: 'Subir', bet: 'Apostar', allin: 'All-in', halfPot: '½ Bote', potB: 'Bote', yourTurn: 'Tu turno', waiting: 'Esperando jugadores…', nextHand: 'Siguiente mano…', leave: 'Salir', chat: 'Chat', send: 'Enviar', rebuy: 'Recomprar', sitOut: 'Ausente', sitIn: 'Volví', pot: 'BOTE', wins: 'gana', invited: 'Invitar',
+    buyIn: 'Buy-in', join: 'Entrar a la mesa', cancel: 'Cancelar', min: 'Mín', max: 'Máx', insufficient: 'No tienes monedas suficientes', getCoins: 'Comprar monedas',
+    gcLabel: 'Gold Coins · para divertirse', scLabel: 'Sweeps Coins · para premios', getGC: 'Comprar Gold Coins', firstX2: 'PRIMERA COMPRA +100%', free: 'GRATIS', redeem: 'Canjear premios', redeemBtn: 'Canjear', amountSC: 'Cantidad (SC)', method: 'Método', activity: 'Actividad reciente', demoPay: 'Demo: las monedas se añaden al instante, sin cargo.', redeemNote: '1 SC = $1. Mínimo 50 SC. El equipo revisa cada solicitud.',
+    premiumH1: 'Apuestas altas.', premiumH2: 'Botes más grandes.', premiumP: 'Cada mesa tiene un saldo mínimo.', unlock: 'Consigue monedas', yourTier: 'Tu nivel',
+    createH: 'Crea tu mesa', tableName: 'Nombre de la mesa', coins: 'Monedas', stakes: 'Ciegas', seats: 'Asientos', fillBots: 'Llenar asientos con bots', create: 'Crear mesa', ready: 'MESA LISTA', inviteFriends: 'Invita a tus amigos', code: 'Código', copyLink: 'Copiar link', goTable: 'Ir a la mesa',
+    soloH: 'Jugar solo contra bots', soloP: 'Una mesa privada solo para ti y los bots.', start: 'Empezar',
+    installH: 'Instala PokerNova', installP: 'Juega desde tu pantalla de inicio como una app.', install: 'Instalar app', notNow: 'Ahora no', iosHint: 'En iPhone: toca Compartir y "Agregar a inicio".',
+    tutSkip: 'Saltar guía', next: 'Siguiente', back: 'Atrás', letsPlay: '¡A jugar!',
+    tut1h: '¡Hola! Soy Jess. Juguemos tu primera mano.', tut1p: 'Recibes 2 cartas privadas. 5 cartas comunes en el centro. Haz la mejor mano de 5.',
+    tut2h: 'En tu turno tienes 3 opciones.', tut2p: 'Retírate si tu mano es débil, iguala para seguir, sube cuando te sientas fuerte. Tienes 20 segundos.',
+    tut3h: 'Qué manos ganan.', tut3p: 'Escalera real › Escalera de color › Póker › Full › Color › Escalera › Trío › Doble pareja › Pareja › Carta alta.',
+    tut4h: 'Dos tipos de monedas.', tut4p: 'Gold Coins para divertirse. Sweeps Coins para premios canjeables.',
+    logout: 'Cerrar sesión', language: 'Idioma', stats: 'Tus estadísticas', hands: 'Manos jugadas', net: 'Resultado neto', yourCode: 'Tu código', vip: 'Nivel VIP', referrals: 'Amigos invitados', seeAllOn: 'Modo prueba: ves todas las cartas',
+    bjTitle: 'Blackjack · práctica', bjP: 'Fichas de práctica, no usa tus monedas.', deal: 'Repartir', hit: 'Pedir', stand: 'Plantarse', dbl: 'Doblar', dealer: 'CRUPIER', you: 'TÚ', bjWin: '¡Ganas!', bjLose: 'Gana la banca', bjPush: 'Empate', bjBJ: '¡Blackjack!', chips: 'Fichas de práctica',
+    copied: '¡Copiado!', bought: 'Monedas añadidas', doubled: '¡Primera compra duplicada!', requested: 'Canje solicitado', errLogin: 'Usuario o contraseña incorrectos', errTaken: 'Usuario ya existe', errUser: 'Usuario: 3-16 letras o números', errPass: 'Contraseña: mínimo 4 caracteres', offline: 'Reconectando…', notFound: 'Mesa no encontrada', locked: 'Premium: saldo insuficiente',
+  },
+  it: {
+    lobby: 'Lobby', premium: 'Premium', play: 'Gioca', wallet: 'Monete', profile: 'Io',
+    heroTag: 'TORNEO DELLA DOMENICA · 25.000 SC GARANTITI', hero1: 'Il tavolo è aperto.', hero2: 'Siediti e vinci.',
+    heroP: "Hold'em contro i bot, con gli amici su invito o online con giocatori reali.", playNow: 'Gioca ora', howTo: 'Come si gioca',
+    jackpot: 'JACKPOT', modes: 'Come vuoi giocare?', solo: 'Gioca da solo', soloS: 'Contro i bot, subito', online: 'Tavoli online', onlineS: 'Con giocatori reali', friend: 'Sfida un amico', friendS: 'Crea un tavolo, condividi il link', tour: 'Tornei', tourS: 'In arrivo',
+    welcome: 'BONUS DI BENVENUTO', welcomeH: '+100% sul primo acquisto', welcomeP: 'Monete raddoppiate sul primo pacchetto di Gold Coins.', doubleBtn: 'Raddoppia le monete',
+    invite: 'INVITA UN AMICO', inviteH: 'Ricevete 10 SC gratis a testa', inviteP: 'Quando il tuo amico si iscrive con il tuo codice.', copy: 'Copia', share: 'Condividi',
+    poker: 'Poker', casino: 'Giochi di carte da casinò', liveTables: 'Tavoli live', soon: 'PRESTO', liveB: 'LIVE', practice: 'PROVA',
+    takeSeat: 'Siediti', players: 'giocatori', all: 'Tutti',
+    signin: 'Accedi', signup: 'Registrati', username: 'Nome utente', password: 'Password', refCode: 'Codice invito (facoltativo)', createAcc: 'Crea account', enter: 'Entra',
+    authH1: 'Ogni mano può', authH2: 'cambiarti la serata.', authP: 'Gratis. 50.000 Gold Coins + 5 Sweeps Coins alla registrazione.',
+    demo: 'DEMO · ambiente di test · solo monete finte, nessun pagamento reale',
+    fold: 'Passa', check: 'Check', call: 'Vedi', raise: 'Rilancia', bet: 'Punta', allin: 'All-in', halfPot: '½ piatto', potB: 'Piatto', yourTurn: 'Tocca a te', waiting: 'In attesa di giocatori…', nextHand: 'Prossima mano…', leave: 'Esci', chat: 'Chat', send: 'Invia', rebuy: 'Ricompra', sitOut: 'Pausa', sitIn: 'Ci sono', pot: 'PIATTO', wins: 'vince', invited: 'Invita',
+    buyIn: 'Buy-in', join: 'Siediti al tavolo', cancel: 'Annulla', min: 'Min', max: 'Max', insufficient: 'Monete insufficienti per questo tavolo', getCoins: 'Prendi monete',
+    gcLabel: 'Gold Coins · per divertirsi', scLabel: 'Sweeps Coins · per i premi', getGC: 'Acquista Gold Coins', firstX2: 'PRIMO ACQUISTO +100%', free: 'GRATIS', redeem: 'Riscatta premi', redeemBtn: 'Riscatta', amountSC: 'Importo (SC)', method: 'Metodo', activity: 'Movimenti recenti', demoPay: 'Demo: le monete arrivano subito, nessun addebito.', redeemNote: '1 SC = $1. Minimo 50 SC. Le richieste sono controllate dal team.',
+    premiumH1: 'Tavoli alti.', premiumH2: "Piatti all'altezza.", premiumP: 'Ogni tavolo ha un saldo minimo per entrare.', unlock: 'Prendi monete per sbloccare', yourTier: 'Il tuo livello',
+    createH: 'Crea il tuo tavolo', tableName: 'Nome del tavolo', coins: 'Monete', stakes: 'Bui', seats: 'Posti', fillBots: 'Riempi i posti vuoti con bot', create: 'Crea tavolo', ready: 'TAVOLO PRONTO', inviteFriends: 'Invita i tuoi amici', code: 'Codice tavolo', copyLink: 'Copia link', goTable: 'Vai al tavolo',
+    soloH: 'Gioca da solo contro i bot', soloP: 'Un tavolo privato solo per te e i bot. Scegli i bui.', start: 'Inizia',
+    installH: 'Installa PokerNova', installP: "Gioca dalla schermata Home come una vera app.", install: 'Installa app', notNow: 'Non ora', iosHint: 'Su iPhone: tocca Condividi e poi "Aggiungi alla schermata Home".',
+    tutSkip: 'Salta guida', next: 'Avanti', back: 'Indietro', letsPlay: 'Giochiamo',
+    tut1h: 'Ciao! Sono Jess. Giochiamo la tua prima mano.', tut1p: 'Ricevi 2 carte coperte. Al centro escono 5 carte comuni. Fai la miglior mano da 5.',
+    tut2h: 'Quando tocca a te hai 3 mosse.', tut2p: 'Passa se la mano è debole, Check/Vedi per restare, Rilancia quando sei forte. Hai 20 secondi.',
+    tut3h: 'Quali mani vincono.', tut3p: 'Scala reale › Scala colore › Poker › Full › Colore › Scala › Tris › Doppia coppia › Coppia › Carta alta.',
+    tut4h: 'Due tipi di monete.', tut4p: 'Gold Coins per divertirsi. Sweeps Coins per giocare a premi riscattabili.',
+    logout: 'Esci', language: 'Lingua', stats: 'Le tue statistiche', hands: 'Mani giocate', net: 'Risultato netto', yourCode: 'Il tuo codice invito', vip: 'Livello VIP', referrals: 'Amici invitati', seeAllOn: 'Modalità test: vedi tutte le carte',
+    bjTitle: 'Blackjack · prova', bjP: 'Fiches di prova, le tue monete non vengono usate.', deal: 'Distribuisci', hit: 'Carta', stand: 'Stai', dbl: 'Raddoppia', dealer: 'BANCO', you: 'TU', bjWin: 'Hai vinto!', bjLose: 'Vince il banco', bjPush: 'Pareggio', bjBJ: 'Blackjack!', chips: 'Fiches di prova',
+    copied: 'Copiato!', bought: 'Monete aggiunte', doubled: 'Primo acquisto raddoppiato!', requested: 'Riscatto richiesto', errLogin: 'Nome utente o password errati', errTaken: 'Nome utente già usato', errUser: 'Nome utente: 3-16 lettere o numeri', errPass: 'Password: almeno 4 caratteri', offline: 'Riconnessione…', notFound: 'Tavolo non trovato', locked: 'Premium: saldo insufficiente',
+  },
+};
+const ACT_LABEL = { en: { FOLD: 'FOLD', CHECK: 'CHECK', CALL: 'CALL', BET: 'BET', RAISE: 'RAISE', 'ALL-IN': 'ALL-IN', SB: 'SB', BB: 'BB' }, es: { FOLD: 'RETIRA', CHECK: 'PASA', CALL: 'IGUALA', BET: 'APUESTA', RAISE: 'SUBE', 'ALL-IN': 'ALL-IN', SB: 'CP', BB: 'CG' }, it: { FOLD: 'PASSA', CHECK: 'CHECK', CALL: 'VEDE', BET: 'PUNTA', RAISE: 'RILANCIA', 'ALL-IN': 'ALL-IN', SB: 'SB', BB: 'BB' } };
+const HAND_I18N = { es: { 'High Card': 'Carta alta', Pair: 'Pareja', 'Two Pair': 'Doble pareja', 'Three of a Kind': 'Trío', Straight: 'Escalera', Flush: 'Color', 'Full House': 'Full', 'Four of a Kind': 'Póker', 'Straight Flush': 'Escalera de color', 'Royal Flush': 'Escalera real' }, it: { 'High Card': 'Carta alta', Pair: 'Coppia', 'Two Pair': 'Doppia coppia', 'Three of a Kind': 'Tris', Straight: 'Scala', Flush: 'Colore', 'Full House': 'Full', 'Four of a Kind': 'Poker', 'Straight Flush': 'Scala colore', 'Royal Flush': 'Scala reale' } };
+
+// ───────────────────────── stato ─────────────────────────
+const S = {
+  token: localStorage.getItem('pn_token') || '', user: null, lobby: [], table: null, packs: {}, minRedeem: 5000,
+  mode: localStorage.getItem('pn_mode') || 'GC', lang: localStorage.getItem('pn_lang') || (navigator.language || 'en').slice(0, 2),
+  authTab: 'signup', raiseTo: null, raiseKey: '', ws: null, wsOk: false, installEvt: null, chatOpen: false, created: null, lobbyFilter: 'all',
+  pendingCode: new URLSearchParams(location.search).get('t'), ref: new URLSearchParams(location.search).get('ref'),
+  offset: 0,
+};
+if (!T[S.lang]) S.lang = 'en';
+const t = (k) => (T[S.lang] && T[S.lang][k]) || T.en[k] || k;
+const hn = (h) => (HAND_I18N[S.lang] && HAND_I18N[S.lang][h]) || h;
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmt = (units, cur) => cur === 'SC' ? (units / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : Math.round(units).toLocaleString('en-US');
+const fmtS = (units, cur) => cur === 'SC' ? (units / 100 >= 1000 ? (units / 100000).toFixed(1) + 'K' : (units / 100).toFixed(units % 100 ? 2 : 0)) : units >= 1e6 ? (units / 1e6).toFixed(units % 1e6 ? 1 : 0) + 'M' : units >= 1e4 ? Math.round(units / 1000) + 'K' : units.toLocaleString('en-US');
+function toast(msg) { $toast.textContent = msg; $toast.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => $toast.classList.remove('on'), 2200); }
+function vib(ms) { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) { } }
+
+// ───────────────────────── grafica ─────────────────────────
+function burst(cx, cy, ro, ri, n) { const p = []; for (let i = 0; i < 2 * n; i++) { const r = i % 2 ? ri : ro; const a = (-90 + i * 180 / n) * Math.PI / 180; p.push((cx + r * Math.cos(a)).toFixed(1) + ',' + (cy + r * Math.sin(a)).toFixed(1)); } return p.join(' '); }
+const CHIP_INNER = (() => {
+  let ins = ''; for (let k = 0; k < 8; k++) ins += `<rect x="47.5" y="12" width="5" height="7" rx="1" fill="#FFF3C4" transform="rotate(${22.5 + 45 * k} 50 50)"/>`;
+  return `<defs><linearGradient id="pnG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF3C4"/><stop offset=".45" stop-color="#E9BC52"/><stop offset="1" stop-color="#B8862B"/></linearGradient></defs><polygon points="${burst(50, 50, 49, 37, 16)}" fill="url(#pnG)" opacity=".55"/><circle cx="50" cy="50" r="38" fill="url(#pnG)"/><circle cx="50" cy="50" r="30" fill="#0B3A27"/>${ins}<path d="M50 33 Q54 46 67 50 Q54 54 50 67 Q46 54 33 50 Q46 46 50 33 Z" fill="url(#pnG)"/><circle cx="50" cy="50" r="2.6" fill="#FFF3C4"/>`;
+})();
+const chip = (s) => `<svg viewBox="0 0 100 100" width="${s}" height="${s}" aria-hidden="true" style="flex-shrink:0">${CHIP_INNER}</svg>`;
+const wordmark = (h) => `<span role="img" aria-label="PokerNova" style="display:inline-flex;align-items:center;font-family:'Space Grotesk',sans-serif;font-size:${h}px;font-weight:700;letter-spacing:-.02em;line-height:1;white-space:nowrap"><span style="font-weight:500;color:#fff">poker</span><span class="gold-text">n</span>${chip(Math.round(h * 0.78))}<span class="gold-text">va</span></span>`;
+function avatar(a, size, ring) {
+  a = a || { skin: '#E8B48A', hair: '#3A2618', bg: '#3DDC97', shirt: '#1E2A3A' };
+  const shade = { '#F3D2B5': '#E2B897', '#E8B48A': '#D39C70', '#C68A5E': '#AD7248', '#8D5A3B': '#77482D', '#5E3A26': '#4C2E1D' }[a.skin] || a.skin;
+  const longHair = a.long ? `<path d="M22 52 C18 24 34 12 50 12 C66 12 82 24 78 52 L80 84 L20 84 Z" fill="${a.hair}"/>` : '';
+  const top = a.long ? `<path d="M29 44 C28 26 40 18 52 19 C64 20 73 28 71 44 C66 34 58 29 48 31 C40 33 34 38 29 44 Z" fill="${a.hair}"/>` : `<path d="M28 42 C26 24 38 16 52 17 C66 18 75 26 72 42 C68 32 60 28 50 30 C40 32 33 34 28 42 Z" fill="${a.hair}"/>`;
+  return `<svg viewBox="0 0 100 100" width="${size}" height="${size}" role="img" aria-label="avatar" style="border-radius:50%;border:${ring || '2px solid #222A38'};box-sizing:border-box;flex-shrink:0;display:block"><rect width="100" height="100" fill="${a.bg}"/>${longHair}<path d="M14 104 C16 80 32 72 50 72 C68 72 84 80 86 104 Z" fill="${a.shirt}"/><rect x="43" y="60" width="14" height="16" rx="6" fill="${shade}"/><ellipse cx="50" cy="46" rx="21" ry="24" fill="${a.skin}"/><ellipse cx="29" cy="48" rx="4" ry="6" fill="${a.skin}"/><ellipse cx="71" cy="48" rx="4" ry="6" fill="${a.skin}"/>${top}<path d="M38 46 Q42 42 46 46" fill="none" stroke="#2A1A12" stroke-width="2.4" stroke-linecap="round"/><path d="M54 46 Q58 42 62 46" fill="none" stroke="#2A1A12" stroke-width="2.4" stroke-linecap="round"/><circle cx="37" cy="54" r="3.5" fill="#FF8A8A" opacity=".45"/><circle cx="63" cy="54" r="3.5" fill="#FF8A8A" opacity=".45"/><path d="M40 55 Q50 67 60 55 Z" fill="#fff" stroke="#7A2E2E" stroke-width="1.8" stroke-linejoin="round"/></svg>`;
+}
+const JESS = { skin: '#C68A5E', hair: '#1A120C', bg: '#F2C95C', shirt: '#0E4A32', long: true };
+const SUIT = { s: '♠', h: '♥', d: '♦', c: '♣' };
+function card(c, cls) {
+  if (!c) return `<div class="c slot ${cls || ''}"></div>`;
+  if (c === '??') return `<div class="c back ${cls || ''}"></div>`;
+  const r = c[0] === 'T' ? '10' : c[0]; const s = c[1];
+  return `<div class="c ${s === 'h' || s === 'd' ? 'r' : ''} ${cls || ''}"><span>${r}</span><span class="s">${SUIT[s]}</span></div>`;
+}
+const ICONS = {
+  lobby: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>',
+  premium: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 8l4 4 5-7 5 7 4-4-2 11H5L3 8Z"/></svg>',
+  play: '<svg viewBox="0 0 24 24" fill="#1A1405" aria-hidden="true"><path d="M12 3c3 4 7 6 7 10a4 4 0 0 1-7 2.6A4 4 0 0 1 5 13c0-4 4-6 7-10Zm0 12-2 6h4l-2-6Z"/></svg>',
+  wallet: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><path d="M12 3.5v3M12 17.5v3M3.5 12h3M17.5 12h3"/></svg>',
+  profile: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4.5-6.5 8-6.5s7 2 8 6.5"/></svg>',
+  chat: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>',
+  share: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="m8.2 10.8 7.6-4.3M8.2 13.2l7.6 4.3"/></svg>',
+  back: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',
+};
+
+// ───────────────────────── API & WebSocket ─────────────────────────
+async function api(path, body) {
+  const r = await fetch('/pokernova/api' + path, { method: body ? 'POST' : 'GET', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + S.token }, body: body ? JSON.stringify(body) : undefined });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw Object.assign(new Error(j.error || 'error'), { code: j.error, status: r.status });
+  return j;
+}
+let wsTry = 0;
+function connect() {
+  if (S.ws && S.ws.readyState <= 1) return;
+  const ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/pokernova/ws');
+  S.ws = ws;
+  ws.onopen = () => { wsTry = 0; ws.send(JSON.stringify({ type: 'auth', token: S.token })); };
+  ws.onmessage = (e) => { let m; try { m = JSON.parse(e.data); } catch (x) { return; } onMsg(m); };
+  ws.onclose = () => { S.wsOk = false; if (S.user) { setTimeout(connect, Math.min(8000, 500 * 2 ** wsTry++)); if (route() === 'table') toast(t('offline')); } };
+}
+const wsend = (m) => { if (S.ws && S.ws.readyState === 1) S.ws.send(JSON.stringify(m)); };
+function onMsg(m) {
+  if (m.type === 'auth') { if (!m.ok) return logout(); S.wsOk = true; S.user = m.user; if (S.pendingCode) { wsend({ type: 'join', code: S.pendingCode }); S.pendingCode = null; history.replaceState(null, '', '/pokernova#table'); } return; }
+  if (m.type === 'me') { S.user = m.user; if (route() !== 'table') render(); else renderTableBar(); return; }
+  if (m.type === 'lobby') { S.lobby = m.tables; if (['lobby', 'premium'].includes(route())) render(); return; }
+  if (m.type === 'table') {
+    const prev = S.table; S.table = m.table; S.offset = m.table.now - Date.now();
+    const myTurn = m.table.legal && (!prev || prev.toAct !== m.table.toAct || prev.handNo !== m.table.handNo);
+    if (myTurn) vib(60);
+    if (route() !== 'table') go('table'); else renderTable();
+    if (!localStorage.getItem('pn_tut')) showTutorial();
+    return;
+  }
+  if (m.type === 'left') { S.table = null; go('lobby'); return; }
+  if (m.type === 'created') { S.created = m; return; }
+  if (m.type === 'error') {
+    const map = { insufficient: t('insufficient'), not_found: t('notFound'), premium_locked: t('locked'), table_full: 'Table full' };
+    toast(map[m.error] || m.error);
+    if (m.error === 'insufficient' || m.error === 'premium_locked') go('wallet');
+  }
+}
+
+// ───────────────────────── router ─────────────────────────
+const route = () => (location.hash.replace('#', '') || 'lobby');
+function go(r) { if (route() === r) render(); else location.hash = r; }
+window.addEventListener('hashchange', () => { if (route() !== 'table' && S.table && S.table.mySeat < 0) { wsend({ type: 'lobby' }); S.table = null; } render(); });
+function render() {
+  closeSheet();
+  if (!S.user) return renderAuth();
+  const r = route();
+  if (r === 'table') { if (!S.table) { location.hash = 'lobby'; return; } return renderTable(true); }
+  const body = { lobby: viewLobby, premium: viewPremium, wallet: viewWallet, profile: viewProfile, create: viewCreate, blackjack: viewBJ }[r] || viewLobby;
+  $app.innerHTML = `<div class="shell">${topbar()}${tabbar(r)}<main class="main">${body()}<p class="footer-note">${esc(t('demo'))}</p></main></div>`;
+  bindCommon();
+  maybeInstallBanner();
+}
+function topbar() {
+  const u = S.user;
+  return `<header class="topbar"><a href="#lobby" aria-label="PokerNova home" style="display:flex;align-items:center">${wordmark(24)}</a><div class="grow"></div>
+  <div class="wallet-pill" role="group" aria-label="Coins">
+    <button class="gc ${S.mode === 'GC' ? 'on' : ''}" data-mode="GC" aria-pressed="${S.mode === 'GC'}"><i class="coin coin-gc"></i>${fmtS(u.gc, 'GC')}</button>
+    <button class="sc ${S.mode === 'SC' ? 'on' : ''}" data-mode="SC" aria-pressed="${S.mode === 'SC'}"><i class="coin coin-sc"></i>${fmtS(u.sc, 'SC')}</button>
+  </div></header>`;
+}
+function tabbar(r) {
+  const items = [['lobby', 'lobby'], ['premium', 'premium'], ['create', 'play'], ['wallet', 'wallet'], ['profile', 'profile']];
+  return `<nav class="tabbar" aria-label="Main">${items.map(([k, ic]) => k === 'create'
+    ? `<button class="play ${r === k ? 'on' : ''}" data-go="${k}"><span class="ic">${ICONS.play}</span>${t('play')}</button>`
+    : `<button class="${r === k ? 'on' : ''}" data-go="${k}" aria-current="${r === k ? 'page' : 'false'}">${ICONS[ic]}${t(k === 'wallet' ? 'wallet' : k)}</button>`).join('')}</nav>`;
+}
+function bindCommon() {
+  $app.querySelectorAll('[data-go]').forEach((b) => b.onclick = () => go(b.dataset.go));
+  $app.querySelectorAll('[data-mode]').forEach((b) => b.onclick = () => { S.mode = b.dataset.mode; localStorage.setItem('pn_mode', S.mode); render(); });
+  $app.querySelectorAll('[data-join]').forEach((b) => b.onclick = () => openBuyIn(S.lobby.find((x) => x.id === b.dataset.join)));
+  $app.querySelectorAll('[data-copy]').forEach((b) => b.onclick = () => copy(b.dataset.copy));
+  $app.querySelectorAll('[data-share]').forEach((b) => b.onclick = () => shareLink(b.dataset.share, b.dataset.title));
+  $app.querySelectorAll('[data-solo]').forEach((b) => b.onclick = () => openSolo());
+  $app.querySelectorAll('[data-tut]').forEach((b) => b.onclick = () => showTutorial(true));
+  $app.querySelectorAll('[data-lang]').forEach((b) => b.onclick = () => setLang(b.dataset.lang));
+}
+function setLang(l) { S.lang = l; localStorage.setItem('pn_lang', l); document.documentElement.lang = l; if (S.user) api('/lang', { lang: l }).catch(() => { }); render(); }
+function copy(txt) { (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => toast(t('copied')), () => { prompt('', txt); }); }
+function shareLink(url, title) { if (navigator.share) navigator.share({ title: title || 'PokerNova', text: title || 'PokerNova', url }).catch(() => { }); else copy(url); }
+const base = () => location.origin + '/pokernova';
+
+// ───────────────────────── AUTH ─────────────────────────
+function renderAuth(err) {
+  const signup = S.authTab === 'signup';
+  $app.innerHTML = `<div class="auth">
+  <div class="auth-hero">
+    <div style="display:flex;justify-content:space-between;align-items:center">${wordmark(28)}<div class="lang">${['en', 'es', 'it'].map((l) => `<button data-lang="${l}" class="${S.lang === l ? 'on' : ''}" aria-pressed="${S.lang === l}">${l.toUpperCase()}</button>`).join('')}</div></div>
+    <div class="avs"><div style="transform:translateX(14px)">${avatar({ skin: '#F3D2B5', hair: '#C98A3A', bg: '#F08A5D', shirt: '#5A1E2E', long: true }, 76, '3px solid #E9BC52')}</div><div style="position:relative;z-index:1">${avatar({ skin: '#5E3A26', hair: '#0F0A07', bg: '#FFD166', shirt: '#0E4A32' }, 100, '3px solid #E9BC52')}</div><div style="transform:translateX(-14px)">${avatar({ skin: '#E8B48A', hair: '#3A2618', bg: '#7AB8FF', shirt: '#22324A' }, 76, '3px solid #E9BC52')}</div></div>
+    <h1>${t('authH1')} <span class="gold-text">${t('authH2')}</span></h1><p>${t('authP')}</p>
+  </div>
+  <form class="auth-form" id="authf" autocomplete="on">
+    <div class="seg" role="tablist"><button type="button" role="tab" data-tab="signin" class="${!signup ? 'on' : ''}" aria-selected="${!signup}">${t('signin')}</button><button type="button" role="tab" data-tab="signup" class="${signup ? 'on' : ''}" aria-selected="${signup}">${t('signup')}</button></div>
+    ${err ? `<div class="err">${esc(err)}</div>` : ''}
+    <label class="field">${t('username')}<input name="username" autocomplete="username" autocapitalize="off" required minlength="3" maxlength="16"></label>
+    <label class="field">${t('password')}<input name="password" type="password" autocomplete="${signup ? 'new-password' : 'current-password'}" required minlength="4"></label>
+    ${signup ? `<label class="field">${t('refCode')}<input name="ref" value="${esc(S.ref || '')}" placeholder="NOVA-…" autocapitalize="characters"></label>` : ''}
+    <button class="btn btn-gold btn-block" style="min-height:54px;font-size:16px" type="submit">${signup ? t('createAcc') : t('enter')}</button>
+    <p class="footer-note" style="text-align:center;margin:0">${esc(t('demo'))}</p>
+  </form></div>`;
+  $app.querySelectorAll('[data-tab]').forEach((b) => b.onclick = () => { S.authTab = b.dataset.tab; renderAuth(); });
+  $app.querySelectorAll('[data-lang]').forEach((b) => b.onclick = () => { S.lang = b.dataset.lang; localStorage.setItem('pn_lang', S.lang); renderAuth(); });
+  document.getElementById('authf').onsubmit = async (e) => {
+    e.preventDefault(); const f = new FormData(e.target);
+    try {
+      const r = await api(signup ? '/register' : '/login', { username: f.get('username'), password: f.get('password'), ref: f.get('ref'), lang: S.lang });
+      S.token = r.token; localStorage.setItem('pn_token', r.token); S.user = r.user; S.mode = 'GC';
+      await loadMe(); connect();
+      if (signup) { localStorage.removeItem('pn_tut'); go('lobby'); setTimeout(() => showInstall(true), 600); } else go('lobby');
+    } catch (x) { renderAuth({ login: t('errLogin'), taken: t('errTaken'), username: t('errUser'), password: t('errPass') }[x.code] || x.message); }
+  };
+}
+async function loadMe() { const r = await api('/me'); S.user = r.user; S.packs = r.packs; S.minRedeem = r.minRedeem; if (r.user.lang && !localStorage.getItem('pn_lang')) S.lang = r.user.lang; }
+function logout() { S.token = ''; S.user = null; localStorage.removeItem('pn_token'); try { S.ws && S.ws.close(); } catch (e) { } renderAuth(); }
+
+// ───────────────────────── LOBBY ─────────────────────────
+const VARIANTS = [
+  { n: "Texas Hold'em", c: ['A♠', 'K♥'], bg: 'linear-gradient(135deg,#0E4A32,#0A2E20)', live: true },
+  { n: 'Omaha PLO', c: ['Q♦', 'J♣'], bg: 'linear-gradient(135deg,#123A5C,#0A1F33)' },
+  { n: 'Omaha Hi-Lo', c: ['5♥', 'A♣'], bg: 'linear-gradient(135deg,#3A1F5C,#1E1033)' },
+  { n: 'Seven Card Stud', c: ['7♠', '7♦'], bg: 'linear-gradient(135deg,#5C3A12,#331F0A)' },
+  { n: 'Short Deck 6+', c: ['6♣', 'A♦'], bg: 'linear-gradient(135deg,#5C1229,#330A16)' },
+  { n: 'Five Card Draw', c: ['10♥', '10♠'], bg: 'linear-gradient(135deg,#1F4D4D,#0F2A2A)' },
+];
+const CASINO = [
+  { n: 'Blackjack', s: '21', bg: '#12593B', go: 'blackjack' }, { n: 'Baccarat', s: '9', bg: '#7A1626' }, { n: 'Caribbean Stud', s: '♠', bg: '#123A5C' },
+  { n: "Casino Hold'em", s: 'AK', bg: '#3A1F5C' }, { n: 'Three Card Poker', s: '3', bg: '#5C3A12' }, { n: "Ultimate Texas Hold'em", s: 'U', bg: '#1F4D4D' },
+];
+const redC = (x) => /[♥♦]/.test(x) ? '#D1344B' : '#12161E';
+function tableRow(tb) {
+  const locked = tb.premium && ((tb.currency === 'GC' ? S.user.gc : S.user.sc) < tb.minBalance);
+  return `<div class="trow"><div class="t"><b><span class="dot"></span>${esc(tb.name)}</b><small>${tb.game} · ${tb.seats}/${tb.maxSeats} ${t('players')}</small></div>
+  <div class="stake">${fmt(tb.sb, tb.currency)}/${fmt(tb.bb, tb.currency)}<br><small style="color:var(--dim);font-weight:500">${tb.currency}</small></div>
+  <button class="btn ${locked ? 'btn-dark' : 'btn-outline'}" style="min-height:44px;padding:0 14px" data-join="${tb.id}">${locked ? '🔒' : t('takeSeat')}</button></div>`;
+}
+function viewLobby() {
+  const u = S.user;
+  const tables = S.lobby.filter((x) => !x.premium && x.currency === S.mode);
+  return `
+  <div class="jack"><span style="font-size:11px;font-weight:800;letter-spacing:.12em;color:var(--gold)">${t('jackpot')}</span><b class="sg gold-text">248,930.40 SC</b></div>
+  <section class="hero">
+    <span class="chip chip-gold">${t('heroTag')}</span>
+    <h1>${t('hero1')}<br><span class="gold-text">${t('hero2')}</span></h1>
+    <p>${t('heroP')}</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-gold" data-solo>${t('playNow')}</button><button class="btn btn-dark" data-tut>${t('howTo')}</button></div>
+    <div class="cards" aria-hidden="true"><div class="pc" style="transform:rotate(-12deg) translate(26px,8px)">A<br>♠</div><div class="pc r" style="transform:rotate(8deg)">K<br>♥</div></div>
+  </section>
+  <div class="sec"><h2>${t('modes')}</h2></div>
+  <div class="grid2">
+    <button class="mode" data-solo><span class="ic" style="background:#7AB8FF">1</span><b>${t('solo')}</b><small>${t('soloS')}</small></button>
+    <button class="mode" onclick="document.getElementById('live').scrollIntoView({behavior:'smooth'})"><span class="ic" style="background:var(--win)">9</span><b>${t('online')}</b><small>${t('onlineS')}</small></button>
+    <button class="mode" data-go="create"><span class="ic" style="background:var(--g-grad)">@</span><b>${t('friend')}</b><small>${t('friendS')}</small></button>
+    <button class="mode" style="opacity:.6"><span class="ic" style="background:#F08A5D">★</span><b>${t('tour')}</b><small>${t('tourS')}</small></button>
+  </div>
+  <div class="sec"></div>
+  <div class="grid2" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))">
+    <div class="promo gold"><span class="k" style="color:var(--gold)">${t('welcome')}</span><h3 class="gold-text">${t('welcomeH')}</h3><p>${t('welcomeP')}</p>${u.firstPurchaseDone ? '' : `<button class="btn btn-gold" style="align-self:flex-start" data-go="wallet">${t('doubleBtn')}</button>`}</div>
+    <div class="promo green"><span class="k" style="color:var(--win)">${t('invite')}</span><h3>${t('inviteH')}</h3><p style="color:var(--dim)">${t('inviteP')}</p>
+      <div class="refbox"><span>${esc(u.refCode)}</span><button class="btn btn-green" data-share="${base()}?ref=${encodeURIComponent(u.refCode)}" data-title="PokerNova">${ICONS.share}</button></div></div>
+  </div>
+  <div class="sec"><h2>${t('poker')}</h2></div>
+  <div class="hscroll">${VARIANTS.map((v) => `<button class="variant" ${v.live ? 'data-solo' : ''}><div class="art" style="background:${v.bg}">${v.c.map((c, i) => `<span class="mini" style="color:${redC(c)};transform:rotate(${i ? 8 : -8}deg)">${c}</span>`).join('')}</div><b>${v.n}</b>${v.live ? `<span class="live">${t('liveB')}</span>` : `<span class="soon">${t('soon')}</span>`}</button>`).join('')}</div>
+  <div class="sec"><h2>${t('casino')}</h2></div>
+  <div class="hscroll">${CASINO.map((g) => `<button class="variant" style="border-top-color:rgba(233,188,82,.4)" ${g.go ? `data-go="${g.go}"` : ''}><div class="art" style="background:${g.bg};height:56px"><span class="sg" style="font-weight:700;font-size:22px;color:#fff">${g.s}</span></div><b>${g.n}</b>${g.go ? `<span class="live">${t('practice')}</span>` : `<span class="soon">${t('soon')}</span>`}</button>`).join('')}</div>
+  <div class="sec" id="live"><h2>${t('liveTables')}</h2><small>${S.mode === 'GC' ? 'Gold Coins' : 'Sweeps Coins'}</small></div>
+  ${tables.map(tableRow).join('') || `<div class="card wait">…</div>`}`;
+}
+
+// ───────────────────────── PREMIUM ─────────────────────────
+function viewPremium() {
+  const rooms = S.lobby.filter((x) => x.premium);
+  const tiers = ['SILVER', 'GOLD', 'PLATINUM', 'DIAMOND'];
+  const bgs = ['linear-gradient(135deg,#0E4A32,#0A2E20 60%,#3A2A0A)', 'linear-gradient(135deg,#123A5C,#0A1F33 60%,#3A2A0A)', 'linear-gradient(135deg,#5C1229,#330A16 60%,#3A2A0A)'];
+  return `<span class="chip chip-gold">♛ PREMIUM</span>
+  <h1 style="margin:12px 0 6px;font-size:36px;line-height:1.02">${t('premiumH1')}<br><span class="gold-text">${t('premiumH2')}</span></h1>
+  <p style="color:var(--muted);margin:0 0 14px">${t('premiumP')}</p>
+  <div class="tier">${tiers.map((x) => `<div class="${S.user.vip === x ? 'on' : ''}"><b style="color:${x === 'GOLD' ? 'var(--gold-l)' : x === 'DIAMOND' ? '#9FE7FF' : '#D6E2F0'}">${x}</b>${S.user.vip === x ? t('yourTier') : ''}</div>`).join('')}</div>
+  <div style="height:14px"></div>
+  ${rooms.map((r, i) => { const bal = r.currency === 'GC' ? S.user.gc : S.user.sc; const ok = bal >= r.minBalance; const pct = Math.min(100, Math.round(bal / r.minBalance * 100));
+    return `<div class="room"><div class="top" style="background:${bgs[i % 3]}"><div style="display:flex;justify-content:space-between"><span class="chip" style="background:rgba(7,9,13,.6);color:var(--gold-l)">TEXAS HOLD'EM · ${r.currency}</span><span class="chip" style="background:rgba(7,9,13,.6)">${r.tier}</span></div><b>${esc(r.name)}</b></div>
+    <div class="body"><div class="stats"><div><small>Min</small><b class="gold-text">${fmtS(r.minBalance, r.currency)} ${r.currency}</b></div><div><small>Blinds</small><b>${fmtS(r.sb, r.currency)}/${fmtS(r.bb, r.currency)}</b></div><div><small>${t('seats')}</small><b>${r.seats}/${r.maxSeats}</b></div></div>
+    ${ok ? `<button class="btn btn-gold btn-block" data-join="${r.id}">${t('takeSeat')}</button>` : `<div style="height:6px;border-radius:3px;background:var(--line)"><div style="height:100%;width:${pct}%;background:var(--gold);border-radius:3px"></div></div><button class="btn btn-outline btn-block" data-go="wallet">${t('unlock')}</button>`}</div></div>`; }).join('')}`;
+}
+
+// ───────────────────────── WALLET ─────────────────────────
+function viewWallet() {
+  const u = S.user; const packs = S.packs || {};
+  const meta = { starter: 'STARTER', best: 'BEST VALUE', popular: 'POPULAR', value: 'VALUE', high: 'HIGH ROLLER' };
+  setTimeout(bindWallet, 0);
+  return `<div class="grid2">
+    <div class="bal gc"><small><i class="coin coin-gc"></i> ${t('gcLabel')}</small><span class="v gold-text">${fmt(u.gc, 'GC')}</span></div>
+    <div class="bal sc"><small style="color:#B9E8D0"><i class="coin coin-sc"></i> ${t('scLabel')}</small><span class="v">${fmt(u.sc, 'SC')}</span></div>
+  </div>
+  <div class="sec"><h2>${t('getGC')}</h2>${u.firstPurchaseDone ? '' : `<span class="chip" style="background:var(--g-grad);color:#1A1405">${t('firstX2')}</span>`}</div>
+  <div class="grid3">${Object.entries(packs).map(([k, p]) => { const m = u.firstPurchaseDone ? 1 : 2; return `<button class="pack ${k === 'best' ? 'hot' : ''}" data-buy="${k}"><span class="tag">${meta[k]}</span><b>${fmt(p.gc * m, 'GC')} GC</b><span class="fr">+ ${fmt(p.sc * m, 'SC')} SC ${t('free')}</span><span class="pr">$${p.usd}</span></button>`; }).join('')}</div>
+  <p class="footer-note" style="margin-top:8px">${t('demoPay')}</p>
+  <div class="sec"><h2>${t('redeem')}</h2></div>
+  <form class="card" id="redf" style="display:flex;flex-direction:column;gap:12px">
+    <label class="field">${t('amountSC')}<input name="amount" inputmode="decimal" value="${Math.max(50, Math.floor(u.sc / 100))}"></label>
+    <label class="field">${t('method')}<select name="method"><option>Bank transfer (ACH)</option><option>Debit card</option><option>Gift card</option></select></label>
+    <button class="btn btn-green" type="submit">${t('redeemBtn')}</button>
+    <small style="color:var(--dim)">${t('redeemNote')}</small>
+  </form>
+  ${u.redemptions.length ? `<div class="card" style="margin-top:10px">${u.redemptions.map((r) => `<div class="txrow"><div class="t">${esc(r.method)}<small>${new Date(r.at).toLocaleString()}</small></div><div class="amt">${fmt(r.sc, 'SC')} SC<br><small style="color:${r.status === 'paid' ? 'var(--win)' : r.status === 'rejected' ? 'var(--red)' : 'var(--gold-l)'}">${r.status.toUpperCase()}</small></div></div>`).join('')}</div>` : ''}
+  <div class="sec"><h2>${t('activity')}</h2></div>
+  <div class="card">${u.txs.map((x) => `<div class="txrow"><div class="t">${esc(x.title)}<small>${new Date(x.at).toLocaleString()}</small></div><div class="amt">${x.gc ? `<span class="${x.gc > 0 ? 'pos' : 'neg'}">${x.gc > 0 ? '+' : ''}${fmt(x.gc, 'GC')} GC</span><br>` : ''}${x.sc ? `<span class="${x.sc > 0 ? 'pos' : 'neg'}">${x.sc > 0 ? '+' : ''}${fmt(x.sc, 'SC')} SC</span>` : ''}</div></div>`).join('')}</div>`;
+}
+function bindWallet() {
+  $app.querySelectorAll('[data-buy]').forEach((b) => b.onclick = async () => { b.disabled = true; try { const r = await api('/buy', { pack: b.dataset.buy }); S.user = r.user; toast(r.doubled ? t('doubled') : t('bought')); vib(40); render(); } catch (e) { toast(e.message); b.disabled = false; } });
+  const f = document.getElementById('redf'); if (f) f.onsubmit = async (e) => { e.preventDefault(); const d = new FormData(f); try { const r = await api('/redeem', { amount: d.get('amount'), method: d.get('method') }); S.user = r.user; toast(t('requested')); render(); } catch (x) { toast(x.code === 'min' ? 'Min 50 SC' : x.code === 'balance' ? t('insufficient') : x.message); } };
+}
+
+// ───────────────────────── PROFILO ─────────────────────────
+function viewProfile() {
+  const u = S.user; const st = u.stats || { hands: 0, net: {} };
+  setTimeout(() => { const b = document.getElementById('logout'); if (b) b.onclick = logout; const i = document.getElementById('instbtn'); if (i) i.onclick = () => showInstall(true); }, 0);
+  return `<div class="card" style="display:flex;align-items:center;gap:14px">${avatar(u.avatar, 72, '3px solid #E9BC52')}<div><h2 style="margin:0">${esc(u.username)}</h2><span class="chip" style="background:var(--g-grad);color:#1A1405;margin-top:6px">VIP ${u.vip}</span></div></div>
+  ${u.seeAll ? `<div class="err" style="margin-top:10px">${t('seeAllOn')}</div>` : ''}
+  <div class="sec"><h2>${t('stats')}</h2></div>
+  <div class="grid2"><div class="card"><small style="color:var(--dim)">${t('hands')}</small><div class="sg" style="font-size:26px;font-weight:700">${st.hands}</div></div>
+  <div class="card"><small style="color:var(--dim)">${t('net')}</small><div class="sg" style="font-weight:700;font-size:15px"><span class="${(st.net.GC || 0) >= 0 ? 'pos' : 'neg'}">${fmt(st.net.GC || 0, 'GC')} GC</span><br><span class="${(st.net.SC || 0) >= 0 ? 'pos' : 'neg'}">${fmt(st.net.SC || 0, 'SC')} SC</span></div></div></div>
+  <div class="sec"><h2>${t('yourCode')}</h2></div>
+  <div class="refbox"><span>${esc(u.refCode)}</span><button class="btn btn-dark" data-copy="${base()}?ref=${encodeURIComponent(u.refCode)}">${t('copy')}</button><button class="btn btn-green" data-share="${base()}?ref=${encodeURIComponent(u.refCode)}">${ICONS.share}</button></div>
+  <div class="sec"><h2>${t('language')}</h2></div>
+  <div class="lang" style="align-self:flex-start;display:inline-flex">${['en', 'es', 'it'].map((l) => `<button data-lang="${l}" class="${S.lang === l ? 'on' : ''}" style="min-width:64px;min-height:44px">${l.toUpperCase()}</button>`).join('')}</div>
+  <div style="display:flex;flex-direction:column;gap:10px;margin-top:24px">
+    <button class="btn btn-dark" data-tut>${t('howTo')}</button>
+    <button class="btn btn-outline" id="instbtn">${t('install')}</button>
+    <button class="btn btn-red" id="logout">${t('logout')}</button></div>`;
+}
+
+// ───────────────────────── CREA TAVOLO ─────────────────────────
+function viewCreate() {
+  const c = S.created;
+  setTimeout(() => {
+    const f = document.getElementById('cf'); if (!f) return;
+    f.querySelectorAll('[data-pick]').forEach((b) => b.onclick = () => { f.querySelectorAll(`[data-pick="${b.dataset.pick}"]`).forEach((x) => x.classList.toggle('on', x === b)); f.elements[b.dataset.pick].value = b.dataset.v; });
+    f.onsubmit = (e) => { e.preventDefault(); const d = new FormData(f); S.created = null; wsend({ type: 'create', name: d.get('name'), currency: d.get('currency'), stakes: +d.get('stakes'), seats: +d.get('seats'), bots: f.elements.bots.checked }); waitCreated(); };
+  }, 0);
+  const pick = (name, opts, val) => `<input type="hidden" name="${name}" value="${val}"><div class="filters" style="margin:0">${opts.map(([v, l]) => `<button type="button" data-pick="${name}" data-v="${v}" class="${String(v) === String(val) ? 'on' : ''}">${l}</button>`).join('')}</div>`;
+  return `<h1 style="margin:4px 0 6px;font-size:30px">${t('createH')}</h1>
+  <p style="color:var(--muted);margin:0 0 14px">${t('friendS')}</p>
+  <form id="cf" class="card" style="display:flex;flex-direction:column;gap:14px">
+    <label class="field">${t('tableName')}<input name="name" maxlength="28" value="${esc(S.user.username)}'s table"></label>
+    <div class="field">${t('coins')}${pick('currency', [['GC', 'Gold Coins'], ['SC', 'Sweeps Coins']], S.mode)}</div>
+    <div class="field">${t('stakes')}${pick('stakes', S.mode === 'GC' ? [[0, '100/200'], [1, '500/1K'], [2, '1K/2K'], [3, '5K/10K']] : [[0, '0.05/0.10'], [1, '0.25/0.50'], [2, '0.50/1'], [3, '2.50/5']], 1)}</div>
+    <div class="field">${t('seats')}${pick('seats', [[2, 'Heads-up'], [6, '6'], [9, '9']], 6)}</div>
+    <label style="display:flex;gap:10px;align-items:center;font-size:14px;min-height:44px"><input type="checkbox" name="bots" checked style="width:22px;height:22px;accent-color:var(--gold)">${t('fillBots')}</label>
+    <button class="btn btn-gold" type="submit" style="min-height:54px">${t('create')}</button>
+  </form>
+  <div class="sec"><h2>${t('soloH')}</h2></div>
+  <button class="btn btn-dark btn-block" data-solo>${t('solo')}</button>`;
+}
+function waitCreated() {
+  const tm = setInterval(() => { if (S.created) { clearInterval(tm); showShare(S.created.code); } }, 150);
+  setTimeout(() => clearInterval(tm), 8000);
+}
+function showShare(code) {
+  const url = base() + '?t=' + code;
+  openSheet(`<div class="grab"></div><span class="chip chip-green" style="align-self:flex-start">✓ ${t('ready')}</span><h3>${t('inviteFriends')}</h3>
+  <div class="refbox"><span style="font-size:12px;border-style:solid;border-color:var(--line2);overflow:hidden;white-space:nowrap">${esc(url.replace(/^https?:\/\//, ''))}</span><button class="btn btn-gold" data-copy="${url}">${t('copyLink')}</button></div>
+  <div style="display:flex;align-items:center;gap:14px"><div><small style="color:var(--dim)">${t('code')}</small><div class="sg gold-text" style="font-size:34px;font-weight:700;letter-spacing:.14em">${code}</div></div></div>
+  <div class="grid2"><a class="btn btn-green" href="https://wa.me/?text=${encodeURIComponent('Play poker with me on PokerNova: ' + url)}" target="_blank" rel="noopener">WhatsApp</a><button class="btn btn-dark" data-share="${url}" data-title="PokerNova table ${code}">${t('share')}</button></div>
+  <button class="btn btn-outline" data-close>${t('goTable')} →</button>`);
+}
+
+// ───────────────────────── sheet / buy-in / solo ─────────────────────────
+function openSheet(html) {
+  $sheet.innerHTML = `<div class="backdrop" data-close-bg><div class="sheet" role="dialog" aria-modal="true">${html}</div></div>`;
+  const bd = $sheet.firstChild; bd.onclick = (e) => { if (e.target === bd) closeSheet(); };
+  $sheet.querySelectorAll('[data-close]').forEach((b) => b.onclick = closeSheet);
+  $sheet.querySelectorAll('[data-copy]').forEach((b) => b.onclick = () => copy(b.dataset.copy));
+  $sheet.querySelectorAll('[data-share]').forEach((b) => b.onclick = () => shareLink(b.dataset.share, b.dataset.title));
+}
+function closeSheet() { $sheet.innerHTML = ''; }
+function openBuyIn(tb) {
+  if (!tb) return;
+  const bal = tb.currency === 'GC' ? S.user.gc : S.user.sc;
+  const minB = tb.minBuyIn || tb.bb * 20; const maxB = Math.min(tb.maxBuyIn || tb.bb * 100, bal);
+  if (tb.premium && bal < tb.minBalance) { toast(t('locked')); return go('wallet'); }
+  if (bal < minB) { toast(t('insufficient')); return go('wallet'); }
+  const step = tb.currency === 'SC' ? 1 : Math.max(1, Math.round(tb.bb / 10));
+  openSheet(`<div class="grab"></div><h3>${esc(tb.name)}</h3><small style="color:var(--dim)">Texas Hold'em · ${fmt(tb.sb, tb.currency)}/${fmt(tb.bb, tb.currency)} ${tb.currency}</small>
+  <div class="raise"><div class="top"><span>${t('buyIn')}</span><b id="bv">${fmt(maxB, tb.currency)} ${tb.currency}</b></div><input id="br" type="range" min="${minB}" max="${maxB}" step="${step}" value="${maxB}" aria-label="${t('buyIn')}"><div class="top"><small>${t('min')} ${fmt(minB, tb.currency)}</small><small>${t('max')} ${fmt(maxB, tb.currency)}</small></div></div>
+  <button class="btn btn-gold btn-block" id="bj" style="min-height:54px">${t('join')}</button><button class="btn btn-dark" data-close>${t('cancel')}</button>`);
+  const r = document.getElementById('br'); r.oninput = () => { document.getElementById('bv').textContent = fmt(+r.value, tb.currency) + ' ' + tb.currency; };
+  document.getElementById('bj').onclick = () => { wsend({ type: 'join', tableId: tb.id, buyIn: +r.value }); closeSheet(); };
+}
+function openSolo() {
+  const cur = S.mode;
+  const opts = cur === 'GC' ? [[0, '100/200'], [1, '500/1K'], [2, '1K/2K'], [3, '5K/10K']] : [[0, '0.05/0.10'], [1, '0.25/0.50'], [2, '0.50/1'], [3, '2.50/5']];
+  openSheet(`<div class="grab"></div><h3>${t('soloH')}</h3><p style="margin:0;color:var(--muted)">${t('soloP')}</p>
+  <div class="filters" style="margin:0">${opts.map(([v, l]) => `<button data-st="${v}" class="${v === 1 ? 'on' : ''}">${l} ${cur}</button>`).join('')}</div>
+  <div class="filters" style="margin:0">${[[2, 'Heads-up'], [6, '6 max'], [9, '9 max']].map(([v, l]) => `<button data-se="${v}" class="${v === 6 ? 'on' : ''}">${l}</button>`).join('')}</div>
+  <button class="btn btn-gold btn-block" id="ss" style="min-height:54px">${t('start')}</button><button class="btn btn-dark" data-close>${t('cancel')}</button>`);
+  let st = 1, se = 6;
+  $sheet.querySelectorAll('[data-st]').forEach((b) => b.onclick = () => { st = +b.dataset.st; $sheet.querySelectorAll('[data-st]').forEach((x) => x.classList.toggle('on', x === b)); });
+  $sheet.querySelectorAll('[data-se]').forEach((b) => b.onclick = () => { se = +b.dataset.se; $sheet.querySelectorAll('[data-se]').forEach((x) => x.classList.toggle('on', x === b)); });
+  document.getElementById('ss').onclick = () => { wsend({ type: 'create', solo: true, currency: cur, stakes: st, seats: se, name: 'Solo · ' + S.user.username }); closeSheet(); };
+}
+
+// ───────────────────────── TAVOLO ─────────────────────────
+function seatPos(n, k) {
+  // k = posizione relativa (0 = io, in basso al centro)
+  const a = (90 + k * 360 / n) * Math.PI / 180;
+  return { x: 50 + 42 * Math.cos(a), y: 47 + 38 * Math.sin(a) };
+}
+function renderTable(full) {
+  const tb = S.table; if (!tb) return;
+  const me = tb.mySeat; const ref = me >= 0 ? me : 0; const n = tb.maxSeats;
+  const showdown = tb.state === 'showdown';
+  const winSeats = new Set((tb.winners || []).map((w) => w.seat));
+  const seats = tb.seats.map((s, i) => {
+    const k = (i - ref + n) % n; const p = seatPos(n, k);
+    if (i === me && s) return `<div class="seat ${s.inHand || tb.state === 'waiting' ? '' : 'out'}" style="left:${p.x}%;top:${p.y}%">${tb.dealer === i ? '<span class="dealer">D</span>' : ''}<div class="av ${tb.toAct === i ? 'turn' : ''}">${avatar(s.avatar, 40, '2px solid #E9BC52')}</div><div class="plate" style="border-color:var(--gold)"><b>${esc(s.name)}</b><span>${fmtS(s.stack, tb.currency)}</span></div></div>${s.bet ? `<span class="bet" style="left:50%;top:${47 + (p.y - 47) * 0.62}%">${fmtS(s.bet, tb.currency)}</span>` : ''}`;
+    if (!s) return me < 0 ? `<button class="seat empty" style="left:${p.x}%;top:${p.y}%" data-sit="${i}"><span class="av">+</span><span class="act" style="color:var(--win)">${t('takeSeat')}</span></button>` : '';
+        const actCls = winSeats.has(i) && showdown ? 'win' : s.lastAction === 'FOLD' ? 'fold' : /RAISE|BET/.test(s.lastAction) ? 'raise' : s.lastAction === 'ALL-IN' ? 'allin' : '';
+    const actTxt = winSeats.has(i) && showdown ? (s.hand ? hn(s.hand) : 'WIN') : s.sittingOut ? 'AWAY' : (ACT_LABEL[S.lang] || ACT_LABEL.en)[s.lastAction] || s.lastAction;
+    return `<div class="seat ${s.inHand || tb.state === 'waiting' ? '' : 'out'}" style="left:${p.x}%;top:${p.y}%">
+      ${tb.dealer === i ? '<span class="dealer">D</span>' : ''}
+      <div class="av ${tb.toAct === i ? 'turn' : ''}">${avatar(s.avatar, 40)}${s.hole.length && (s.inHand || showdown) ? `<div class="hole" style="${p.x < 20 || p.x > 80 ? 'left:4px;top:-30px;transform:none' : p.x > 55 ? 'left:auto;right:30px;transform:rotate(-6deg)' : ''}">${s.hole.map((c) => card(c, (s.peek && c !== '??' ? 'peek ' : '') + (showdown && winSeats.has(i) ? 'win' : ''))).join('')}</div>` : ''}</div>
+      <div class="plate"><b>${esc(s.name)}</b><span>${fmtS(s.stack, tb.currency)}</span></div>
+      <span class="act ${actCls}">${esc(actTxt || '')}</span>
+    </div>${s.bet ? `<span class="bet" style="left:${50 + (p.x - 50) * 0.56}%;top:${47 + (p.y - 47) * 0.52}%">${fmtS(s.bet, tb.currency)}</span>` : ''}`;
+  }).join('');
+  const meS = me >= 0 ? tb.seats[me] : null;
+  const winText = showdown && tb.winners && tb.winners.length ? tb.winners.map((w) => `${esc(w.name)} ${t('wins')} ${fmtS(w.amount, tb.currency)}${w.hand ? ' · ' + hn(w.hand) : ''}`).join(' · ') : '';
+  const L = tb.legal;
+  const key = tb.handNo + ':' + tb.toAct + ':' + (L ? L.minRaiseTo : '');
+  if (L && S.raiseKey !== key) { S.raiseKey = key; S.raiseTo = L.minRaiseTo; }
+  const cur = tb.currency;
+  let actions = '';
+  if (meS) {
+    if (L) {
+      const raiseWord = tb.board.length && L.canCheck ? t('bet') : t('raise');
+      actions = `<div class="tbar-timer"><i id="tmr" style="width:100%"></i></div>
+      ${L.canRaise ? `<div class="raise"><div class="top"><span>${raiseWord}</span><b id="rv">${fmt(S.raiseTo, cur)}</b></div><input id="rr" type="range" min="${L.minRaiseTo}" max="${L.maxRaiseTo}" step="${cur === 'SC' ? 1 : Math.max(1, Math.round(tb.bb / 10))}" value="${S.raiseTo}" aria-label="${raiseWord}">
+        <div class="quick"><button data-q="half">${t('halfPot')}</button><button data-q="pot">${t('potB')}</button><button data-q="all">${t('allin')}</button></div></div>` : ''}
+      <div class="row"><button class="btn btn-red" data-a="fold">${t('fold')}</button>
+      <button class="btn btn-dark" data-a="${L.canCheck ? 'check' : 'call'}">${L.canCheck ? t('check') : t('call') + ' ' + fmtS(L.toCall, cur)}</button>
+      ${L.canRaise ? `<button class="btn btn-gold" data-a="raise" id="rb">${raiseWord} ${fmtS(S.raiseTo, cur)}</button>` : ''}</div>`;
+    } else if (meS.stack <= 0 && !meS.inHand) {
+      actions = `<div class="row"><button class="btn btn-gold" data-a="rebuy">${t('rebuy')}</button><button class="btn btn-dark" data-a="leave">${t('leave')}</button></div>`;
+    } else if (meS.sittingOut) {
+      actions = `<div class="row"><button class="btn btn-gold" data-a="sitin">${t('sitIn')}</button></div>`;
+    } else {
+      actions = `<div class="wait">${tb.state === 'waiting' ? t('waiting') : showdown ? t('nextHand') : (tb.toAct >= 0 && tb.seats[tb.toAct] ? esc(tb.seats[tb.toAct].name) + '…' : '')}</div>`;
+    }
+  } else {
+    actions = `<div class="wait">${t('takeSeat')} ↑</div>`;
+  }
+  const chatHtml = S.chatOpen ? `<div class="backdrop" id="chatbd"><div class="sheet"><div class="grab"></div><h3>${t('chat')}</h3><div style="display:flex;flex-direction:column;gap:6px;max-height:40vh;overflow:auto" id="chatlog">${tb.chat.map((c) => `<div style="font-size:14px"><b style="color:var(--gold-l)">${esc(c.name)}</b> <span style="color:#C3CCD8">${esc(c.text)}</span></div>`).join('') || '<small style="color:var(--dim)">…</small>'}</div><form id="chatf" style="display:flex;gap:8px"><input name="m" aria-label="${t('chat')}" maxlength="140" autocomplete="off" style="flex:1;min-height:48px;padding:0 12px;border-radius:12px;background:var(--panel2);border:1px solid var(--line2);color:var(--text)"><button class="btn btn-gold">${t('send')}</button></form></div></div>` : '';
+  const html = `<div class="table-screen">
+    <div class="tbar"><button class="icon-btn" data-a="leave" aria-label="${t('leave')}">${ICONS.back}</button>
+      <div class="ti"><b>${esc(tb.name)}</b><small>Hold'em · ${fmt(tb.sb, cur)}/${fmt(tb.bb, cur)} ${cur}${tb.code ? ' · #' + tb.code : ''}</small></div>
+      ${tb.code ? `<button class="icon-btn" id="shbtn" aria-label="${t('invited')}">${ICONS.share}</button>` : ''}
+      <button class="icon-btn" id="chbtn" aria-label="${t('chat')}">${ICONS.chat}</button></div>
+    <div class="felt-wrap">
+      ${tb.seeAll ? `<span class="peek-tag">TEST · ALL CARDS VISIBLE</span>` : ''}
+      <div class="felt"><div></div></div>
+      ${winText ? `<div class="winbanner">🏆 ${winText}</div>` : ''}
+      <div class="center"><div class="pot"><small>${t('pot')}</small><span class="gold-text">${fmt(tb.pot, cur)}</span></div>
+        <div class="board">${[0, 1, 2, 3, 4].map((i) => card(tb.board[i])).join('')}</div></div>
+      ${seats}
+    </div>
+    ${meS && meS.hole.length ? `<div class="me-area"><div class="me-cards">${meS.hole.map((c) => card(c, 'lg' + (showdown && winSeats.has(me) ? ' win' : ''))).join('')}</div>${tb.myHand ? `<div class="handname">${hn(tb.myHand) ? `<b>${hn(tb.myHand)}</b>` : ''}</div>` : ''}</div>` : ''}
+    <div class="actions">${actions}</div>
+    ${chatHtml}
+  </div>`;
+  const ae = document.activeElement; const typing = ae && ae.name === 'm' ? ae.value : null;
+  $app.innerHTML = html;
+  if (typing != null) { const i = $app.querySelector('#chatf input'); i.value = typing; i.focus(); }
+  bindTable();
+}
+function renderTableBar() { if (route() === 'table') renderTable(); }
+function bindTable() {
+  const tb = S.table; const L = tb.legal;
+  $app.querySelectorAll('[data-a]').forEach((b) => b.onclick = () => {
+    const a = b.dataset.a;
+    if (a === 'leave') { wsend({ type: 'leave' }); S.table = null; go('lobby'); return; }
+    if (a === 'rebuy') return wsend({ type: 'rebuy' });
+    if (a === 'sitin') return wsend({ type: 'sitout', value: false });
+    if (a === 'raise') return wsend({ type: 'act', action: S.raiseTo >= L.maxRaiseTo ? 'allin' : 'raise', amount: S.raiseTo });
+    wsend({ type: 'act', action: a });
+  });
+  $app.querySelectorAll('[data-sit]').forEach((b) => b.onclick = () => openBuyIn(Object.assign({}, tb, { id: tb.id })));
+  const r = document.getElementById('rr');
+  const upd = () => { const v = document.getElementById('rv'), rb = document.getElementById('rb'); if (v) v.textContent = fmt(S.raiseTo, tb.currency); if (rb) rb.textContent = (tb.board.length && L.canCheck ? t('bet') : t('raise')) + ' ' + fmtS(S.raiseTo, tb.currency); if (r) r.value = S.raiseTo; };
+  if (r) r.oninput = () => { S.raiseTo = +r.value; upd(); };
+  $app.querySelectorAll('[data-q]').forEach((b) => b.onclick = () => {
+    const callAmt = L.toCall; const potAfter = tb.pot + callAmt; const myBet = tb.seats[tb.mySeat].bet;
+    const target = b.dataset.q === 'all' ? L.maxRaiseTo : myBet + callAmt + Math.round(potAfter * (b.dataset.q === 'half' ? 0.5 : 1));
+    S.raiseTo = Math.max(L.minRaiseTo, Math.min(L.maxRaiseTo, target)); upd();
+  });
+  const ch = document.getElementById('chbtn'); if (ch) ch.onclick = () => { S.chatOpen = true; renderTable(); const l = document.getElementById('chatlog'); if (l) l.scrollTop = 1e6; };
+  const bd = document.getElementById('chatbd'); if (bd) { bd.onclick = (e) => { if (e.target === bd) { S.chatOpen = false; renderTable(); } }; const l = document.getElementById('chatlog'); if (l) l.scrollTop = 1e6; }
+  const cf = document.getElementById('chatf'); if (cf) cf.onsubmit = (e) => { e.preventDefault(); const v = cf.elements.m.value.trim(); if (v) wsend({ type: 'chat', text: v }); cf.elements.m.value = ''; };
+  const sh = document.getElementById('shbtn'); if (sh) sh.onclick = () => showShare(tb.code);
+}
+setInterval(() => {
+  const el = document.getElementById('tmr'); const tb = S.table;
+  if (el && tb && tb.legal) { const left = Math.max(0, tb.deadline - (Date.now() + S.offset)); el.style.width = (left / 20000 * 100) + '%'; el.style.background = left < 6000 ? '#FF8A9A' : '#3DDC97'; }
+}, 250);
+
+// ───────────────────────── TUTORIAL ─────────────────────────
+function showTutorial(force) {
+  if (!force && (localStorage.getItem('pn_tut') || document.querySelector('.tut'))) return;
+  let i = 0;
+  const box = document.createElement('div'); box.className = 'tut'; document.body.appendChild(box);
+  const steps = [[t('tut1h'), t('tut1p'), `<div style="display:flex;gap:5px;align-items:center">${card('As', 'lg')}${card('Kh', 'lg')}<span style="color:var(--dim);padding:0 4px">+</span>${card('Qc')}${card('Js')}${card('Td')}<b style="color:var(--win);font-size:13px;margin-left:6px">Straight!</b></div>`],
+    [t('tut2h'), t('tut2p'), `<div style="display:flex;gap:6px;flex-wrap:wrap"><span class="btn btn-red" style="min-height:40px">${t('fold')}</span><span class="btn btn-dark" style="min-height:40px">${t('call')}</span><span class="btn btn-gold" style="min-height:40px">${t('raise')}</span></div>`],
+    [t('tut3h'), t('tut3p'), ''], [t('tut4h'), t('tut4p'), `<div style="display:flex;gap:8px;flex-wrap:wrap"><span class="chip chip-gold"><i class="coin coin-gc"></i>Gold Coins</span><span class="chip chip-green"><i class="coin coin-sc"></i>Sweeps Coins</span></div>`]];
+  const done = () => { localStorage.setItem('pn_tut', '1'); box.remove(); };
+  const draw = () => {
+    const [h, p, x] = steps[i];
+    box.innerHTML = `<div class="box" role="dialog" aria-modal="true" aria-label="Guide"><div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:11px;font-weight:800;letter-spacing:.12em;color:var(--gold)">GUIDE · ${i + 1}/4</span><button class="btn btn-dark" style="min-height:40px;padding:0 14px" id="tskip">${t('tutSkip')} ✕</button></div>
+    <div style="display:flex;gap:14px;align-items:center">${avatar(JESS, 64, '3px solid #E9BC52')}<h2>${h}</h2></div><p>${p}</p>${x}
+    <div style="display:flex;justify-content:space-between;align-items:center"><div class="dots">${steps.map((_, k) => `<i class="${k === i ? 'on' : ''}"></i>`).join('')}</div>
+    <div style="display:flex;gap:8px">${i ? `<button class="btn btn-dark" id="tback">${t('back')}</button>` : ''}<button class="btn btn-gold" id="tnext">${i < 3 ? t('next') : t('letsPlay')}</button></div></div></div>`;
+    box.querySelector('#tskip').onclick = done;
+    box.querySelector('#tnext').onclick = () => { if (i < 3) { i++; draw(); } else done(); };
+    const b = box.querySelector('#tback'); if (b) b.onclick = () => { i--; draw(); };
+  };
+  draw();
+}
+
+// ───────────────────────── INSTALLA APP (PWA) ─────────────────────────
+const standalone = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); S.installEvt = e; maybeInstallBanner(); });
+function maybeInstallBanner() {
+  if (standalone() || document.querySelector('.install') || !S.user) return;
+  const last = +localStorage.getItem('pn_inst_dismiss') || 0;
+  if (Date.now() - last < 3 * 864e5) return;
+  if (!S.installEvt && !isIOS) return;
+  setTimeout(() => { if (route() !== 'table') showInstall(false); }, 1500);
+}
+function showInstall(force) {
+  if (standalone()) return; if (document.querySelector('.install')) return;
+  if (!force && !S.installEvt && !isIOS) return;
+  const el = document.createElement('div'); el.className = 'install'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', t('installH'));
+  const canPrompt = !!S.installEvt;
+  el.innerHTML = `<div class="r"><div style="width:52px;height:52px;border-radius:13px;background:radial-gradient(80% 80% at 50% 30%,#17704A,#0A2E20 60%,#050B08);border:2px solid var(--gold);display:flex;align-items:center;justify-content:center;flex-shrink:0">${chip(38)}</div><div style="flex:1"><b class="sg" style="font-size:17px">${t('installH')}</b><div style="font-size:13px;color:#C3CCD8">${t('installP')}</div></div></div>
+  ${canPrompt ? '' : `<div style="font-size:13px;color:var(--gold-l)">${t('iosHint')}</div>`}
+  <div style="display:flex;gap:8px"><button class="btn btn-dark" style="flex:1" id="inno">${t('notNow')}</button>${canPrompt ? `<button class="btn btn-gold" style="flex:1.4" id="inyes">${t('install')}</button>` : ''}</div>`;
+  document.body.appendChild(el);
+  el.querySelector('#inno').onclick = () => { localStorage.setItem('pn_inst_dismiss', Date.now()); el.remove(); };
+  const y = el.querySelector('#inyes'); if (y) y.onclick = async () => { el.remove(); S.installEvt.prompt(); try { await S.installEvt.userChoice; } catch (e) { } S.installEvt = null; };
+}
+if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('/pokernova/sw.js', { scope: '/pokernova' }).catch(() => { }));
+
+// ───────────────────────── BLACKJACK (prova) ─────────────────────────
+const BJ = { chips: +localStorage.getItem('pn_bj') || 1000, bet: 50, deck: [], p: [], d: [], state: 'bet', msg: '' };
+function bjVal(h) { let v = 0, a = 0; h.forEach((c) => { const r = c[0]; if (r === 'A') { a++; v += 11; } else if ('TJQK'.includes(r)) v += 10; else v += +r; }); while (v > 21 && a) { v -= 10; a--; } return v; }
+function bjDeck() { const d = []; for (const r of '23456789TJQKA') for (const s of 'shdc') d.push(r + s); for (let i = d.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [d[i], d[j]] = [d[j], d[i]]; } return d; }
+function viewBJ() {
+  setTimeout(bindBJ, 0);
+  const hide = BJ.state === 'play';
+  return `<h1 style="margin:4px 0 4px;font-size:28px">${t('bjTitle')}</h1><p style="margin:0 0 12px;color:var(--muted)">${t('bjP')}</p>
+  <div class="bj"><span class="lbl">${t('dealer')} ${BJ.d.length ? '· ' + (hide ? '?' : bjVal(BJ.d)) : ''}</span><div class="hand">${BJ.d.map((c, i) => card(hide && i === 1 ? '??' : c, 'lg')).join('') || card(null, 'lg') + card(null, 'lg')}</div>
+  <div class="sg" style="font-weight:700;font-size:20px;min-height:26px" class="gold-text">${esc(BJ.msg)}</div>
+  <div class="hand">${BJ.p.map((c) => card(c, 'lg')).join('') || card(null, 'lg') + card(null, 'lg')}</div><span class="lbl">${t('you')} ${BJ.p.length ? '· ' + bjVal(BJ.p) : ''}</span></div>
+  <div class="card" style="margin-top:12px;display:flex;flex-direction:column;gap:10px"><div style="display:flex;justify-content:space-between"><span style="color:var(--muted)">${t('chips')}</span><b class="sg gold-text" style="font-size:20px">${BJ.chips}</b></div>
+  ${BJ.state === 'play' ? `<div class="row" style="display:flex;gap:8px"><button class="btn btn-dark" style="flex:1" data-bj="hit">${t('hit')}</button><button class="btn btn-gold" style="flex:1" data-bj="stand">${t('stand')}</button>${BJ.p.length === 2 && BJ.chips >= BJ.bet ? `<button class="btn btn-outline" style="flex:1" data-bj="dbl">${t('dbl')}</button>` : ''}</div>`
+    : `<div class="filters" style="margin:0">${[10, 50, 100, 250].map((b) => `<button data-bet="${b}" class="${BJ.bet === b ? 'on' : ''}">${b}</button>`).join('')}</div><button class="btn btn-gold" data-bj="deal" ${BJ.chips < BJ.bet ? 'disabled' : ''}>${t('deal')} · ${BJ.bet}</button>${BJ.chips < 10 ? `<button class="btn btn-dark" data-bj="refill">+1000</button>` : ''}`}</div>`;
+}
+function bjEnd() {
+  while (bjVal(BJ.d) < 17) BJ.d.push(BJ.deck.pop());
+  const p = bjVal(BJ.p), d = bjVal(BJ.d);
+  if (p > 21) BJ.msg = t('bjLose'); else if (d > 21 || p > d) { BJ.msg = t('bjWin'); BJ.chips += BJ.bet * 2; } else if (p === d) { BJ.msg = t('bjPush'); BJ.chips += BJ.bet; } else BJ.msg = t('bjLose');
+  BJ.state = 'bet'; localStorage.setItem('pn_bj', BJ.chips);
+}
+function bindBJ() {
+  $app.querySelectorAll('[data-bet]').forEach((b) => b.onclick = () => { BJ.bet = +b.dataset.bet; render(); });
+  $app.querySelectorAll('[data-bj]').forEach((b) => b.onclick = () => {
+    const a = b.dataset.bj;
+    if (a === 'refill') { BJ.chips += 1000; }
+    if (a === 'deal') { if (BJ.deck.length < 15) BJ.deck = bjDeck(); BJ.chips -= BJ.bet; BJ.p = [BJ.deck.pop(), BJ.deck.pop()]; BJ.d = [BJ.deck.pop(), BJ.deck.pop()]; BJ.msg = ''; BJ.state = 'play'; if (bjVal(BJ.p) === 21) { BJ.state = 'bet'; if (bjVal(BJ.d) === 21) { BJ.msg = t('bjPush'); BJ.chips += BJ.bet; } else { BJ.msg = t('bjBJ'); BJ.chips += Math.floor(BJ.bet * 2.5); } } }
+    if (a === 'hit') { BJ.p.push(BJ.deck.pop()); if (bjVal(BJ.p) > 21) { BJ.msg = t('bjLose'); BJ.state = 'bet'; } }
+    if (a === 'dbl') { BJ.chips -= BJ.bet; BJ.bet *= 2; BJ.p.push(BJ.deck.pop()); bjEnd(); BJ.bet /= 2; }
+    if (a === 'stand') bjEnd();
+    localStorage.setItem('pn_bj', BJ.chips); render();
+  });
+}
+
+// ───────────────────────── avvio ─────────────────────────
+document.documentElement.lang = S.lang;
+(async () => {
+  if (S.token) { try { await loadMe(); connect(); render(); return; } catch (e) { S.token = ''; localStorage.removeItem('pn_token'); } }
+  S.authTab = 'signup'; renderAuth();
+})();
+})();
