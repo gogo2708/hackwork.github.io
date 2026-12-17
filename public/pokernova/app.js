@@ -190,6 +190,7 @@ function onMsg(m) {
   if (m.type === 'sng_result') { showSngResult(m); return; }
   if (m.type === 'table') {
     const prev = S.table; S.table = m.table; S.offset = m.table.now - Date.now();
+    if (route() === 'table') setTimeout(() => dealerAnimate(prev, m.table), 0);
     const myTurn = m.table.legal && (!prev || prev.toAct !== m.table.toAct || prev.handNo !== m.table.handNo);
     if (myTurn) vib(60);
     if (route() !== 'table') go('table'); else renderTable();
@@ -489,9 +490,14 @@ function openSolo(variant) {
 
 // ───────────────────────── TAVOLO ─────────────────────────
 function seatPos(n, k) {
-  // k = posizione relativa (0 = io, in basso al centro)
-  const a = (90 + k * 360 / n) * Math.PI / 180;
-  return { x: 50 + 42 * Math.cos(a), y: 47 + 38 * Math.sin(a) };
+  // k = posizione relativa (0 = io, in basso al centro). In alto al centro resta libero il posto della croupier.
+  const GAP = 48; let phi = 0;
+  if (k > 0) {
+    const others = n - 1, R = Math.ceil(others / 2), L = others - R;
+    phi = k <= R ? k * (180 - GAP) / R : 360 - (n - k) * (180 - GAP) / Math.max(1, L);
+  }
+  const a = (90 + phi) * Math.PI / 180;
+  return { x: 50 + 42 * Math.cos(a), y: 52 + 36 * Math.sin(a) };
 }
 function renderTable(full) {
   const tb = S.table; if (!tb) return;
@@ -584,6 +590,7 @@ function renderTable(full) {
     ${sng && tb.state !== 'registering' && tb.state !== 'finished' ? `<div class="sngstrip">🏆 ${sng.prizes.map((p, i) => `${i + 1}° <b>${fmtS(p, tb.currency)}${curL(tb.currency)}</b>`).join(' · ')} · ${tb.seats.filter(Boolean).length}/${sng.entrants}</div>` : ''}
     <div class="felt-wrap">
       ${tb.seeAll ? `<span class="peek-tag">TEST · ALL CARDS VISIBLE</span>` : ''}
+      ${dealerHtml(tb)}
       <div class="felt"><div></div></div>
       ${winText && !sngBox ? `<div class="winbanner">🏆 ${winText}</div>` : ''}
       <div class="center"><div class="pot"><small>${t('pot')}</small><span class="gold-text">${fmt(tb.pot, cur)}</span></div>${middle}</div>
@@ -635,6 +642,99 @@ setInterval(() => {
   if (cd && tb && tb.sng) { const left = Math.max(0, Math.ceil((tb.sng.startAt - (Date.now() + S.offset)) / 1000)); cd.textContent = left + 's'; }
   document.querySelectorAll('[data-cd]').forEach((x) => { const left = Math.max(0, Math.ceil((+x.dataset.cd - Date.now()) / 1000)); x.textContent = left + 's'; });
 }, 250);
+
+// ───────────────────────── CROUPIER ANIMATA ─────────────────────────
+// Ritardo negativo calcolato sull'orologio: le animazioni continue non ripartono da zero a ogni aggiornamento del tavolo
+const phase = (sec) => `animation-delay:-${((Date.now() / 1000) % sec).toFixed(2)}s`;
+function dealerSvg(dealing) {
+  return `<svg class="dlr-svg" viewBox="0 0 160 130" width="150" height="122" aria-hidden="true">
+  <defs><linearGradient id="dh" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#5A3418"/><stop offset="1" stop-color="#3A2010"/></linearGradient>
+  <linearGradient id="dv" x1="0" x2="1"><stop offset="0" stop-color="#14161C"/><stop offset=".5" stop-color="#262A34"/><stop offset="1" stop-color="#14161C"/></linearGradient></defs>
+  <g class="dlr-body" style="${phase(4)}">
+    <path d="M44 34 C36 64 34 96 40 124 L120 124 C126 96 124 64 116 34 Z" fill="url(#dh)"/>
+    <path d="M26 130 C28 100 46 90 80 90 C114 90 132 100 134 130 Z" fill="#F4F1EC"/>
+    <path d="M40 130 C42 104 54 94 70 92 L80 118 L90 92 C106 94 118 104 120 130 Z" fill="url(#dv)"/>
+    <path d="M70 92 L80 118 L90 92 L86 91 L80 104 L74 91 Z" fill="#F4F1EC"/>
+    <path d="M71 95 L80 99 L71 103 Z M89 95 L80 99 L89 103 Z" fill="#C8102E"/><circle cx="80" cy="99" r="2.6" fill="#8A0B20"/>
+    <circle cx="80" cy="112" r="1.6" fill="#E9BC52"/><circle cx="80" cy="121" r="1.6" fill="#E9BC52"/>
+    <path d="M104 100 l7 0 l0 6 l-7 0 Z" fill="#E9BC52"/>
+    <rect x="72" y="72" width="16" height="20" rx="7" fill="#D9A27A"/>
+    <ellipse cx="80" cy="55" rx="23" ry="27" fill="#ECC09C"/>
+    <ellipse cx="57" cy="58" rx="4" ry="6" fill="#ECC09C"/><ellipse cx="103" cy="58" rx="4" ry="6" fill="#ECC09C"/>
+    <circle cx="57" cy="66" r="2" fill="#E9BC52"/><circle cx="103" cy="66" r="2" fill="#E9BC52"/>
+    <path d="M56 54 C52 26 68 16 82 17 C98 18 110 30 104 56 C100 40 92 32 80 33 C70 34 62 40 56 54 Z" fill="url(#dh)"/>
+    <path d="M58 48 C64 36 78 30 92 34 C84 34 72 40 66 52 Z" fill="#6E4122" opacity=".7"/>
+    <g class="dlr-eyes" style="${phase(5)}">
+      <ellipse cx="71" cy="55" rx="3.4" ry="4" fill="#2A1A12"/><ellipse cx="89" cy="55" rx="3.4" ry="4" fill="#2A1A12"/>
+      <circle cx="72.2" cy="53.6" r="1.1" fill="#fff"/><circle cx="90.2" cy="53.6" r="1.1" fill="#fff"/>
+    </g>
+    <path d="M65 47 Q71 44 76 47 M84 47 Q89 44 95 47" fill="none" stroke="#4A2A16" stroke-width="1.8" stroke-linecap="round"/>
+    <circle cx="66" cy="64" r="4" fill="#FF8A8A" opacity=".35"/><circle cx="94" cy="64" r="4" fill="#FF8A8A" opacity=".35"/>
+    <path d="M72 66 Q80 74 88 66 Q80 70 72 66 Z" fill="#B8364A"/><path d="M73 66.5 Q80 69 87 66.5" fill="none" stroke="#fff" stroke-width="1.4" opacity=".8"/>
+  </g>
+  <g class="dlr-arm ${dealing ? 'deal' : ''}" style="${dealing ? '' : phase(4)}">
+    <path d="M118 104 C130 108 136 116 132 126 L114 126 C112 118 112 110 118 104 Z" fill="#F4F1EC"/>
+    <ellipse cx="124" cy="124" rx="8" ry="5" fill="#ECC09C"/>
+    <g class="dlr-card"><rect x="118" y="112" width="12" height="16" rx="2" fill="#1E3A8A" stroke="#fff" stroke-width="1.4" transform="rotate(-18 124 120)"/></g>
+  </g>
+  <path d="M42 104 C30 108 24 116 28 126 L46 126 C48 118 48 110 42 104 Z" fill="#F4F1EC"/>
+  <ellipse cx="36" cy="124" rx="8" ry="5" fill="#ECC09C"/>
+  <g transform="translate(22 112)"><rect width="16" height="12" rx="2" fill="#1E3A8A" stroke="#fff" stroke-width="1.2"/><rect x="2" y="-2" width="16" height="12" rx="2" fill="#1E3A8A" stroke="#fff" stroke-width="1.2"/></g>
+  </svg>`;
+}
+const DEALER_LINES = {
+  en: { new: 'Good luck, everyone!', yours: 'Your move!', win: 'wins the pot!', wait: 'Waiting for players…', draw: 'Pick your cards to change', reg: 'The tournament starts soon!' },
+  es: { new: '¡Suerte a todos!', yours: '¡Te toca!', win: 'gana el bote!', wait: 'Esperando jugadores…', draw: 'Elige las cartas a cambiar', reg: '¡El torneo empieza pronto!' },
+  it: { new: 'Buona fortuna a tutti!', yours: 'Tocca a te!', win: 'vince il piatto!', wait: 'Aspettiamo i giocatori…', draw: 'Scegli le carte da cambiare', reg: 'Il torneo sta per iniziare!' },
+};
+function dealerHtml(tb) {
+  const L = DEALER_LINES[S.lang] || DEALER_LINES.en;
+  const dealing = Date.now() < (S.dealUntil || 0);
+  let say = '';
+  if (tb.state === 'registering') say = L.reg;
+  else if (tb.state === 'waiting') say = L.wait;
+  else if ((tb.state === 'showdown' || tb.state === 'finished') && tb.winners && tb.winners[0]) say = esc(tb.winners[0].name) + ' ' + L.win;
+  else if (tb.legal && tb.legal.draw) say = L.draw;
+  else if (tb.legal) say = L.yours;
+  else if (dealing) say = L.new;
+  return `<div class="dlr">${dealerSvg(dealing)}${say ? `<span class="dlr-say">${say}</span>` : ''}</div>`;
+}
+// carte che volano dalla croupier ai giocatori (in un livello sopra al tavolo, così non spariscono quando il tavolo si aggiorna)
+function flyCards(tb, targets) {
+  const wrap = document.querySelector('.felt-wrap'); if (!wrap || !targets.length) return;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const r = wrap.getBoundingClientRect();
+  const sx = r.left + r.width * 0.5 + 30, sy = r.top + 92;
+  targets.forEach((t, i) => {
+    const c = document.createElement('div'); c.className = 'flycard' + (t.face ? ' face' : '');
+    c.style.left = sx + 'px'; c.style.top = sy + 'px';
+    document.body.appendChild(c);
+    const dx = r.left + r.width * t.x / 100 - sx, dy = r.top + r.height * t.y / 100 - sy;
+    const rot = (Math.random() * 30 - 15).toFixed(0);
+    c.animate([{ transform: 'translate(-50%,-50%) scale(.6) rotate(-30deg)', opacity: 0 }, { opacity: 1, offset: 0.15 }, { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(1) rotate(${rot}deg)`, opacity: 1, offset: 0.85 }, { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(.9) rotate(${rot}deg)`, opacity: 0 }],
+      { duration: 520, delay: i * 85, easing: 'cubic-bezier(.2,.7,.3,1)', fill: 'both' }).onfinish = () => c.remove();
+  });
+}
+function dealerAnimate(prev, tb) {
+  const newHand = tb.handNo && (!prev || prev.handNo !== tb.handNo || prev.id !== tb.id) && tb.state !== 'waiting' && tb.state !== 'showdown';
+  const n = tb.maxSeats; const ref = tb.mySeat >= 0 ? tb.mySeat : 0;
+  if (newHand) {
+    const seats = tb.seats.map((s, i) => (s && s.inHand ? i : -1)).filter((i) => i >= 0);
+    const rounds = Math.min(2, Math.max(1, (tb.seats[seats[0]] || { hole: [] }).hole.length || 2));
+    const targets = [];
+    for (let r = 0; r < rounds; r++) seats.forEach((i) => { const p = seatPos(n, (i - ref + n) % n); targets.push({ x: p.x, y: i === tb.mySeat ? 96 : p.y }); });
+    S.dealUntil = Date.now() + 400 + targets.length * 85;
+    flyCards(tb, targets);
+    setTimeout(() => { if (route() === 'table') renderTable(); }, S.dealUntil - Date.now() + 30);
+  } else if (prev && prev.id === tb.id && prev.handNo === tb.handNo && (tb.board || []).length > (prev.board || []).length) {
+    const add = tb.board.length - prev.board.length;
+    S.dealUntil = Date.now() + 500;
+    flyCards(tb, Array.from({ length: add }, (_, j) => ({ x: 50 + (prev.board.length + j - 2) * 11, y: 52, face: true })));
+  } else if (prev && prev.id === tb.id && prev.handNo === tb.handNo && prev.street !== tb.street && tb.variant === 'stud7') {
+    const targets = tb.seats.map((s, i) => (s && s.inHand ? seatPos(n, (i - ref + n) % n) : null)).filter(Boolean);
+    S.dealUntil = Date.now() + 500; flyCards(tb, targets.map((p) => ({ x: p.x, y: p.y })));
+  }
+}
 
 // ───────────────────────── TUTORIAL ─────────────────────────
 function showTutorial(force) {
