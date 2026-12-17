@@ -5,7 +5,8 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const { WebSocketServer } = require('ws');
-const { Table, avatarFor } = require('./engine');
+const { Table, VARIANTS, avatarFor } = require('./engine');
+const { Casino, GAMES } = require('./casino');
 
 // Pacchetti Gold Coins (DEMO: nessun pagamento reale, i coin vengono accreditati subito)
 const PACKS = {
@@ -19,13 +20,28 @@ const SIGNUP = { gc: 50000, sc: 500 };      // 50.000 GC + 5 SC
 const REFERRAL_SC = 1000;                     // 10 SC a testa
 const MIN_REDEEM_SC = 5000;                   // 50 SC
 const RAKE = { pct: 0.05, capBB: 3 };         // rake del 5% (max 3 big blind) se si vede il flop
+// Sit & Go: 6 giocatori, 1.500 fiches, bui che salgono ogni 6 mani, premi 65% / 35%. Il banco garantisce il montepremi
+// (i posti vuoti vengono riempiti da bot) e trattiene una fee del 10% sul buy-in.
+const SNG_LEVELS = [[10, 20], [15, 30], [25, 50], [50, 100], [75, 150], [100, 200], [150, 300], [200, 400], [300, 600], [500, 1000], [750, 1500], [1000, 2000], [2000, 4000]];
+const SNG_TEMPLATES = [
+  { key: 'turbo-gc', name: 'Turbo Sit & Go', variant: 'holdem', currency: 'GC', buyIn: 5000 },
+  { key: 'nova-gc', name: 'Nova Sit & Go', variant: 'holdem', currency: 'GC', buyIn: 25000 },
+  { key: 'plo-gc', name: 'PLO Sit & Go', variant: 'omaha', currency: 'GC', buyIn: 10000 },
+  { key: 'micro-sc', name: 'Micro Sit & Go', variant: 'holdem', currency: 'SC', buyIn: 100 },
+  { key: 'gold-sc', name: 'Gold Sit & Go', variant: 'holdem', currency: 'SC', buyIn: 1000 },
+  { key: 'short-sc', name: 'Short Deck Sit & Go', variant: 'shortdeck', currency: 'SC', buyIn: 500 },
+];
+const SNG_FEE = 0.1;
 
 module.exports = function attach(app, server, { dataDir, requireAdmin, express }) {
   const FILE = path.join(dataDir, 'pokernova.json');
-  let db = { users: {}, tokens: {}, redemptions: [], purchases: [], house: { rakeGC: 0, rakeSC: 0, hands: 0 } };
+  let db = { users: {}, tokens: {}, redemptions: [], purchases: [], house: { rakeGC: 0, rakeSC: 0, hands: 0 }, casinoLog: [], sngLog: [] };
   try { db = Object.assign(db, JSON.parse(fs.readFileSync(FILE, 'utf8'))); } catch (e) { /* primo avvio */ }
+  db.house = Object.assign({ rakeGC: 0, rakeSC: 0, hands: 0, casino: { GC: 0, SC: 0 }, casinoWagered: { GC: 0, SC: 0 }, casinoRounds: 0, sng: { GC: 0, SC: 0 }, sngPlayed: 0 }, db.house);
+  db.casinoLog = db.casinoLog || []; db.sngLog = db.sngLog || [];
+  // Al riavvio: tornei interrotti rimborsati
   // Al riavvio i coin rimasti sui tavoli tornano nei wallet
-  Object.values(db.users).forEach((u) => { if (u.inPlay && u.inPlay.amount > 0) { credit(u, u.inPlay.currency, u.inPlay.amount, 'Table refund (server restart)'); } u.inPlay = null; });
+  Object.values(db.users).forEach((u) => { if (u.inPlay && u.inPlay.amount > 0) { credit(u, u.inPlay.currency, u.inPlay.amount, 'Table refund (server restart)'); } u.inPlay = null; if (u.sng) { credit(u, u.sng.currency, u.sng.buyIn, 'Sit & Go refund (server restart)'); u.sng = null; } if (u.casinoOpen) { credit(u, u.casinoOpen.currency, u.casinoOpen.amount, 'Casino round refund (server restart)'); u.casinoOpen = null; } });
   let saveT = null;
   function save() { clearTimeout(saveT); saveT = setTimeout(() => { fs.mkdirSync(dataDir, { recursive: true }); fs.writeFileSync(FILE + '.tmp', JSON.stringify(db)); fs.renameSync(FILE + '.tmp', FILE); }, 400); }
 
@@ -87,6 +103,37 @@ module.exports = function attach(app, server, { dataDir, requireAdmin, express }
     db.redemptions.push({ id: crypto.randomBytes(5).toString('hex'), at: Date.now(), userId: u.id, username: u.username, sc: amt, method: String(req.body.method || 'ACH').slice(0, 40), status: 'pending' });
     save(); res.json({ user: pub(u) });
   });
+  // ─── Casinò (contro il banco) ───
+  const casino = new Casino({
+    debit: (uid, cur, amt, game) => { const u = db.users[uid]; const bal = cur === 'GC' ? u.gc : u.sc; if (amt > bal) return false; if (cur === 'GC') u.gc -= amt; else u.sc -= amt; return true; },
+    credit: (uid, cur, amt) => { const u = db.users[uid]; if (cur === 'GC') u.gc += amt; else u.sc += amt; },
+    record: (r) => {
+      const u = db.users[r.uid]; if (!u) return;
+      const net = r.returned - r.wagered;
+      tx(u, `${GAMES[r.game].name} · bet ${fmtAmt(r.wagered, r.currency)} · ${net >= 0 ? 'won' : 'lost'} ${fmtAmt(Math.abs(net), r.currency)}`, r.currency === 'GC' ? net : 0, r.currency === 'SC' ? net : 0);
+      u.stats = u.stats || { hands: 0, net: { GC: 0, SC: 0 } }; u.stats.casino = u.stats.casino || { rounds: 0, net: { GC: 0, SC: 0 } };
+      u.stats.casino.rounds++; u.stats.casino.net[r.currency] += net;
+      db.house.casino[r.currency] -= net; db.house.casinoWagered[r.currency] += r.wagered; db.house.casinoRounds++;
+      db.casinoLog.push({ at: Date.now(), username: u.username, game: r.game, currency: r.currency, wagered: r.wagered, returned: r.returned }); if (db.casinoLog.length > 300) db.casinoLog.shift();
+      save(); pushMe(u.id);
+    },
+  });
+  function fmtAmt(a, cur) { return cur === 'GC' ? a.toLocaleString('en-US') + ' GC' : (a / 100).toFixed(2) + ' SC'; }
+  api.get('/casino/current', (req, res) => { const u = userFromReq(req); if (!u) return res.status(401).json({ error: 'auth' }); res.json({ round: casino.get(u.id, u.seeAll), games: GAMES }); });
+  api.post('/casino/start', (req, res) => {
+    const u = userFromReq(req); if (!u) return res.status(401).json({ error: 'auth' });
+    const r = casino.start(u.id, String(req.body.game), req.body.currency === 'SC' ? 'SC' : 'GC', req.body.bets || {}, u.seeAll);
+    if (r.error) return res.status(400).json(r);
+    u.casinoOpen = r.round.done ? null : { currency: r.round.currency, amount: r.round.wagered };
+    save(); res.json({ round: r.round, user: pub(u) });
+  });
+  api.post('/casino/action', (req, res) => {
+    const u = userFromReq(req); if (!u) return res.status(401).json({ error: 'auth' });
+    const r = casino.action(u.id, req.body.action, {}, u.seeAll);
+    if (r.error) return res.status(400).json(Object.assign(r, { user: pub(u) }));
+    u.casinoOpen = r.round.done ? null : { currency: r.round.currency, amount: r.round.wagered };
+    save(); res.json({ round: r.round, user: pub(u) });
+  });
   app.use('/pokernova/api', api);
 
   // ─── Tavoli ───
@@ -104,10 +151,63 @@ module.exports = function attach(app, server, { dataDir, requireAdmin, express }
         u.stats.net[t.currency] = (u.stats.net[t.currency] || 0) + (winners[i] || 0) - s.total;
         u.inPlay = { currency: t.currency, amount: s.stack };
       });
+      if (t.sng) t.seats.forEach((s) => { if (s && !s.bot && db.users[s.userId]) db.users[s.userId].inPlay = null; });
       t.handsPlayed = (t.handsPlayed || 0) + 1; t.potSum = (t.potSum || 0) + t.pot(); t.avgPot = Math.round(t.potSum / t.handsPlayed);
       save();
     },
   };
+  hooks.sngStart = (t) => {
+    const humans = t.humans().length;
+    db.house.sngPlayed++; db.house.sng[t.currency] += humans * t.sng.buyIn; // incassi; i premi vengono sottratti a fine torneo
+    openSng(t.sng.tpl); save(); sendLobbyAll();
+  };
+  hooks.sngUnregister = (t, userId) => { const u = db.users[userId]; if (!u) return; const total = t.sng.buyIn + t.sng.fee; credit(u, t.currency, total, 'Unregistered · ' + t.name); db.house.sng[t.currency] -= t.sng.fee; u.sng = null; save(); pushMe(userId); };
+  hooks.sngBust = (t, userId, place) => payPlace(t, userId, place);
+  hooks.sngEnd = (t) => {
+    const w = t.sng.places.find((p) => p.place === 1); if (w && !w.bot) payPlace(t, w.userId, 1);
+    db.sngLog.push({ at: Date.now(), name: t.name, currency: t.currency, buyIn: t.sng.buyIn, places: t.sng.places.map((p) => ({ place: p.place, name: p.name, bot: p.bot })) }); if (db.sngLog.length > 100) db.sngLog.shift();
+    save();
+    setTimeout(() => { t.destroy(); tables.delete(t.id); }, 180000);
+  };
+  function payPlace(t, userId, place) {
+    const u = db.users[userId]; if (!u) return;
+    const prize = Math.round((t.sng.prizePool) * (t.sng.prizes[place - 1] || 0));
+    u.sng = null;
+    if (prize > 0) { credit(u, t.currency, prize, `${t.name} · finished #${place}`); db.house.sng[t.currency] -= prize; }
+    else tx(u, `${t.name} · finished #${place}`, 0, 0);
+    u.stats = u.stats || { hands: 0, net: { GC: 0, SC: 0 } }; u.stats.sng = u.stats.sng || { played: 0, itm: 0 }; u.stats.sng.played++; if (prize) u.stats.sng.itm++;
+    save(); pushMe(userId);
+    sockets.forEach((ws) => { if (ws.user && ws.user.id === userId) send(ws, { type: 'sng_result', place, prize, currency: t.currency, name: t.name }); });
+  }
+  const sngOpen = {}; // tpl.key -> table in registrazione
+  function openSng(tpl) {
+    const id = 'sng-' + tpl.key + '-' + crypto.randomBytes(3).toString('hex');
+    const startChips = 1500;
+    const t = addTable({ id, name: tpl.name, currency: tpl.currency, variant: tpl.variant, sb: 10, bb: 20, maxSeats: 6, minBuyIn: 0, maxBuyIn: 0,
+      sng: { tpl, buyIn: tpl.buyIn, fee: Math.round(tpl.buyIn * SNG_FEE), currency: tpl.currency, startChips, handsPerLevel: 6, levels: SNG_LEVELS, prizes: [0.65, 0.35], prizePool: tpl.buyIn * 6, waitMs: 25000 } });
+    sngOpen[tpl.key] = t; return t;
+  }
+  function sngList() {
+    return SNG_TEMPLATES.map((tpl) => { const t = sngOpen[tpl.key]; return { key: tpl.key, tableId: t.id, name: tpl.name, variant: tpl.variant, game: VARIANTS[tpl.variant].name, currency: tpl.currency, buyIn: tpl.buyIn, fee: t.sng.fee, prizes: t.sng.prizes.map((p) => Math.round(t.sng.prizePool * p)), registered: t.seated().length, maxPlayers: 6, startAt: t.humans().length ? t.sng.startAt : null, running: [...tables.values()].filter((x) => x.sng && x.sng.tpl.key === tpl.key && x.state !== 'registering' && x.state !== 'finished').length }; });
+  }
+  function registerSng(ws, key) {
+    const u = ws.user; const t = sngOpen[key]; if (!t) return send(ws, { type: 'error', error: 'not_found' });
+    if (t.seatOf(u.id) >= 0) return watch(ws, t);
+    const busy = [...tables.values()].find((x) => x.sng && x.seatOf(u.id) >= 0 && x.state !== 'finished');
+    if (busy) return watch(ws, busy);
+    const total = t.sng.buyIn + t.sng.fee; const bal = t.currency === 'GC' ? u.gc : u.sc;
+    if (bal < total) return send(ws, { type: 'error', error: 'insufficient', need: total, currency: t.currency });
+    tables.forEach((o) => { if (!o.sng && o.seatOf(u.id) >= 0) o.leave(u.id); });
+    t.sng.startAt = Math.max(t.sng.startAt, Date.now() + (t.humans().length ? 0 : 25000));
+    if (!t.humans().length) t.sng.startAt = Date.now() + 25000;
+    const r = t.sit(u, 0); if (!r.ok) return send(ws, { type: 'error', error: r.error });
+    if (t.currency === 'GC') u.gc -= total; else u.sc -= total;
+    tx(u, `Sit & Go registration · ${t.name}`, t.currency === 'GC' ? -total : 0, t.currency === 'SC' ? -total : 0);
+    u.sng = { buyIn: total, currency: t.currency, tableId: t.id };
+    db.house.sng[t.currency] += t.sng.fee;
+    save(); send(ws, { type: 'me', user: pub(u) }); watch(ws, t); sendLobbyAll();
+  }
+  function sendLobbyAll() { const L = lobby(); const S = sngList(); sockets.forEach((ws) => { if (ws.user && !ws.tableId) send(ws, { type: 'lobby', tables: L, sngs: S }); }); }
   const lastTable = {};
   function tableName(userId) { return lastTable[userId] || 'table'; }
   function addTable(o) { const t = new Table(o, hooks); tables.set(t.id, t); return t; }
@@ -119,21 +219,32 @@ module.exports = function attach(app, server, { dataDir, requireAdmin, express }
     { id: 'chicago', name: 'Chicago Fast', currency: 'GC', sb: 100, bb: 200, maxSeats: 6, bots: 4, minBuyIn: 4000, maxBuyIn: 20000 },
     { id: 'bellagio', name: 'Bellagio Suite', currency: 'SC', sb: 250, bb: 500, maxSeats: 6, bots: 3, minBuyIn: 10000, maxBuyIn: 50000, premium: true, minBalance: 10000, tier: 'GOLD' },
     { id: 'fifth', name: 'Fifth Avenue', currency: 'GC', sb: 10000, bb: 20000, maxSeats: 6, bots: 3, minBuyIn: 400000, maxBuyIn: 2000000, premium: true, minBalance: 400000, tier: 'PLATINUM' },
+    { id: 'plo-dallas', name: 'Dallas PLO', variant: 'omaha', currency: 'GC', sb: 500, bb: 1000, maxSeats: 6, bots: 4, minBuyIn: 40000, maxBuyIn: 100000 },
+    { id: 'plo-reno', name: 'Reno PLO', variant: 'omaha', currency: 'SC', sb: 10, bb: 20, maxSeats: 6, bots: 4, minBuyIn: 800, maxBuyIn: 2000 },
+    { id: 'hilo-denver', name: 'Denver Hi-Lo', variant: 'omahahl', currency: 'GC', sb: 500, bb: 1000, maxSeats: 6, bots: 4, minBuyIn: 40000, maxBuyIn: 100000 },
+    { id: 'short-macau', name: 'Macau Short Deck', variant: 'shortdeck', currency: 'GC', sb: 500, bb: 1000, maxSeats: 6, bots: 4, minBuyIn: 40000, maxBuyIn: 100000 },
+    { id: 'short-sc', name: 'Seattle Short Deck', variant: 'shortdeck', currency: 'SC', sb: 10, bb: 20, maxSeats: 6, bots: 4, minBuyIn: 800, maxBuyIn: 2000 },
+    { id: 'stud-boston', name: 'Boston 7 Stud', variant: 'stud7', currency: 'GC', sb: 250, bb: 500, maxSeats: 7, bots: 4, minBuyIn: 10000, maxBuyIn: 50000 },
+    { id: 'stud-sc', name: 'Phoenix 7 Stud', variant: 'stud7', currency: 'SC', sb: 5, bb: 10, maxSeats: 7, bots: 4, minBuyIn: 200, maxBuyIn: 1000 },
+    { id: 'draw-memphis', name: 'Memphis Draw', variant: 'draw5', currency: 'GC', sb: 250, bb: 500, maxSeats: 6, bots: 4, minBuyIn: 10000, maxBuyIn: 50000 },
+    { id: 'draw-sc', name: 'Tampa Draw', variant: 'draw5', currency: 'SC', sb: 5, bb: 10, maxSeats: 6, bots: 4, minBuyIn: 200, maxBuyIn: 1000 },
     { id: 'diamond', name: 'Diamond High Roller', currency: 'SC', sb: 1000, bb: 2000, maxSeats: 2, bots: 1, minBuyIn: 40000, maxBuyIn: 200000, premium: true, minBalance: 40000, tier: 'DIAMOND' },
   ].forEach(addTable);
+  SNG_TEMPLATES.forEach(openSng);
 
   const bcastT = new Map();
   function scheduleBroadcast(t) { if (bcastT.has(t.id)) return; bcastT.set(t.id, setTimeout(() => { bcastT.delete(t.id); broadcast(t); }, 40)); }
   function broadcast(t) { const set = watchers.get(t.id); if (!set) return; set.forEach((ws) => send(ws, { type: 'table', table: t.view(ws.user && ws.user.id, ws.user && ws.user.seeAll) })); }
   function send(ws, m) { if (ws.readyState === 1) ws.send(JSON.stringify(m)); }
-  function lobby() { return [...tables.values()].filter((t) => !t.isPrivate).map((t) => t.summary()); }
+  function lobby() { return [...tables.values()].filter((t) => !t.isPrivate && !t.sng).map((t) => t.summary()); }
   const sockets = new Set();
   function pushMe(userId) { sockets.forEach((ws) => { if (ws.user && ws.user.id === userId) send(ws, { type: 'me', user: pub(ws.user) }); }); }
-  setInterval(() => { const L = lobby(); sockets.forEach((ws) => { if (ws.user && !ws.tableId) send(ws, { type: 'lobby', tables: L }); }); }, 3000);
+  setInterval(() => { const L = lobby(); sockets.forEach((ws) => { if (ws.user && !ws.tableId) send(ws, { type: 'lobby', tables: L, sngs: sngList() }); }); }, 3000);
   // pulizia tavoli privati abbandonati e giocatori disconnessi
   setInterval(() => {
     tables.forEach((t) => {
-      t.seats.forEach((s, i) => { if (s && !s.bot && !s.connected && Date.now() - (s.discAt || 0) > 180000 && t.state !== 'preflop' && t.state !== 'flop' && t.state !== 'turn' && t.state !== 'river') t.removeSeat(i); });
+      t.seats.forEach((s, i) => { if (s && !s.bot && !s.connected && Date.now() - (s.discAt || 0) > 180000 && !t.inPlay() && !t.sng) t.removeSeat(i); });
+      if (t.sng && t.state === 'registering' && !t.humans().length) t.sng.startAt = Date.now() + 25000;
       if (t.isPrivate && !t.humans().length && Date.now() - t.lastHuman > 600000) { t.destroy(); tables.delete(t.id); }
       if (t.humans().length) t.lastHuman = Date.now();
     });
@@ -143,12 +254,13 @@ module.exports = function attach(app, server, { dataDir, requireAdmin, express }
   function seatUser(ws, t, buyIn, seat) {
     const u = ws.user; const cur = t.currency; const bal = cur === 'GC' ? u.gc : u.sc;
     if (t.seatOf(u.id) >= 0) return watch(ws, t);
+    if (t.sng) return registerSng(ws, t.sng.tpl.key);
     if (t.premium && bal < t.minBalance) return send(ws, { type: 'error', error: 'premium_locked' });
     let amt = Math.round(Number(buyIn) || t.maxBuyIn);
     amt = Math.min(Math.max(amt, t.minBuyIn), t.maxBuyIn, bal);
     if (amt < t.minBuyIn) return send(ws, { type: 'error', error: 'insufficient', need: t.minBuyIn, currency: cur });
     // un giocatore siede a un tavolo per volta
-    tables.forEach((o) => { if (o !== t && o.seatOf(u.id) >= 0) o.leave(u.id); });
+    tables.forEach((o) => { if (o !== t && !o.sng && o.seatOf(u.id) >= 0) o.leave(u.id); });
     const r = t.sit(u, amt, seat);
     if (!r.ok) return send(ws, { type: 'error', error: r.error });
     if (cur === 'GC') u.gc -= amt; else u.sc -= amt;
@@ -178,8 +290,8 @@ module.exports = function attach(app, server, { dataDir, requireAdmin, express }
         if (!u || u.disabled) return send(ws, { type: 'auth', ok: false });
         ws.user = u; u.lastSeen = Date.now();
         send(ws, { type: 'auth', ok: true, user: pub(u) });
-        send(ws, { type: 'lobby', tables: lobby() });
-        const seated = [...tables.values()].find((t) => t.seatOf(u.id) >= 0);
+        send(ws, { type: 'lobby', tables: lobby(), sngs: sngList() });
+        const seated = [...tables.values()].find((t) => { const i = t.seatOf(u.id); return i >= 0 && !t.seats[i].leaving && t.state !== 'finished'; });
         if (seated) watch(ws, seated);
         return;
       }
@@ -188,8 +300,9 @@ module.exports = function attach(app, server, { dataDir, requireAdmin, express }
       switch (m.type) {
         case 'join': { const tt = tables.get(m.tableId) || tables.get('p-' + String(m.code || '').toUpperCase()); if (!tt) return send(ws, { type: 'error', error: 'not_found' }); if (m.watch) return watch(ws, tt); return seatUser(ws, tt, m.buyIn, m.seat); }
         case 'sit': if (t) seatUser(ws, t, m.buyIn, m.seat); break;
-        case 'leave': if (t) { t.leave(u.id); unwatch(ws); send(ws, { type: 'left' }); send(ws, { type: 'lobby', tables: lobby() }); } break;
-        case 'act': if (t) t.act(u.id, m.action, m.amount); break;
+        case 'leave': if (t) { t.leave(u.id); unwatch(ws); send(ws, { type: 'left' }); send(ws, { type: 'lobby', tables: lobby(), sngs: sngList() }); } break;
+        case 'act': if (t) t.act(u.id, m.action, m.amount, m.discards); break;
+        case 'sng': registerSng(ws, String(m.key)); break;
         case 'sitout': if (t) t.setSitOut(u.id, !!m.value); break;
         case 'rebuy': if (t) { const cur = t.currency; const bal = cur === 'GC' ? u.gc : u.sc; const amt = Math.min(bal, t.maxBuyIn); if (amt < t.minBuyIn) return send(ws, { type: 'error', error: 'insufficient', need: t.minBuyIn, currency: cur }); if (t.rebuy(u.id, amt)) { if (cur === 'GC') u.gc -= amt; else u.sc -= amt; tx(u, 'Rebuy · ' + t.name, cur === 'GC' ? -amt : 0, cur === 'SC' ? -amt : 0); save(); send(ws, { type: 'me', user: pub(u) }); } } break;
         case 'chat': if (t && String(m.text || '').trim()) t.addChat(u.username, String(m.text).trim()); break;
@@ -197,14 +310,15 @@ module.exports = function attach(app, server, { dataDir, requireAdmin, express }
           const cur = m.currency === 'SC' ? 'SC' : 'GC';
           const stakes = cur === 'GC' ? [[100, 200], [500, 1000], [1000, 2000], [5000, 10000]] : [[5, 10], [25, 50], [50, 100], [250, 500]];
           const [sb, bb] = stakes[Math.max(0, Math.min(3, m.stakes | 0))];
-          const seats = [2, 6, 9].includes(m.seats) ? m.seats : 6;
+          const seats = Math.min([2, 6, 9].includes(m.seats) ? m.seats : 6, VARIANTS[m.variant] ? VARIANTS[m.variant].maxSeats : 9);
           const code = makeCode();
-          const nt = addTable({ id: 'p-' + code, code, name: String(m.name || (u.username + "'s table")).slice(0, 28), currency: cur, sb, bb, maxSeats: seats, bots: m.solo ? seats - 1 : (m.bots ? Math.max(0, seats - 2) : 0), minBuyIn: bb * 20, maxBuyIn: bb * 100, isPrivate: true, owner: u.id });
+          const variant = VARIANTS[m.variant] ? m.variant : 'holdem';
+          const nt = addTable({ id: 'p-' + code, code, variant, name: String(m.name || (u.username + "'s table")).slice(0, 28), currency: cur, sb, bb, maxSeats: seats, bots: m.solo ? seats - 1 : (m.bots ? Math.max(0, seats - 2) : 0), minBuyIn: bb * 20, maxBuyIn: bb * 100, isPrivate: true, owner: u.id });
           send(ws, { type: 'created', code, tableId: nt.id });
           seatUser(ws, nt, m.buyIn);
           break;
         }
-        case 'lobby': unwatch(ws); send(ws, { type: 'lobby', tables: lobby() }); break;
+        case 'lobby': unwatch(ws); send(ws, { type: 'lobby', tables: lobby(), sngs: sngList() }); break;
       }
     });
     ws.on('close', () => {
@@ -220,7 +334,7 @@ module.exports = function attach(app, server, { dataDir, requireAdmin, express }
   app.get('/pokernova/admin/api/state', requireAdmin, (req, res) => {
     const users = Object.values(db.users).map((u) => ({ id: u.id, username: u.username, gc: u.gc, sc: u.sc, inPlay: u.inPlay, createdAt: u.createdAt, lastSeen: u.lastSeen, spentUsd: u.spentUsd || 0, vip: vipTier(u), stats: u.stats, seeAll: !!u.seeAll, disabled: !!u.disabled, referrals: u.referrals || 0, referredBy: u.referredBy ? (db.users[u.referredBy] || {}).username : null, online: [...sockets].some((s) => s.user && s.user.id === u.id), txs: (u.txs || []).slice(-15).reverse() }));
     const sum = (k) => users.reduce((t, u) => t + u[k], 0);
-    const inPlay = { GC: 0, SC: 0 }; tables.forEach((t) => t.seats.forEach((s) => { if (s && !s.bot) inPlay[t.currency] += s.stack + s.total; }));
+    const inPlay = { GC: 0, SC: 0 }; tables.forEach((t) => t.seats.forEach((s) => { if (s && !s.bot && !t.sng) inPlay[t.currency] += s.stack + s.total; }));
     res.json({
       totals: {
         users: users.length, online: users.filter((u) => u.online).length, gcWallets: sum('gc'), scWallets: sum('sc'), inPlay,
@@ -228,9 +342,11 @@ module.exports = function attach(app, server, { dataDir, requireAdmin, express }
         redeemPending: db.redemptions.filter((r) => r.status === 'pending').reduce((t, r) => t + r.sc, 0),
         redeemPaid: db.redemptions.filter((r) => r.status === 'paid').reduce((t, r) => t + r.sc, 0),
         rakeGC: db.house.rakeGC, rakeSC: db.house.rakeSC, hands: db.house.hands,
+        casino: db.house.casino, casinoWagered: db.house.casinoWagered, casinoRounds: db.house.casinoRounds, sng: db.house.sng, sngPlayed: db.house.sngPlayed,
       },
+      casinoLog: db.casinoLog.slice(-60).reverse(), sngLog: db.sngLog.slice(-30).reverse(),
       users, redemptions: db.redemptions.slice().reverse(), purchases: db.purchases.slice(-50).reverse(),
-      tables: [...tables.values()].map((t) => Object.assign(t.summary(), { state: t.state, code: t.code, isPrivate: t.isPrivate, players: t.seated().map((s) => ({ name: s.name, bot: s.bot, stack: s.stack })), hands: t.handsPlayed || 0 })),
+      tables: [...tables.values()].filter((t) => !t.sng || t.humans().length).map((t) => Object.assign(t.summary(), { sng: !!t.sng, state: t.state, code: t.code, isPrivate: t.isPrivate, players: t.seated().map((s) => ({ name: s.name, bot: s.bot, stack: s.stack })), hands: t.handsPlayed || 0 })),
     });
   });
   app.post('/pokernova/admin/api/user/:id', requireAdmin, (req, res) => {
