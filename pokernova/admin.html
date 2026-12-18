@@ -29,7 +29,7 @@ main{min-width:0;padding:22px 28px 60px}
 .top{display:flex;align-items:center;gap:12px;margin-bottom:16px}
 .top h1{margin:0;font-size:22px;letter-spacing:-.01em}.top .sub{color:var(--m);font-size:13px}
 .top .g{flex:1}
-.burger{display:none}
+.burger{display:none!important}
 .mode{padding:3px 9px;border-radius:999px;font-size:11px;font-weight:800;letter-spacing:.06em;border:1px solid}
 .mode.live{color:var(--w);border-color:rgba(61,220,151,.5)}.mode.test{color:var(--b);border-color:rgba(110,168,255,.5)}.mode.demo{color:var(--gl);border-color:rgba(233,188,82,.5)}
 /* controls */
@@ -95,10 +95,43 @@ td small{display:block;color:var(--m);font-size:12px;margin-top:2px}
   .app{grid-template-columns:1fr}
   aside{position:fixed;left:0;top:0;z-index:50;width:min(280px,86vw);transform:translateX(-100%);transition:transform .2s}
   aside.open{transform:none;box-shadow:20px 0 60px rgba(0,0,0,.6)}
-  .burger{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:10px;border:1px solid var(--l2);background:var(--p2);cursor:pointer}
-  main{padding:16px 14px 60px}.grid2{grid-template-columns:1fr}
-  .hide-m{display:none}
+  main{padding:14px 12px calc(84px + env(safe-area-inset-bottom))}
+  .top{position:sticky;top:0;z-index:20;margin:-14px -12px 12px;padding:12px 14px;background:rgba(7,9,13,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--l)}
+  .top h1{font-size:19px}.top .sub{display:none}
+  .grid2{grid-template-columns:1fr}
+  .hide-m{display:none!important}
+  .strip{grid-template-columns:1fr 1fr;gap:8px}.k{padding:10px 12px}.k b{font-size:18px}
+  .filters{padding:8px;gap:8px}.filters .fs{flex-basis:100%;min-width:0}
+  .seg{order:-1;flex-basis:100%;overflow-x:auto}.seg button{flex:1}.sel{flex:1 1 40%;min-width:0}
+  .filters [data-csv]{display:none}
+  /* tabelle → schede */
+  .tw{background:none;border:0;overflow:visible}
+  table{min-width:0}thead{display:none}
+  table,tbody,tr,td{display:block;width:100%}
+  tbody tr{background:var(--p);border:1px solid var(--l);border-radius:14px;margin-bottom:8px;padding:6px 12px}
+  tbody tr.cl:active{background:var(--p2)}tbody tr.cl:hover td{background:none}
+  td{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:7px 0;border-bottom:1px solid var(--l);text-align:right!important}
+  td:last-child{border-bottom:0}
+  td:before{content:attr(data-label);flex:none;color:var(--m);font-size:12px;font-weight:600;text-align:left}
+  td:first-child{display:block;text-align:left!important;padding:8px 0}td:first-child:before{display:none}
+  td:first-child b{font-size:15px}
+  td small{display:inline;margin:0 0 0 6px}td:first-child small{display:block;margin:2px 0 0}
+  td .btn{min-height:38px}
+  .empty{background:var(--p);border:1px solid var(--l);border-radius:14px}
+  /* barra in basso */
+  .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(5,1fr);background:rgba(15,19,27,.96);backdrop-filter:blur(12px);border-top:1px solid var(--l2);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+  .tabbar a{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;color:var(--m);font-size:10.5px;font-weight:600;text-decoration:none;cursor:pointer}
+  .tabbar a svg{width:22px;height:22px}
+  .tabbar a.on{color:var(--gl);background:none;box-shadow:none}
+  .tabbar a:hover{background:none}
+  .tabbar .bd{position:absolute;top:0;left:calc(50% + 6px);min-width:17px;height:17px;padding:0 5px;border-radius:999px;background:var(--r);color:#2A0A10;font-size:10px;font-weight:800;line-height:17px;text-align:center}
+  .dw{width:100vw;border-left:0}
+  .dw-h{padding:14px}.dw-b{padding:14px;padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+  .frm .btn{flex:1 1 100%;min-height:44px}
+  .in,.sel,.btn{min-height:42px}
+  .card{padding:14px}
 }
+@media (min-width:901px){.tabbar,.msort{display:none!important}}
 </style>
 </head>
 <body>
@@ -114,6 +147,7 @@ td small{display:block;color:var(--m);font-size:12px;margin-top:2px}
   <div class="dw-bg" id="sideBg" style="display:none"></div>
   <main id="main"></main>
 </div>
+<nav class="tabbar" id="tabbar"></nav>
 <div id="drawer"></div>
 <script>
 const ICON = {
@@ -317,8 +351,8 @@ V.deposits = () => {
   const tot = rows.reduce((t, p) => t + p.usd, 0);
   const html = filters('deposits', [['method', methods.map((m) => [m, m === 'all' ? 'Tutti i metodi' : m])], ['bonus', [['all', 'Con e senza bonus'], ['yes', 'Solo con bonus +100%'], ['no', 'Senza bonus']]]])
     + strip([['Incassato', usdD(tot), 'gold'], ['Depositi', nf(rows.length)], ['Ticket medio', usdD(rows.length ? tot / rows.length : 0)], ['Con bonus', nf(rows.filter((p) => p.bonus).length), '', 'primi depositi']])
-    + table(th('deposits', 'at', 'Data', '', 'at') + th('deposits', 'username', 'Utente', '', 'at') + th('deposits', 'usd', 'Pagato', 'r', 'at') + th('deposits', 'sc', 'Fiches accreditate', 'r', 'at') + '<th>Metodo</th><th class="hide-m">Rif. Stripe</th>',
-      rows.slice(0, S.limit).map((p) => `<tr><td>${dt(p.at)}</td><td><b>${esc(p.username)}</b></td><td class="r gold">${usdD(p.usd)}</td><td class="r green">${usd(p.sc)}${p.bonus ? ' <span class="tag vip">+100%</span>' : ''}</td><td><span class="tag ${/test/i.test(p.method) ? 'blue' : p.method === 'Stripe' ? 'on' : ''}">${esc(p.method)}</span></td><td class="hide-m muted">${p.ref ? '…' + esc(String(p.ref).slice(-10)) : '–'}</td></tr>`).join(''), Math.min(rows.length, S.limit), rows.length);
+    + table(th('deposits', 'username', 'Utente', '', 'at') + th('deposits', 'at', 'Data', '', 'at') + th('deposits', 'usd', 'Pagato', 'r', 'at') + th('deposits', 'sc', 'Fiches accreditate', 'r', 'at') + '<th>Metodo</th><th class="hide-m">Rif. Stripe</th>',
+      rows.slice(0, S.limit).map((p) => `<tr><td><b>${esc(p.username)}</b></td><td>${dt(p.at)}</td><td class="r gold">${usdD(p.usd)}</td><td class="r green">${usd(p.sc)}${p.bonus ? ' <span class="tag vip">+100%</span>' : ''}</td><td><span class="tag ${/test/i.test(p.method) ? 'blue' : p.method === 'Stripe' ? 'on' : ''}">${esc(p.method)}</span></td><td class="hide-m muted">${p.ref ? '…' + esc(String(p.ref).slice(-10)) : '–'}</td></tr>`).join(''), Math.min(rows.length, S.limit), rows.length);
   V.deposits.rows = rows; return html;
 };
 V.deposits.bind = () => bindFilters('deposits', V.deposits.rows, [['Data', (p) => dt(p.at)], ['Utente', (p) => p.username], ['Pagato $', (p) => p.usd], ['Fiches $', (p) => (p.sc / 100).toFixed(2)], ['Bonus', (p) => p.bonus ? 'sì' : ''], ['Metodo', (p) => p.method], ['Rif', (p) => p.ref || '']]);
@@ -344,8 +378,8 @@ V.withdrawals = () => {
   const s = (k) => all.filter((r) => r.status === k);
   const html = filters('withdrawals', [['status', [['pending', 'Da pagare'], ['paid', 'Pagati'], ['rejected', 'Rifiutati'], ['all', 'Tutti']]]], 'Cerca utente o metodo…')
     + strip([['Da pagare', usd(s('pending').reduce((t, r) => t + r.sc, 0)), s('pending').length ? 'red' : '', s('pending').length + ' richieste'], ['Pagati', usd(s('paid').reduce((t, r) => t + r.sc, 0)), 'green', s('paid').length + ' richieste'], ['Rifiutati', nf(s('rejected').length), '', 'fiches rimborsate']])
-    + table(th('withdrawals', 'at', 'Richiesto', '', 'at') + th('withdrawals', 'username', 'Utente', '', 'at') + th('withdrawals', 'sc', 'Importo', 'r', 'at') + '<th>Metodo</th><th class="r">Azioni</th>',
-      rows.slice(0, S.limit).map((r) => `<tr><td>${dt(r.at)}<small>${ago(r.at)}</small></td><td><b>${esc(r.username)}</b></td><td class="r ${r.status === 'pending' ? 'red' : ''}"><b>${usd(r.sc)}</b></td><td>${esc(r.method)}</td>
+    + table(th('withdrawals', 'username', 'Utente', '', 'at') + th('withdrawals', 'at', 'Richiesto', '', 'at') + th('withdrawals', 'sc', 'Importo', 'r', 'at') + '<th>Metodo</th><th class="r">Azioni</th>',
+      rows.slice(0, S.limit).map((r) => `<tr><td><b>${esc(r.username)}</b></td><td>${dt(r.at)}<small>${ago(r.at)}</small></td><td class="r ${r.status === 'pending' ? 'red' : ''}"><b>${usd(r.sc)}</b></td><td>${esc(r.method)}</td>
         <td class="r">${r.status === 'pending' ? `<button class="btn sm green" data-pay="${r.id}">Segna pagato</button> <button class="btn sm red" data-rej="${r.id}">Rifiuta</button>` : `<span class="tag ${r.status === 'paid' ? 'on' : 'warn'}">${r.status === 'paid' ? 'PAGATO' : 'RIFIUTATO'}</span><small>${dt(r.updatedAt)}</small>`}</td></tr>`).join(''), Math.min(rows.length, S.limit), rows.length);
   V.withdrawals.rows = rows; return html;
 };
@@ -405,6 +439,27 @@ function draw() {
   V[S.sec].bind();
   $('burger').onclick = () => { $('side').classList.add('open'); $('sideBg').style.display = 'block'; };
   if (S.user) drawUser();
+  mobilize();
+}
+// versione mobile: barra in basso, etichette nelle schede, ordinamento con menu a tendina
+function mobilize() {
+  const c = counts();
+  const T = [['overview', 'Home'], ['users', 'Utenti'], ['withdrawals', 'Prelievi'], ['deposits', 'Depositi'], ['more', 'Altro']];
+  const more = ['checkout', 'tables', 'casino', 'sng'].includes(S.sec);
+  $('tabbar').innerHTML = T.map(([k, l]) => `<a data-tb="${k}" class="${S.sec === k || (k === 'more' && more) ? 'on' : ''}">${k === 'more' ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>' : ic(k)}<span>${l}</span>${k === 'withdrawals' && c.withdrawals ? `<span class="bd">${c.withdrawals}</span>` : ''}</a>`).join('');
+  $('tabbar').querySelectorAll('[data-tb]').forEach((a) => a.onclick = () => { if (a.dataset.tb === 'more') { $('side').classList.add('open'); $('sideBg').style.display = 'block'; } else go(a.dataset.tb); });
+  $('main').querySelectorAll('table').forEach((tb) => {
+    const labels = [...tb.querySelectorAll('thead th')].map((h) => h.childNodes[0] ? h.childNodes[0].textContent.trim() : '');
+    tb.querySelectorAll('tbody tr').forEach((tr) => [...tr.children].forEach((td, i) => td.setAttribute('data-label', labels[i] || '')));
+  });
+  const ths = [...$('main').querySelectorAll('th[data-sort]')], fl = $('main').querySelector('.filters');
+  if (ths.length && fl && !fl.querySelector('.msort')) {
+    const f = F(S.sec), cur = ths.find((h) => h.classList.contains('s'));
+    const sel = document.createElement('select'); sel.className = 'sel msort';
+    sel.innerHTML = ths.map((h) => { const k = h.dataset.sort, l = h.childNodes[0].textContent.trim(); return `<option value="${k}:-1" ${cur === h && (f.sort ? f.dir : -1) < 0 ? 'selected' : ''}>${l} ↓</option><option value="${k}:1" ${cur === h && f.dir > 0 && f.sort ? 'selected' : ''}>${l} ↑</option>`; }).join('');
+    sel.onchange = () => { const [k, d] = sel.value.split(':'); f.sort = k; f.dir = +d; draw(); };
+    fl.appendChild(sel);
+  }
 }
 
 // ── scheda utente (pannello laterale: resta aperta durante gli aggiornamenti) ──
