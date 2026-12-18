@@ -6,109 +6,453 @@
 <meta name="robots" content="noindex">
 <title>PokerNova · Admin</title>
 <style>
-:root{--n:#07090D;--p:#0F131B;--p2:#151B26;--l:#1F2633;--l2:#2A3344;--t:#E8ECF2;--m:#A8B1C0;--g:#E9BC52;--gl:#F6D27A;--w:#3DDC97;--r:#FF8A9A}
-*{box-sizing:border-box}body{margin:0;background:var(--n);color:var(--t);font-family:Inter,system-ui,sans-serif;font-size:14px}
-header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;padding:14px 16px;background:rgba(7,9,13,.95);border-bottom:1px solid var(--l)}
-header b{font-size:18px}header small{color:var(--m)}header .g{flex:1}
-main{max-width:1200px;margin:0 auto;padding:16px}
-h2{font-size:18px;margin:26px 0 10px}
-.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
-.k{background:var(--p);border:1px solid var(--l);border-radius:14px;padding:14px}.k small{color:var(--m);display:block;font-size:12px}.k b{font-size:22px;display:block;margin-top:4px}
-.gold{color:var(--gl)}.green{color:var(--w)}.red{color:var(--r)}
-input,select,button{font:inherit}
-input{min-height:40px;padding:0 10px;border-radius:10px;background:var(--p2);border:1px solid var(--l2);color:var(--t)}
-button{min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--l2);background:var(--p2);color:var(--t);cursor:pointer;font-weight:600}
-button.gold{background:linear-gradient(135deg,#FFEDB0,#E9BC52 40%,#C8922E);color:#1A1405;border:0}
-button.green{background:var(--w);color:#04130C;border:0}button.red{background:#2A1418;border-color:#5C2530;color:var(--r)}
-.u{background:var(--p);border:1px solid var(--l);border-radius:14px;margin-bottom:8px}
-.u summary{list-style:none;display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr .8fr;gap:10px;align-items:center;padding:12px 14px;cursor:pointer}
-.u summary::-webkit-details-marker{display:none}
-.u .body{padding:0 14px 14px;display:flex;flex-direction:column;gap:12px;border-top:1px solid var(--l)}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.tag{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;border:1px solid var(--l2);color:var(--m)}
-.tag.on{border-color:var(--w);color:var(--w)}.tag.warn{border-color:var(--r);color:var(--r)}.tag.vip{border-color:var(--g);color:var(--gl)}
-.list{background:var(--p);border:1px solid var(--l);border-radius:14px;overflow:hidden}
-.li{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--l);flex-wrap:wrap}
-.li:last-child{border-bottom:0}.li small{color:var(--m)}
-.head{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr .8fr;gap:10px;padding:0 14px 6px;color:var(--m);font-size:12px}
-.tx{font-size:12px;color:var(--m)}.tx div{display:flex;justify-content:space-between;gap:10px;padding:3px 0;border-bottom:1px dashed var(--l)}
-@media (max-width:700px){.u summary,.head{grid-template-columns:1.3fr 1fr 1fr}.hide-m{display:none}}
+:root{--n:#07090D;--p:#0F131B;--p2:#151B26;--p3:#1A2130;--l:#1F2633;--l2:#2A3344;--t:#E8ECF2;--m:#8E98A8;--m2:#A8B1C0;--g:#E9BC52;--gl:#F6D27A;--w:#3DDC97;--r:#FF8A9A;--b:#6EA8FF;--sb:248px}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{background:var(--n);color:var(--t);font-family:Inter,system-ui,-apple-system,sans-serif;font-size:14px;-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+.gold{color:var(--gl)}.green{color:var(--w)}.red{color:var(--r)}.blue{color:var(--b)}.muted{color:var(--m)}
+/* layout */
+.app{display:grid;grid-template-columns:var(--sb) 1fr;min-height:100vh}
+aside{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;background:var(--p);border-right:1px solid var(--l);padding:18px 12px}
+.brand{display:flex;align-items:baseline;gap:8px;padding:0 10px 18px}.brand b{font-size:20px;letter-spacing:-.02em}.brand small{color:var(--m);font-weight:600}
+.navh{padding:14px 10px 6px;font-size:11px;font-weight:700;letter-spacing:.12em;color:var(--m)}
+nav a{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:10px;color:var(--m2);text-decoration:none;font-weight:600;cursor:pointer}
+nav a svg{width:18px;height:18px;flex:none;opacity:.85}
+nav a:hover{background:var(--p2);color:var(--t)}
+nav a.on{background:linear-gradient(90deg,rgba(233,188,82,.16),rgba(233,188,82,.04));color:var(--gl);box-shadow:inset 2px 0 0 var(--g)}
+nav a .bd{margin-left:auto;min-width:22px;padding:1px 7px;border-radius:999px;background:var(--p3);color:var(--m2);font-size:11px;text-align:center}
+nav a .bd.hot{background:var(--r);color:#2A0A10}
+.aside-f{margin-top:auto;padding:12px 10px 0;border-top:1px solid var(--l);display:flex;flex-direction:column;gap:8px;font-size:12px;color:var(--m)}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.tg{position:relative;width:34px;height:20px;border-radius:999px;background:var(--l2);border:0;cursor:pointer;padding:0}.tg:after{content:"";position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:#fff;transition:.15s}.tg.on{background:var(--w)}.tg.on:after{left:17px}
+main{min-width:0;padding:22px 28px 60px}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.top h1{margin:0;font-size:22px;letter-spacing:-.01em}.top .sub{color:var(--m);font-size:13px}
+.top .g{flex:1}
+.burger{display:none}
+.mode{padding:3px 9px;border-radius:999px;font-size:11px;font-weight:800;letter-spacing:.06em;border:1px solid}
+.mode.live{color:var(--w);border-color:rgba(61,220,151,.5)}.mode.test{color:var(--b);border-color:rgba(110,168,255,.5)}.mode.demo{color:var(--gl);border-color:rgba(233,188,82,.5)}
+/* controls */
+.btn{min-height:36px;padding:0 14px;border-radius:10px;border:1px solid var(--l2);background:var(--p2);cursor:pointer;font-weight:600;white-space:nowrap}
+.btn:hover{border-color:#3A4558}
+.btn.gold{background:linear-gradient(135deg,#FFEDB0,#E9BC52 40%,#C8922E);color:#1A1405;border:0}
+.btn.green{background:var(--w);color:#04130C;border:0}.btn.red{background:#2A1418;border-color:#5C2530;color:var(--r)}
+.btn.sm{min-height:30px;padding:0 10px;font-size:12px;border-radius:8px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px;background:var(--p);border:1px solid var(--l);border-radius:14px;margin-bottom:14px}
+.filters .fs{position:relative;flex:1;min-width:200px}
+.filters .fs svg{position:absolute;left:10px;top:9px;width:18px;height:18px;opacity:.5}
+.in,.sel{min-height:36px;padding:0 10px;border-radius:10px;background:var(--p2);border:1px solid var(--l2)}
+.filters .fs .in{width:100%;padding-left:34px}
+.sel{padding-right:28px;appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--m) 50%),linear-gradient(135deg,var(--m) 50%,transparent 50%);background-position:calc(100% - 15px) 15px,calc(100% - 10px) 15px;background-size:5px 5px;background-repeat:no-repeat;cursor:pointer}
+.seg{display:inline-flex;padding:3px;border-radius:10px;background:var(--p2);border:1px solid var(--l2)}
+.seg button{border:0;background:none;padding:5px 10px;border-radius:7px;color:var(--m2);font-weight:600;font-size:12px;cursor:pointer}
+.seg button.on{background:var(--p3);color:var(--t);box-shadow:0 1px 0 rgba(255,255,255,.05)}
+.clr{color:var(--m);font-size:12px;cursor:pointer;text-decoration:underline;background:none;border:0}
+/* summary strip */
+.strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.k{background:var(--p);border:1px solid var(--l);border-radius:14px;padding:12px 14px}
+.k small{display:block;color:var(--m);font-size:12px;font-weight:600}.k b{display:block;margin-top:4px;font-size:21px;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.k i{display:block;margin-top:2px;font-style:normal;font-size:11px;color:var(--m)}
+/* overview */
+.grid2{display:grid;grid-template-columns:1.4fr 1fr;gap:14px}
+.card{background:var(--p);border:1px solid var(--l);border-radius:16px;padding:16px}
+.card h3{margin:0 0 12px;font-size:13px;font-weight:700;color:var(--m2);letter-spacing:.02em;display:flex;align-items:center;gap:8px}
+.card h3 .g{flex:1}
+.grp{margin-bottom:18px}.grp h4{margin:0 0 8px;font-size:11px;font-weight:700;letter-spacing:.12em;color:var(--m)}
+.mini{display:flex;flex-direction:column}.mini div{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--l)}.mini div:last-child{border:0}
+.mini span:last-child{font-weight:700;font-variant-numeric:tabular-nums}
+/* table */
+.tw{background:var(--p);border:1px solid var(--l);border-radius:16px;overflow:auto}
+table{width:100%;border-collapse:collapse;min-width:640px}
+th{position:sticky;top:0;background:var(--p);text-align:left;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--m);padding:11px 14px;border-bottom:1px solid var(--l);white-space:nowrap;cursor:pointer;user-select:none}
+th.r,td.r{text-align:right}
+th .ar{opacity:.4;margin-left:4px}th.s .ar{opacity:1;color:var(--gl)}
+td{padding:11px 14px;border-bottom:1px solid var(--l);vertical-align:middle;font-variant-numeric:tabular-nums}
+tr:last-child td{border-bottom:0}
+tbody tr.cl{cursor:pointer}tbody tr.cl:hover td{background:var(--p2)}
+tbody tr.sel td{background:rgba(233,188,82,.07)}
+td small{display:block;color:var(--m);font-size:12px;margin-top:2px}
+.empty{padding:40px;text-align:center;color:var(--m)}
+.tag{display:inline-block;padding:2px 8px;border-radius:999px;font-size:10.5px;font-weight:800;letter-spacing:.04em;border:1px solid var(--l2);color:var(--m2);vertical-align:1px}
+.tag.on{border-color:rgba(61,220,151,.5);color:var(--w)}.tag.warn{border-color:rgba(255,138,154,.5);color:var(--r)}.tag.vip{border-color:rgba(233,188,82,.5);color:var(--gl)}.tag.blue{border-color:rgba(110,168,255,.5);color:var(--b)}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--w);margin-right:6px;box-shadow:0 0 0 3px rgba(61,220,151,.18)}
+.more{display:flex;justify-content:center;padding:12px}
+/* drawer */
+.dw-bg{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:40}
+.dw{position:fixed;top:0;right:0;bottom:0;width:min(520px,100vw);background:var(--p);border-left:1px solid var(--l2);z-index:41;display:flex;flex-direction:column;box-shadow:-20px 0 60px rgba(0,0,0,.5)}
+.dw-h{display:flex;align-items:center;gap:10px;padding:16px 18px;border-bottom:1px solid var(--l)}
+.dw-h h2{margin:0;font-size:18px}.dw-h .g{flex:1}
+.dw-b{flex:1;overflow:auto;padding:16px 18px;display:flex;flex-direction:column;gap:16px}
+.dw-sec h4{margin:0 0 8px;font-size:11px;font-weight:700;letter-spacing:.12em;color:var(--m)}
+.kv{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.kv div{background:var(--p2);border:1px solid var(--l);border-radius:12px;padding:10px 12px}.kv small{display:block;color:var(--m);font-size:11px}.kv b{font-size:16px}
+.frm{display:flex;flex-wrap:wrap;gap:8px}.frm .in{flex:1;min-width:120px}
+.txl div{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px dashed var(--l);font-size:13px}.txl small{color:var(--m)}
+.x{width:34px;height:34px;border-radius:10px;border:1px solid var(--l2);background:var(--p2);cursor:pointer;font-size:18px;line-height:1}
+/* login */
+.login{max-width:360px;margin:16vh auto;padding:24px;background:var(--p);border:1px solid var(--l);border-radius:18px;display:flex;flex-direction:column;gap:10px}
+@media (max-width:900px){
+  .app{grid-template-columns:1fr}
+  aside{position:fixed;left:0;top:0;z-index:50;width:min(280px,86vw);transform:translateX(-100%);transition:transform .2s}
+  aside.open{transform:none;box-shadow:20px 0 60px rgba(0,0,0,.6)}
+  .burger{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:10px;border:1px solid var(--l2);background:var(--p2);cursor:pointer}
+  main{padding:16px 14px 60px}.grid2{grid-template-columns:1fr}
+  .hide-m{display:none}
+}
 </style>
 </head>
 <body>
-<header><b class="gold">pokernova</b><small>Admin</small><span class="g"></span><small id="upd"></small><button onclick="load()">Aggiorna</button></header>
-<main>
-  <div class="kpis" id="kpis"></div>
-  <h2>Utenti</h2>
-  <div class="row" style="margin-bottom:10px"><input id="q" placeholder="Cerca utente…" style="flex:1;min-width:180px" oninput="drawUsers()"></div>
-  <div class="head"><span>Utente</span><span>Fun Chips</span><span>Cash ($)</span><span class="hide-m">Speso (demo)</span><span class="hide-m">Mani</span></div>
-  <div id="users"></div>
-  <h2>Richieste di prelievo</h2><div class="list" id="red"></div>
-  <h2>Depositi (demo)</h2><div class="list" id="pur"></div>
-  <h2>Tavoli live</h2><div class="list" id="tab"></div>
-  <h2>Casinò · ultime giocate</h2><div class="list" id="cas"></div>
-  <h2>Sit & Go conclusi</h2><div class="list" id="sngl"></div>
-</main>
-<script>
-let D = null; const open = new Set();
-const gc = (v) => Math.round(v).toLocaleString('it-IT');
-const sc = (v) => (v < 0 ? '-' : '') + (Math.abs(v) / 100).toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' $';
-const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const dt = (t) => t ? new Date(t).toLocaleString('it-IT', { timeZone: 'Europe/Rome' }) : '–';
-async function load() {
-  const r = await fetch('/pokernova/admin/api/state', { credentials: 'same-origin' }); if (!r.ok) return;
-  D = await r.json(); draw(); document.getElementById('upd').textContent = new Date().toLocaleTimeString('it-IT');
-}
-async function post(url, body) { const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), credentials: 'same-origin' }); if (!r.ok) alert('Errore'); await load(); }
-function draw() {
-  const T = D.totals;
-  const k = (l, v, c) => `<div class="k"><small>${l}</small><b class="${c || ''}">${v}</b></div>`;
-  document.getElementById('kpis').innerHTML = [
-    k('Utenti registrati', T.users), k('Online ora', T.online, 'green'), k('Mani giocate', gc(T.hands)),
-    k('Depositi demo ($)', '$' + T.purchasesUsd.toLocaleString('it-IT'), 'gold'), k('N. depositi', T.purchases),
-    k('Fun nei wallet', gc(T.gcWallets), 'gold'), k('$ nei wallet', sc(T.scWallets), 'green'),
-    k('Fun ai tavoli', gc(T.inPlay.GC)), k('$ ai tavoli', sc(T.inPlay.SC)),
-    k('Riscatti in attesa ($)', sc(T.redeemPending), T.redeemPending ? 'red' : ''), k('Riscatti pagati ($)', sc(T.redeemPaid)),
-    k('Rake casa Fun', gc(T.rakeGC), 'gold'), k('Rake casa $', sc(T.rakeSC), 'green'),
-    k('Casinò: utile casa Fun', gc(T.casino.GC), T.casino.GC >= 0 ? 'gold' : 'red'), k('Casinò: utile casa $', sc(T.casino.SC), T.casino.SC >= 0 ? 'green' : 'red'),
-    k('Casinò: giocato Fun / $', gc(T.casinoWagered.GC) + ' / ' + sc(T.casinoWagered.SC)), k('Casinò: giocate', gc(T.casinoRounds)),
-    k('Sit & Go: utile casa Fun', gc(T.sng.GC), T.sng.GC >= 0 ? 'gold' : 'red'), k('Sit & Go: utile casa $', sc(T.sng.SC), T.sng.SC >= 0 ? 'green' : 'red'), k('Sit & Go giocati', T.sngPlayed),
-  ].join('');
-  const GN = { blackjack: 'Blackjack', baccarat: 'Baccarat', threecard: 'Three Card Poker', caribbean: 'Caribbean Stud', casinoholdem: "Casino Hold'em", uth: "Ultimate Texas Hold'em" };
-  const am = (v, c) => c === 'SC' ? sc(v) : gc(v) + ' FUN';
-  document.getElementById('cas').innerHTML = D.casinoLog.map((r) => { const net = r.returned - r.wagered; return `<div class="li"><div><b>${esc(r.username)}</b> · ${GN[r.game] || r.game}<br><small>${dt(r.at)}</small></div><div>puntato ${am(r.wagered, r.currency)} · <span class="${net > 0 ? 'green' : net < 0 ? 'red' : ''}">${net > 0 ? 'vince' : net < 0 ? 'perde' : 'pari'} ${am(Math.abs(net), r.currency)}</span></div></div>`; }).join('') || '<div class="li"><small>Nessuna giocata.</small></div>';
-  document.getElementById('sngl').innerHTML = D.sngLog.map((x) => `<div class="li"><div><b>${esc(x.name)}</b> · buy-in ${am(x.buyIn, x.currency)}<br><small>${dt(x.at)}</small></div><div><small>${x.places.map((p) => '#' + p.place + ' ' + esc(p.name) + (p.bot ? ' (bot)' : '')).join(' · ')}</small></div></div>`).join('') || '<div class="li"><small>Nessun torneo concluso.</small></div>';
-  drawUsers();
-  document.getElementById('red').innerHTML = D.redemptions.map((r) => `<div class="li"><div><b>${esc(r.username)}</b> · <span class="green">${sc(r.sc)}</span><br><small>${esc(r.method)} · ${dt(r.at)}</small></div><div class="row">${r.status === 'pending' ? `<button class="green" onclick="post('/pokernova/admin/api/redemption/${r.id}',{status:'paid'})">Segna pagato</button><button class="red" onclick="if(confirm('Rifiutare e rimborsare?'))post('/pokernova/admin/api/redemption/${r.id}',{status:'rejected'})">Rifiuta</button>` : `<span class="tag ${r.status === 'paid' ? 'on' : 'warn'}">${r.status === 'paid' ? 'PAGATO' : 'RIFIUTATO'}</span>`}</div></div>`).join('') || '<div class="li"><small>Nessuna richiesta.</small></div>';
-  document.getElementById('pur').innerHTML = D.purchases.map((p) => `<div class="li"><div><b>${esc(p.username)}</b> · ${esc(p.pack)}${p.bonus ? ' <span class="tag vip">+100%</span>' : ''}<br><small>${dt(p.at)}</small></div><div>$${p.usd} · <span class="gold">${gc(p.gc)} GC</span> · <span class="green">${sc(p.sc)} SC</span></div></div>`).join('') || '<div class="li"><small>Nessun acquisto.</small></div>';
-  document.getElementById('tab').innerHTML = D.tables.map((t) => `<div class="li"><div><b>${esc(t.name)}</b> <span class="tag">${esc(t.game)}</span>${t.sng ? ' <span class="tag vip">SIT & GO</span>' : ''} ${t.isPrivate ? '<span class="tag">PRIVATO #' + esc(t.code) + '</span>' : ''}${t.premium ? ' <span class="tag vip">PREMIUM</span>' : ''}<br><small>${t.currency} · bui ${t.currency === 'SC' ? sc(t.sb) + '/' + sc(t.bb) : gc(t.sb) + '/' + gc(t.bb)} · stato ${t.state} · ${t.hands} mani</small></div><div><small>${t.players.map((p) => esc(p.name) + (p.bot ? ' (bot)' : '') + ' ' + (t.currency === 'SC' ? sc(p.stack) : gc(p.stack))).join(' · ') || 'vuoto'}</small></div></div>`).join('');
-}
-function drawUsers() {
-  if (!D) return; const q = document.getElementById('q').value.toLowerCase();
-  document.getElementById('users').innerHTML = D.users.filter((u) => !q || u.username.toLowerCase().includes(q)).sort((a, b) => b.lastSeen - a.lastSeen).map((u) => `
-  <details class="u" ${open.has(u.id) ? 'open' : ''} ontoggle="this.open?open.add('${u.id}'):open.delete('${u.id}')">
-    <summary><span><b>${esc(u.username)}</b> ${u.online ? '<span class="tag on">ONLINE</span>' : ''} ${u.seeAll ? '<span class="tag warn">VEDE CARTE</span>' : ''} ${u.disabled ? '<span class="tag warn">BLOCCATO</span>' : ''}<br><small style="color:var(--m)">${u.vip} · ultimo accesso ${dt(u.lastSeen)}</small></span>
-    <span class="gold">${gc(u.gc)}${u.inPlay && u.inPlay.currency === 'GC' ? '<br><small>+' + gc(u.inPlay.amount) + ' al tavolo</small>' : ''}</span>
-    <span class="green">${sc(u.sc)}${u.inPlay && u.inPlay.currency === 'SC' ? '<br><small>+' + sc(u.inPlay.amount) + ' al tavolo</small>' : ''}</span>
-    <span class="hide-m">$${u.spentUsd}</span><span class="hide-m">${u.stats ? u.stats.hands : 0}</span></summary>
-    <div class="body">
-      <div class="row"><small style="color:var(--m)">Iscritto ${dt(u.createdAt)} · invitati ${u.referrals}${u.referredBy ? ' · invitato da ' + esc(u.referredBy) : ''} · netto Fun ${gc((u.stats && u.stats.net.GC) || 0)} · netto $ ${sc((u.stats && u.stats.net.SC) || 0)} · casinò ${u.stats && u.stats.casino ? u.stats.casino.rounds + ' giocate, Fun ' + gc(u.stats.casino.net.GC) + ', $ ' + sc(u.stats.casino.net.SC) : '—'} · Sit & Go ${u.stats && u.stats.sng ? u.stats.sng.played + ' (' + u.stats.sng.itm + ' a premio)' : '—'}</small></div>
-      <div class="row"><input id="g-${u.id}" type="number" placeholder="± Fun Chips" style="width:150px"><input id="s-${u.id}" type="number" step="0.01" placeholder="± Cash $" style="width:150px"><input id="n-${u.id}" placeholder="Nota (facoltativa)" style="flex:1;min-width:140px">
-        <button class="gold" onclick="adj('${u.id}')">Applica</button></div>
-      <div class="row">
-        <button onclick="post('/pokernova/admin/api/user/${u.id}',{seeAll:${!u.seeAll}})">${u.seeAll ? 'Disattiva' : 'Attiva'} "vede tutte le carte"</button>
-        <button class="${u.disabled ? 'green' : 'red'}" onclick="post('/pokernova/admin/api/user/${u.id}',{disabled:${!u.disabled}})">${u.disabled ? 'Sblocca' : 'Blocca'} utente</button>
-        <button onclick="const p=prompt('Nuova password per ${esc(u.username)} (min 4 caratteri)');if(p)post('/pokernova/admin/api/user/${u.id}',{password:p})">Reimposta password</button>
-      </div>
-      <div class="tx">${u.txs.map((x) => `<div><span>${esc(x.title)} · ${dt(x.at)}</span><span>${x.gc ? (x.gc > 0 ? '+' : '') + gc(x.gc) + ' FUN ' : ''}${x.sc ? (x.sc > 0 ? '+' : '') + sc(x.sc) : ''}</span></div>`).join('')}</div>
+<div class="app">
+  <aside id="side">
+    <div class="brand"><b class="gold">pokernova</b><small>Admin</small></div>
+    <nav id="nav"></nav>
+    <div class="aside-f">
+      <div class="sw"><span>Aggiornamento automatico</span><button class="tg on" id="auto" aria-label="Aggiornamento automatico"></button></div>
+      <div class="sw"><span id="upd">—</span><button class="btn sm" id="refresh">Aggiorna</button></div>
     </div>
-  </details>`).join('') || '<div class="li"><small>Nessun utente ancora.</small></div>';
+  </aside>
+  <div class="dw-bg" id="sideBg" style="display:none"></div>
+  <main id="main"></main>
+</div>
+<div id="drawer"></div>
+<script>
+const ICON = {
+  overview: '<path d="M3 13h8V3H3zM13 21h8V11h-8zM3 21h8v-6H3zM13 3v6h8V3z"/>',
+  users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
+  deposits: '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/>',
+  checkout: '<circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>',
+  withdrawals: '<path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>',
+  tables: '<ellipse cx="12" cy="12" rx="10" ry="6"/><ellipse cx="12" cy="12" rx="6" ry="3"/>',
+  casino: '<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8" cy="8" r="1.2"/><circle cx="16" cy="16" r="1.2"/><circle cx="12" cy="12" r="1.2"/>',
+  sng: '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>',
+};
+const ic = (k) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg>`;
+const SECTIONS = [
+  ['MONITOR'], ['overview', 'Panoramica'], ['users', 'Utenti'],
+  ['SOLDI'], ['deposits', 'Depositi'], ['checkout', 'Checkout Stripe'], ['withdrawals', 'Prelievi'],
+  ['GIOCO'], ['tables', 'Tavoli live'], ['casino', 'Casinò'], ['sng', 'Sit & Go'],
+];
+const GN = { blackjack: 'Blackjack', baccarat: 'Baccarat', threecard: 'Three Card Poker', caribbean: 'Caribbean Stud', casinoholdem: "Casino Hold'em", uth: "Ultimate Texas Hold'em" };
+const PERIODS = [['all', 'Tutto'], ['today', 'Oggi'], ['7', '7 giorni'], ['30', '30 giorni']];
+
+let D = null, auto = true;
+const S = { sec: (location.hash.slice(1) || 'overview'), user: null, limit: 100, f: {} };
+const F = (sec) => (S.f[sec] = S.f[sec] || { q: '', period: 'all', sort: null, dir: -1 });
+
+const nf = (v) => Math.round(v || 0).toLocaleString('it-IT');
+const usd = (cents) => (cents < 0 ? '-' : '') + '$' + (Math.abs(cents || 0) / 100).toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const usdD = (d) => usd(Math.round((d || 0) * 100));
+const am = (v, c) => c === 'SC' ? usd(v) : nf(v) + ' FUN';
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const dt = (t) => t ? new Date(t).toLocaleString('it-IT', { timeZone: 'Europe/Rome', day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' }) : '–';
+const ago = (t) => { if (!t) return '–'; const s = (Date.now() - t) / 1000; if (s < 60) return 'adesso'; if (s < 3600) return Math.floor(s / 60) + ' min fa'; if (s < 86400) return Math.floor(s / 3600) + ' h fa'; return Math.floor(s / 86400) + ' g fa'; };
+const inPeriod = (t, p) => { if (p === 'all') return true; if (!t) return false; if (p === 'today') { const d = new Date(); d.setHours(0, 0, 0, 0); return t >= d.getTime(); } return t >= Date.now() - (+p) * 86400000; };
+const $ = (id) => document.getElementById(id);
+
+async function load() {
+  try {
+    const r = await fetch('/pokernova/admin/api/state', { credentials: 'same-origin' });
+    if (r.status === 401) { $('upd').textContent = 'Accesso scaduto: ricarica la pagina'; return; }
+    if (!r.ok) return;
+    D = await r.json(); $('upd').textContent = 'Aggiornato ' + new Date().toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    draw();
+  } catch (e) { }
 }
-function adj(id) {
-  const g = document.getElementById('g-' + id).value, s = document.getElementById('s-' + id).value, n = document.getElementById('n-' + id).value;
-  if (!g && !s) return; post('/pokernova/admin/api/user/' + id, { gcDelta: +g || 0, scDelta: +s || 0, note: n });
+async function post(url, body) {
+  const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), credentials: 'same-origin' });
+  if (!r.ok) alert('Operazione non riuscita'); await load();
 }
-load(); setInterval(() => { const a = document.activeElement; if (!a || a.tagName !== 'INPUT') load(); }, 5000);
+// non ridisegnare mentre si scrive o si usa un menu a tendina
+function busy() { const a = document.activeElement; return a && (a.tagName === 'INPUT' || a.tagName === 'SELECT' || a.tagName === 'TEXTAREA'); }
+setInterval(() => { if (auto && !busy() && !document.hidden) load(); }, 5000);
+
+function counts() {
+  if (!D) return {};
+  return {
+    users: D.users.length, deposits: D.purchases.length, checkout: D.payments.filter((p) => p.status === 'pending').length,
+    withdrawals: D.redemptions.filter((r) => r.status === 'pending').length, tables: D.tables.length, casino: D.casinoLog.length, sng: D.sngLog.length,
+  };
+}
+function drawNav() {
+  const c = counts();
+  $('nav').innerHTML = SECTIONS.map((s) => s.length === 1 ? `<div class="navh">${s[0]}</div>`
+    : `<a class="${S.sec === s[0] ? 'on' : ''}" data-sec="${s[0]}">${ic(s[0])}<span>${s[1]}</span>${c[s[0]] != null && s[0] !== 'overview' ? `<span class="bd ${s[0] === 'withdrawals' && c[s[0]] ? 'hot' : ''}">${c[s[0]]}</span>` : ''}</a>`).join('');
+  $('nav').querySelectorAll('[data-sec]').forEach((a) => a.onclick = () => go(a.dataset.sec));
+}
+function go(sec) { S.sec = sec; S.limit = 100; location.hash = sec; closeSide(); draw(); window.scrollTo(0, 0); }
+window.addEventListener('hashchange', () => { const s = location.hash.slice(1); if (s && s !== S.sec) { S.sec = s; draw(); } });
+function closeSide() { $('side').classList.remove('open'); $('sideBg').style.display = 'none'; }
+
+// ── barra filtri riutilizzabile ──
+function filters(sec, extra, placeholder) {
+  const f = F(sec);
+  return `<div class="filters">
+    <div class="fs">${ic('search')}<input class="in" data-f="q" value="${esc(f.q)}" placeholder="${placeholder || 'Cerca utente…'}"></div>
+    <div class="seg">${PERIODS.map(([k, l]) => `<button data-period="${k}" class="${f.period === k ? 'on' : ''}">${l}</button>`).join('')}</div>
+    ${(extra || []).map(([key, opts]) => `<select class="sel" data-f="${key}">${opts.map(([v, l]) => `<option value="${v}" ${String(f[key] ?? opts[0][0]) === String(v) ? 'selected' : ''}>${l}</option>`).join('')}</select>`).join('')}
+    ${f.q || f.period !== 'all' || (extra || []).some(([k, o]) => f[k] != null && String(f[k]) !== String(o[0][0])) ? '<button class="clr" data-clear>Azzera filtri</button>' : ''}
+    <button class="btn sm" data-csv>Esporta CSV</button>
+  </div>`;
+}
+function bindFilters(sec, rows, csvCols) {
+  const f = F(sec), m = $('main');
+  m.querySelectorAll('[data-f]').forEach((el) => {
+    const ev = el.tagName === 'INPUT' ? 'input' : 'change';
+    el.addEventListener(ev, () => { f[el.dataset.f] = el.value; S.limit = 100; const pos = el.selectionStart; draw(); if (el.tagName === 'INPUT') { const n = m.querySelector('[data-f="q"]'); n.focus(); try { n.setSelectionRange(pos, pos); } catch (e) { } } });
+  });
+  m.querySelectorAll('[data-period]').forEach((b) => b.onclick = () => { f.period = b.dataset.period; draw(); });
+  const c = m.querySelector('[data-clear]'); if (c) c.onclick = () => { S.f[sec] = { q: '', period: 'all', sort: f.sort, dir: f.dir }; draw(); };
+  m.querySelector('[data-csv]').onclick = () => csv(sec, rows, csvCols);
+  m.querySelectorAll('th[data-sort]').forEach((th) => th.onclick = () => { if (f.sort === th.dataset.sort) f.dir *= -1; else { f.sort = th.dataset.sort; f.dir = -1; } draw(); });
+  const more = m.querySelector('[data-more]'); if (more) more.onclick = () => { S.limit += 200; draw(); };
+}
+function csv(sec, rows, cols) {
+  const q = (v) => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+  const out = [cols.map((c) => q(c[0])).join(';')].concat(rows.map((r) => cols.map((c) => q(c[1](r))).join(';'))).join('\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + out], { type: 'text/csv' })); a.download = `pokernova-${sec}-${new Date().toISOString().slice(0, 10)}.csv`; a.click();
+}
+function sortRows(sec, rows, defKey) {
+  const f = F(sec), k = f.sort || defKey, d = f.sort ? f.dir : -1;
+  return rows.slice().sort((a, b) => { const x = a[k], y = b[k]; return (typeof x === 'string' ? String(x).localeCompare(String(y)) : (x || 0) - (y || 0)) * d; });
+}
+const th = (sec, key, label, cls, defKey) => { const f = F(sec); const on = (f.sort || defKey) === key; const d = f.sort ? f.dir : -1; return `<th data-sort="${key}" class="${cls || ''} ${on ? 's' : ''}">${label}<span class="ar">${on ? (d < 0 ? '↓' : '↑') : '↕'}</span></th>`; };
+const strip = (items) => `<div class="strip">${items.map(([l, v, c, i]) => `<div class="k"><small>${l}</small><b class="${c || ''}">${v}</b>${i ? `<i>${i}</i>` : ''}</div>`).join('')}</div>`;
+const table = (head, body, n, total) => `<div class="tw"><table><thead><tr>${head}</tr></thead><tbody>${body || ''}</tbody></table>${!n ? '<div class="empty">Nessun risultato con questi filtri.</div>' : ''}</div>${total > n ? `<div class="more"><button class="btn" data-more>Mostra altri (${total - n})</button></div>` : ''}`;
+const match = (q, ...xs) => !q || xs.some((x) => String(x || '').toLowerCase().includes(q.toLowerCase()));
+
+// ── sezioni ──
+const V = {};
+V.overview = () => {
+  const T = D.totals, P = D.purchases, now = Date.now();
+  const dep = (days) => P.filter((p) => p.at >= now - days * 86400000).reduce((t, p) => t + p.usd, 0);
+  const bonusGiven = P.filter((p) => p.bonus).reduce((t, p) => t + Math.round(Math.min(p.usd, 500) * 100), 0);
+  const houseSC = T.rakeSC + T.casino.SC + T.sng.SC;
+  const paid = D.payments.filter((p) => p.status === 'paid').length, started = D.payments.length;
+  const newToday = D.users.filter((u) => inPeriod(u.createdAt, 'today')).length;
+  // depositi ultimi 14 giorni
+  const days = []; for (let i = 13; i >= 0; i--) { const d0 = new Date(); d0.setHours(0, 0, 0, 0); const s = d0.getTime() - i * 86400000; days.push({ s, v: P.filter((p) => p.at >= s && p.at < s + 86400000).reduce((t, p) => t + p.usd, 0) }); }
+  const mx = Math.max(1, ...days.map((d) => d.v));
+  const bars = days.map((d, i) => { const h = Math.max(2, d.v / mx * 120); return `<g><rect x="${i * 36 + 6}" y="${140 - h}" width="24" height="${h}" rx="5" fill="${d.v ? 'url(#gg)' : '#1F2633'}"><title>${new Date(d.s).toLocaleDateString('it-IT')}: $${d.v.toFixed(2)}</title></rect><text x="${i * 36 + 18}" y="158" text-anchor="middle" fill="#8E98A8" font-size="10">${new Date(d.s).getDate()}</text></g>`; }).join('');
+  const pend = D.redemptions.filter((r) => r.status === 'pending');
+  return `${strip([
+    ['Depositi totali', usdD(T.purchasesUsd), 'gold', `${T.purchases} depositi · oggi ${usdD(dep(1))}`],
+    ['Utile casa ($)', usd(houseSC), houseSC >= 0 ? 'green' : 'red', 'rake + casinò + Sit & Go'],
+    ['Prelievi in attesa', usd(T.redeemPending), T.redeemPending ? 'red' : '', `${pend.length} richieste`],
+    ['Utenti', nf(T.users), '', `<span class="dot"></span>${T.online} online · ${newToday} nuovi oggi`],
+  ])}
+  <div class="grid2">
+    <div class="card"><h3>Depositi ultimi 14 giorni<span class="g"></span><span class="muted">7 gg ${usdD(dep(7))} · 30 gg ${usdD(dep(30))}</span></h3>
+      <svg viewBox="0 0 504 164" width="100%" style="display:block"><defs><linearGradient id="gg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F6D27A"/><stop offset="1" stop-color="#B8862B"/></linearGradient></defs>${bars}</svg>
+    </div>
+    <div class="card"><h3>Da fare<span class="g"></span></h3>
+      ${pend.length ? pend.slice(0, 5).map((r) => `<div class="mini"><div><span><b>${esc(r.username)}</b><br><small class="muted">${esc(r.method)} · ${ago(r.at)}</small></span><span class="red">${usd(r.sc)}</span></div></div>`).join('') + `<button class="btn sm" style="margin-top:10px" onclick="go('withdrawals')">Gestisci prelievi →</button>` : '<div class="muted" style="padding:10px 0">Nessun prelievo da pagare. ✓</div>'}
+    </div>
+  </div>
+  <div class="grid2" style="margin-top:14px">
+    <div class="card">
+      <div class="grp"><h4>SOLDI VERI ($)</h4><div class="mini">
+        <div><span>Saldo $ nei portafogli</span><span class="green">${usd(T.scWallets)}</span></div>
+        <div><span>$ seduti ai tavoli</span><span>${usd(T.inPlay.SC)}</span></div>
+        <div><span>Bonus primo deposito erogati</span><span class="gold">${usd(bonusGiven)}</span></div>
+        <div><span>Prelievi pagati</span><span>${usd(T.redeemPaid)}</span></div>
+        <div><span>Checkout Stripe completati</span><span>${paid} su ${started}${started ? ' · ' + Math.round(paid / started * 100) + '%' : ''}</span></div>
+      </div></div>
+      <div class="grp" style="margin:0"><h4>UTILE CASA ($)</h4><div class="mini">
+        <div><span>Rake tavoli cash</span><span class="green">${usd(T.rakeSC)}</span></div>
+        <div><span>Casinò</span><span class="${T.casino.SC >= 0 ? 'green' : 'red'}">${usd(T.casino.SC)}</span></div>
+        <div><span>Sit & Go (fee)</span><span class="${T.sng.SC >= 0 ? 'green' : 'red'}">${usd(T.sng.SC)}</span></div>
+      </div></div>
+    </div>
+    <div class="card">
+      <div class="grp"><h4>ATTIVITÀ</h4><div class="mini">
+        <div><span>Mani di poker giocate</span><span>${nf(T.hands)}</span></div>
+        <div><span>Giocate al casinò</span><span>${nf(T.casinoRounds)}</span></div>
+        <div><span>Sit & Go conclusi</span><span>${nf(T.sngPlayed)}</span></div>
+        <div><span>Tavoli aperti</span><span>${D.tables.length}</span></div>
+      </div></div>
+      <div class="grp" style="margin:0"><h4>FUN CHIPS (GRATIS)</h4><div class="mini">
+        <div><span>Nei portafogli</span><span class="gold">${nf(T.gcWallets)}</span></div>
+        <div><span>Ai tavoli</span><span>${nf(T.inPlay.GC)}</span></div>
+        <div><span>Rake + casinò + Sit & Go</span><span>${nf(T.rakeGC + T.casino.GC + T.sng.GC)}</span></div>
+      </div></div>
+    </div>
+  </div>`;
+};
+V.overview.bind = () => { };
+
+function userRows() {
+  const f = F('users'), st = f.status || 'all';
+  return D.users.map((u) => Object.assign({}, u, { hands: u.stats ? u.stats.hands : 0, netSC: u.stats ? u.stats.net.SC : 0 }))
+    .filter((u) => match(f.q, u.username) && inPeriod(u.createdAt, f.period))
+    .filter((u) => st === 'all' || (st === 'online' && u.online) || (st === 'cash' && u.sc > 0) || (st === 'payers' && u.spentUsd > 0) || (st === 'blocked' && u.disabled) || (st === 'seeall' && u.seeAll) || (st === 'invited' && u.referredBy))
+    .filter((u) => !f.vip || f.vip === 'all' || u.vip === f.vip);
+}
+V.users = () => {
+  const rows = sortRows('users', userRows(), 'lastSeen'), f = F('users');
+  const vips = ['all', ...new Set(D.users.map((u) => u.vip))];
+  const html = filters('users', [
+    ['status', [['all', 'Tutti gli utenti'], ['online', 'Online ora'], ['payers', 'Hanno depositato'], ['cash', 'Con saldo $'], ['invited', 'Arrivati da invito'], ['seeall', 'Vedono le carte'], ['blocked', 'Bloccati']]],
+    ['vip', vips.map((v) => [v, v === 'all' ? 'Tutti i livelli' : v])],
+  ], 'Cerca per nome utente…')
+    + strip([['Utenti filtrati', nf(rows.length)], ['Saldo $', usd(rows.reduce((t, u) => t + u.sc, 0)), 'green'], ['Depositato', usdD(rows.reduce((t, u) => t + u.spentUsd, 0)), 'gold'], ['Online', rows.filter((u) => u.online).length]])
+    + table(th('users', 'username', 'Utente', '', 'lastSeen') + th('users', 'sc', 'Saldo $', 'r', 'lastSeen') + th('users', 'gc', 'Fun', 'r hide-m', 'lastSeen') + th('users', 'spentUsd', 'Depositato', 'r', 'lastSeen') + th('users', 'netSC', 'Netto $', 'r hide-m', 'lastSeen') + th('users', 'hands', 'Mani', 'r hide-m', 'lastSeen') + th('users', 'lastSeen', 'Ultimo accesso', 'r', 'lastSeen'),
+      rows.slice(0, S.limit).map((u) => `<tr class="cl ${S.user === u.id ? 'sel' : ''}" data-u="${u.id}">
+        <td>${u.online ? '<span class="dot"></span>' : ''}<b>${esc(u.username)}</b> ${u.disabled ? '<span class="tag warn">BLOCCATO</span>' : ''}${u.seeAll ? ' <span class="tag warn">VEDE CARTE</span>' : ''}<small>${esc(u.vip)} · iscritto ${dt(u.createdAt)}</small></td>
+        <td class="r green">${usd(u.sc)}${u.inPlay && u.inPlay.currency === 'SC' ? `<small>+${usd(u.inPlay.amount)} al tavolo</small>` : ''}</td>
+        <td class="r hide-m gold">${nf(u.gc)}</td><td class="r">${usdD(u.spentUsd)}</td>
+        <td class="r hide-m ${u.netSC > 0 ? 'green' : u.netSC < 0 ? 'red' : ''}">${usd(u.netSC)}</td><td class="r hide-m">${nf(u.hands)}</td><td class="r">${ago(u.lastSeen)}</td></tr>`).join(''), Math.min(rows.length, S.limit), rows.length);
+  V.users.rows = rows; return html;
+};
+V.users.bind = () => {
+  bindFilters('users', V.users.rows, [['Utente', (u) => u.username], ['Livello', (u) => u.vip], ['Saldo $', (u) => (u.sc / 100).toFixed(2)], ['Fun', (u) => u.gc], ['Depositato $', (u) => u.spentUsd], ['Netto $', (u) => (u.netSC / 100).toFixed(2)], ['Mani', (u) => u.hands], ['Iscritto', (u) => dt(u.createdAt)], ['Ultimo accesso', (u) => dt(u.lastSeen)], ['Invitato da', (u) => u.referredBy || ''], ['Bloccato', (u) => u.disabled ? 'sì' : '']]);
+  $('main').querySelectorAll('[data-u]').forEach((tr) => tr.onclick = () => openUser(tr.dataset.u));
+};
+
+V.deposits = () => {
+  const f = F('deposits'), meth = f.method || 'all', bon = f.bonus || 'all';
+  const rows = sortRows('deposits', D.purchases.map((p) => Object.assign({}, p, { method: p.method || (p.pack === 'deposit' ? 'DEMO' : p.pack) }))
+    .filter((p) => match(f.q, p.username, p.ref) && inPeriod(p.at, f.period) && (meth === 'all' || p.method === meth) && (bon === 'all' || (bon === 'yes') === !!p.bonus)), 'at');
+  const methods = ['all', ...new Set(D.purchases.map((p) => p.method || 'DEMO'))];
+  const tot = rows.reduce((t, p) => t + p.usd, 0);
+  const html = filters('deposits', [['method', methods.map((m) => [m, m === 'all' ? 'Tutti i metodi' : m])], ['bonus', [['all', 'Con e senza bonus'], ['yes', 'Solo con bonus +100%'], ['no', 'Senza bonus']]]])
+    + strip([['Incassato', usdD(tot), 'gold'], ['Depositi', nf(rows.length)], ['Ticket medio', usdD(rows.length ? tot / rows.length : 0)], ['Con bonus', nf(rows.filter((p) => p.bonus).length), '', 'primi depositi']])
+    + table(th('deposits', 'at', 'Data', '', 'at') + th('deposits', 'username', 'Utente', '', 'at') + th('deposits', 'usd', 'Pagato', 'r', 'at') + th('deposits', 'sc', 'Fiches accreditate', 'r', 'at') + '<th>Metodo</th><th class="hide-m">Rif. Stripe</th>',
+      rows.slice(0, S.limit).map((p) => `<tr><td>${dt(p.at)}</td><td><b>${esc(p.username)}</b></td><td class="r gold">${usdD(p.usd)}</td><td class="r green">${usd(p.sc)}${p.bonus ? ' <span class="tag vip">+100%</span>' : ''}</td><td><span class="tag ${/test/i.test(p.method) ? 'blue' : p.method === 'Stripe' ? 'on' : ''}">${esc(p.method)}</span></td><td class="hide-m muted">${p.ref ? '…' + esc(String(p.ref).slice(-10)) : '–'}</td></tr>`).join(''), Math.min(rows.length, S.limit), rows.length);
+  V.deposits.rows = rows; return html;
+};
+V.deposits.bind = () => bindFilters('deposits', V.deposits.rows, [['Data', (p) => dt(p.at)], ['Utente', (p) => p.username], ['Pagato $', (p) => p.usd], ['Fiches $', (p) => (p.sc / 100).toFixed(2)], ['Bonus', (p) => p.bonus ? 'sì' : ''], ['Metodo', (p) => p.method], ['Rif', (p) => p.ref || '']]);
+
+V.checkout = () => {
+  const f = F('checkout'), st = f.status || 'all';
+  const all = D.payments.filter((p) => match(f.q, p.username, p.id) && inPeriod(p.at, f.period));
+  const rows = sortRows('checkout', all.filter((p) => st === 'all' || p.status === st), 'at');
+  const paid = all.filter((p) => p.status === 'paid'), pend = all.filter((p) => p.status === 'pending');
+  const html = filters('checkout', [['status', [['all', 'Tutti gli stati'], ['paid', 'Pagati'], ['pending', 'Abbandonati / in corso'], ['mismatch', 'Importo non corrispondente']]]])
+    + strip([['Checkout avviati', nf(all.length)], ['Pagati', nf(paid.length), 'green', usdD(paid.reduce((t, p) => t + p.usd, 0))], ['Abbandonati', nf(pend.length), pend.length ? 'red' : '', usdD(pend.reduce((t, p) => t + p.usd, 0)) + ' non incassati'], ['Conversione', all.length ? Math.round(paid.length / all.length * 100) + '%' : '–', 'gold']])
+    + table(th('checkout', 'at', 'Avviato', '', 'at') + th('checkout', 'username', 'Utente', '', 'at') + th('checkout', 'usd', 'Importo', 'r', 'at') + '<th>Stato</th><th class="hide-m">Pagato il</th><th class="hide-m">Sessione</th>',
+      rows.slice(0, S.limit).map((p) => `<tr><td>${dt(p.at)}</td><td><b>${esc(p.username)}</b></td><td class="r">${usdD(p.usd)}</td><td>${p.status === 'paid' ? '<span class="tag on">PAGATO</span>' : p.status === 'pending' ? `<span class="tag warn">${Date.now() - p.at > 86400000 ? 'ABBANDONATO' : 'IN CORSO'}</span>` : '<span class="tag warn">IMPORTO DIVERSO</span>'}</td><td class="hide-m">${dt(p.paidAt)}</td><td class="hide-m muted">…${esc(p.id)}</td></tr>`).join(''), Math.min(rows.length, S.limit), rows.length)
+    + (D.payMode === 'demo' ? '<p class="muted" style="margin-top:12px">Stripe non è collegato: i depositi sono in modalità DEMO e non passano da qui.</p>' : '');
+  V.checkout.rows = rows; return html;
+};
+V.checkout.bind = () => bindFilters('checkout', V.checkout.rows, [['Avviato', (p) => dt(p.at)], ['Utente', (p) => p.username], ['Importo $', (p) => p.usd], ['Stato', (p) => p.status], ['Pagato il', (p) => dt(p.paidAt)], ['Sessione', (p) => p.id]]);
+
+V.withdrawals = () => {
+  const f = F('withdrawals'), st = f.status || 'pending';
+  const all = D.redemptions.filter((r) => match(f.q, r.username, r.method) && inPeriod(r.at, f.period));
+  const rows = sortRows('withdrawals', all.filter((r) => st === 'all' || r.status === st), 'at');
+  const s = (k) => all.filter((r) => r.status === k);
+  const html = filters('withdrawals', [['status', [['pending', 'Da pagare'], ['paid', 'Pagati'], ['rejected', 'Rifiutati'], ['all', 'Tutti']]]], 'Cerca utente o metodo…')
+    + strip([['Da pagare', usd(s('pending').reduce((t, r) => t + r.sc, 0)), s('pending').length ? 'red' : '', s('pending').length + ' richieste'], ['Pagati', usd(s('paid').reduce((t, r) => t + r.sc, 0)), 'green', s('paid').length + ' richieste'], ['Rifiutati', nf(s('rejected').length), '', 'fiches rimborsate']])
+    + table(th('withdrawals', 'at', 'Richiesto', '', 'at') + th('withdrawals', 'username', 'Utente', '', 'at') + th('withdrawals', 'sc', 'Importo', 'r', 'at') + '<th>Metodo</th><th class="r">Azioni</th>',
+      rows.slice(0, S.limit).map((r) => `<tr><td>${dt(r.at)}<small>${ago(r.at)}</small></td><td><b>${esc(r.username)}</b></td><td class="r ${r.status === 'pending' ? 'red' : ''}"><b>${usd(r.sc)}</b></td><td>${esc(r.method)}</td>
+        <td class="r">${r.status === 'pending' ? `<button class="btn sm green" data-pay="${r.id}">Segna pagato</button> <button class="btn sm red" data-rej="${r.id}">Rifiuta</button>` : `<span class="tag ${r.status === 'paid' ? 'on' : 'warn'}">${r.status === 'paid' ? 'PAGATO' : 'RIFIUTATO'}</span><small>${dt(r.updatedAt)}</small>`}</td></tr>`).join(''), Math.min(rows.length, S.limit), rows.length);
+  V.withdrawals.rows = rows; return html;
+};
+V.withdrawals.bind = () => {
+  bindFilters('withdrawals', V.withdrawals.rows, [['Richiesto', (r) => dt(r.at)], ['Utente', (r) => r.username], ['Importo $', (r) => (r.sc / 100).toFixed(2)], ['Metodo', (r) => r.method], ['Stato', (r) => r.status], ['Aggiornato', (r) => dt(r.updatedAt)]]);
+  $('main').querySelectorAll('[data-pay]').forEach((b) => b.onclick = () => { const r = D.redemptions.find((x) => x.id === b.dataset.pay); if (confirm(`Confermi di aver pagato ${usd(r.sc)} a ${r.username}?`)) post('/pokernova/admin/api/redemption/' + r.id, { status: 'paid' }); });
+  $('main').querySelectorAll('[data-rej]').forEach((b) => b.onclick = () => { const r = D.redemptions.find((x) => x.id === b.dataset.rej); if (confirm(`Rifiutare il prelievo di ${r.username}? Le fiches (${usd(r.sc)}) tornano nel suo saldo.`)) post('/pokernova/admin/api/redemption/' + r.id, { status: 'rejected' }); });
+};
+
+V.tables = () => {
+  const f = F('tables'), cur = f.cur || 'all', kind = f.kind || 'all';
+  const rows = sortRows('tables', D.tables.map((t) => Object.assign({}, t, { humans: t.players.filter((p) => !p.bot).length }))
+    .filter((t) => match(f.q, t.name, t.game, t.code, ...t.players.map((p) => p.name)) && (cur === 'all' || t.currency === cur) && (kind === 'all' || (kind === 'humans' ? t.humans > 0 : kind === 'sng' ? t.sng : kind === 'private' ? t.isPrivate : true))), 'humans');
+  const html = filters('tables', [['cur', [['all', 'Fun e $'], ['SC', 'Solo $'], ['GC', 'Solo Fun']]], ['kind', [['all', 'Tutti i tavoli'], ['humans', 'Con giocatori veri'], ['private', 'Privati'], ['sng', 'Sit & Go']]]], 'Cerca tavolo, gioco o giocatore…')
+    + strip([['Tavoli', nf(rows.length)], ['Giocatori veri', nf(rows.reduce((t, x) => t + x.humans, 0)), 'green'], ['$ sul tavolo', usd(rows.filter((t) => t.currency === 'SC').reduce((t, x) => t + x.players.filter((p) => !p.bot).reduce((a, p) => a + p.stack, 0), 0))]])
+    + table(th('tables', 'name', 'Tavolo', '', 'humans') + '<th>Bui</th>' + th('tables', 'humans', 'Giocatori', '', 'humans') + th('tables', 'hands', 'Mani', 'r', 'humans') + '<th class="hide-m">Stato</th>',
+      rows.slice(0, S.limit).map((t) => `<tr><td><b>${esc(t.name)}</b> <span class="tag">${esc(t.game)}</span>${t.sng ? ' <span class="tag vip">SIT & GO</span>' : ''}${t.isPrivate ? ` <span class="tag">PRIVATO #${esc(t.code)}</span>` : ''}${t.premium ? ' <span class="tag vip">PREMIUM</span>' : ''}<small>${t.currency === 'SC' ? 'Cash $' : 'Fun'}</small></td>
+        <td>${t.currency === 'SC' ? usd(t.sb) + ' / ' + usd(t.bb) : nf(t.sb) + ' / ' + nf(t.bb)}</td>
+        <td>${t.players.map((p) => `<span class="${p.bot ? 'muted' : ''}">${esc(p.name)}${p.bot ? ' (bot)' : ''} <small style="display:inline">${t.currency === 'SC' ? usd(p.stack) : nf(p.stack)}</small></span>`).join(' · ') || '<span class="muted">vuoto</span>'}</td>
+        <td class="r">${nf(t.hands)}</td><td class="hide-m muted">${esc(t.state)}</td></tr>`).join(''), Math.min(rows.length, S.limit), rows.length);
+  V.tables.rows = rows; return html;
+};
+V.tables.bind = () => bindFilters('tables', V.tables.rows, [['Tavolo', (t) => t.name], ['Gioco', (t) => t.game], ['Valuta', (t) => t.currency], ['Giocatori veri', (t) => t.humans], ['Mani', (t) => t.hands]]);
+
+V.casino = () => {
+  const f = F('casino'), cur = f.cur || 'all', game = f.game || 'all', res = f.res || 'all';
+  const rows = sortRows('casino', D.casinoLog.map((r) => Object.assign({}, r, { net: r.returned - r.wagered }))
+    .filter((r) => match(f.q, r.username) && inPeriod(r.at, f.period) && (cur === 'all' || r.currency === cur) && (game === 'all' || r.game === game) && (res === 'all' || (res === 'win' ? r.net > 0 : res === 'lose' ? r.net < 0 : r.net === 0))), 'at');
+  const sc = rows.filter((r) => r.currency === 'SC'), house = -sc.reduce((t, r) => t + r.net, 0), wag = sc.reduce((t, r) => t + r.wagered, 0);
+  const html = filters('casino', [['game', [['all', 'Tutti i giochi'], ...Object.entries(GN)]], ['cur', [['all', 'Fun e $'], ['SC', 'Solo $'], ['GC', 'Solo Fun']]], ['res', [['all', 'Tutti gli esiti'], ['win', 'Vince il giocatore'], ['lose', 'Vince la casa'], ['push', 'Pari']]]])
+    + strip([['Giocate', nf(rows.length)], ['Puntato $', usd(wag)], ['Utile casa $', usd(house), house >= 0 ? 'green' : 'red', wag ? 'margine ' + (house / wag * 100).toFixed(1) + '%' : ''], ['Utile casa Fun', nf(-rows.filter((r) => r.currency === 'GC').reduce((t, r) => t + r.net, 0)), 'gold']])
+    + table(th('casino', 'at', 'Data', '', 'at') + th('casino', 'username', 'Utente', '', 'at') + '<th>Gioco</th>' + th('casino', 'wagered', 'Puntato', 'r', 'at') + th('casino', 'net', 'Esito giocatore', 'r', 'at'),
+      rows.slice(0, S.limit).map((r) => `<tr><td>${dt(r.at)}</td><td><b>${esc(r.username)}</b></td><td>${GN[r.game] || esc(r.game)}</td><td class="r">${am(r.wagered, r.currency)}</td><td class="r ${r.net > 0 ? 'green' : r.net < 0 ? 'red' : 'muted'}">${r.net > 0 ? '+' : ''}${am(r.net, r.currency)}</td></tr>`).join(''), Math.min(rows.length, S.limit), rows.length)
+    + '<p class="muted" style="margin-top:10px;font-size:12px">Il server conserva le ultime 300 giocate.</p>';
+  V.casino.rows = rows; return html;
+};
+V.casino.bind = () => bindFilters('casino', V.casino.rows, [['Data', (r) => dt(r.at)], ['Utente', (r) => r.username], ['Gioco', (r) => GN[r.game] || r.game], ['Valuta', (r) => r.currency], ['Puntato', (r) => r.currency === 'SC' ? (r.wagered / 100).toFixed(2) : r.wagered], ['Esito', (r) => r.currency === 'SC' ? (r.net / 100).toFixed(2) : r.net]]);
+
+V.sng = () => {
+  const f = F('sng'), cur = f.cur || 'all';
+  const rows = sortRows('sng', D.sngLog.filter((x) => match(f.q, x.name, ...x.places.map((p) => p.name)) && inPeriod(x.at, f.period) && (cur === 'all' || x.currency === cur)), 'at');
+  const html = filters('sng', [['cur', [['all', 'Fun e $'], ['SC', 'Solo $'], ['GC', 'Solo Fun']]]], 'Cerca torneo o giocatore…')
+    + strip([['Tornei conclusi', nf(rows.length)], ['Utile casa $', usd(D.totals.sng.SC), 'green', 'fee del 10% (totale)'], ['Utile casa Fun', nf(D.totals.sng.GC), 'gold']])
+    + table(th('sng', 'at', 'Data', '', 'at') + th('sng', 'name', 'Torneo', '', 'at') + th('sng', 'buyIn', 'Buy-in', 'r', 'at') + '<th>Classifica</th>',
+      rows.slice(0, S.limit).map((x) => `<tr><td>${dt(x.at)}</td><td><b>${esc(x.name)}</b></td><td class="r">${am(x.buyIn, x.currency)}</td><td>${x.places.slice(0, 3).map((p) => `<span class="${p.place === 1 ? 'gold' : ''}">#${p.place} ${esc(p.name)}${p.bot ? ' <span class="muted">(bot)</span>' : ''}</span>`).join(' · ')}</td></tr>`).join(''), Math.min(rows.length, S.limit), rows.length);
+  V.sng.rows = rows; return html;
+};
+V.sng.bind = () => bindFilters('sng', V.sng.rows, [['Data', (x) => dt(x.at)], ['Torneo', (x) => x.name], ['Valuta', (x) => x.currency], ['Buy-in', (x) => x.buyIn], ['1°', (x) => (x.places[0] || {}).name], ['2°', (x) => (x.places[1] || {}).name]]);
+
+const TITLES = { overview: ['Panoramica', 'Lo stato della piattaforma in un colpo d\'occhio'], users: ['Utenti', 'Clicca un utente per vederne i dettagli e gestirlo'], deposits: ['Depositi', 'Acquisti di Cash Chips accreditati'], checkout: ['Checkout Stripe', 'Pagamenti avviati: completati e abbandonati'], withdrawals: ['Prelievi', 'Richieste da pagare a mano e storico'], tables: ['Tavoli live', 'Tavoli aperti in questo momento'], casino: ['Casinò', 'Ultime giocate ai giochi da casinò'], sng: ['Sit & Go', 'Tornei conclusi'] };
+function draw() {
+  if (!D) return;
+  if (!V[S.sec]) S.sec = 'overview';
+  drawNav();
+  const [t, sub] = TITLES[S.sec];
+  $('main').innerHTML = `<div class="top"><button class="burger" id="burger" aria-label="Menu"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button><div><h1>${t}</h1><div class="sub">${sub}</div></div><span class="g"></span><span class="mode ${D.payMode}">${D.payMode === 'live' ? 'STRIPE LIVE' : D.payMode === 'test' ? 'STRIPE TEST' : 'DEMO'}</span></div>` + V[S.sec]();
+  V[S.sec].bind();
+  $('burger').onclick = () => { $('side').classList.add('open'); $('sideBg').style.display = 'block'; };
+  if (S.user) drawUser();
+}
+
+// ── scheda utente (pannello laterale: resta aperta durante gli aggiornamenti) ──
+function openUser(id) { S.user = id; $('main').querySelectorAll('[data-u]').forEach((tr) => tr.classList.toggle('sel', tr.dataset.u === id)); drawUser(true); }
+function closeUser() { S.user = null; $('drawer').innerHTML = ''; $('main').querySelectorAll('tr.sel').forEach((tr) => tr.classList.remove('sel')); }
+function drawUser(force) {
+  const u = D.users.find((x) => x.id === S.user); if (!u) return closeUser();
+  const dw = $('drawer');
+  // se l'admin sta scrivendo nel pannello non lo ridisegno
+  if (!force && dw.contains(document.activeElement) && document.activeElement.tagName === 'INPUT') return;
+  if (!force && dw.querySelector('input') && [...dw.querySelectorAll('input')].some((i) => i.value)) return;
+  const st = u.stats || { hands: 0, net: { GC: 0, SC: 0 } };
+  const scroll = dw.querySelector('.dw-b') ? dw.querySelector('.dw-b').scrollTop : 0;
+  dw.innerHTML = `<div class="dw-bg" data-close></div><div class="dw" role="dialog">
+    <div class="dw-h">${u.online ? '<span class="dot"></span>' : ''}<h2>${esc(u.username)}</h2><span class="tag vip">${esc(u.vip)}</span>${u.disabled ? '<span class="tag warn">BLOCCATO</span>' : ''}<span class="g"></span><button class="x" data-close aria-label="Chiudi">×</button></div>
+    <div class="dw-b">
+      <div class="kv">
+        <div><small>Saldo $</small><b class="green">${usd(u.sc)}</b></div><div><small>Fun Chips</small><b class="gold">${nf(u.gc)}</b></div>
+        <div><small>Depositato</small><b>${usdD(u.spentUsd)}</b></div><div><small>Netto poker $</small><b class="${st.net.SC >= 0 ? 'green' : 'red'}">${usd(st.net.SC)}</b></div>
+        <div><small>Mani giocate</small><b>${nf(st.hands)}</b></div><div><small>Casinò</small><b>${st.casino ? nf(st.casino.rounds) + ' giocate' : '–'}</b></div>
+      </div>
+      <div class="dw-sec"><h4>INFO</h4><div class="mini">
+        <div><span>Iscritto</span><span>${dt(u.createdAt)}</span></div><div><span>Ultimo accesso</span><span>${dt(u.lastSeen)}</span></div>
+        <div><span>Invitati</span><span>${u.referrals}</span></div><div><span>Invitato da</span><span>${u.referredBy ? esc(u.referredBy) : '–'}</span></div>
+        ${u.inPlay ? `<div><span>Al tavolo ora</span><span>${am(u.inPlay.amount, u.inPlay.currency)}</span></div>` : ''}
+        <div><span>Casinò netto $</span><span>${st.casino ? usd(st.casino.net.SC) : '–'}</span></div><div><span>Sit & Go</span><span>${st.sng ? st.sng.played + ' giocati · ' + st.sng.itm + ' a premio' : '–'}</span></div>
+      </div></div>
+      <div class="dw-sec"><h4>CORREGGI SALDO</h4><div class="frm">
+        <input class="in" id="ag" type="number" placeholder="± Fun Chips"><input class="in" id="as" type="number" step="0.01" placeholder="± Cash $">
+        <input class="in" id="an" placeholder="Nota (facoltativa)" style="flex-basis:100%"><button class="btn gold" id="aok" style="flex-basis:100%">Applica correzione</button></div></div>
+      <div class="dw-sec"><h4>AZIONI</h4><div class="frm">
+        <button class="btn" id="aSee">${u.seeAll ? 'Disattiva' : 'Attiva'} "vede tutte le carte"</button>
+        <button class="btn" id="aPw">Reimposta password</button>
+        <button class="btn ${u.disabled ? 'green' : 'red'}" id="aDis">${u.disabled ? 'Sblocca utente' : 'Blocca utente'}</button></div></div>
+      <div class="dw-sec"><h4>ULTIMI MOVIMENTI</h4><div class="txl">${u.txs.map((x) => `<div><span>${esc(x.title)}<br><small>${dt(x.at)}</small></span><span style="text-align:right">${x.sc ? `<b class="${x.sc > 0 ? 'green' : 'red'}">${x.sc > 0 ? '+' : ''}${usd(x.sc)}</b>` : ''}${x.gc ? `<br><small>${x.gc > 0 ? '+' : ''}${nf(x.gc)} FUN</small>` : ''}</span></div>`).join('') || '<small>Nessun movimento.</small>'}</div></div>
+    </div></div>`;
+  dw.querySelector('.dw-b').scrollTop = scroll;
+  dw.querySelectorAll('[data-close]').forEach((b) => b.onclick = closeUser);
+  $('aok').onclick = () => { const g = $('ag').value, s = $('as').value; if (!g && !s) return; if (!confirm('Applicare la correzione al saldo di ' + u.username + '?')) return; post('/pokernova/admin/api/user/' + u.id, { gcDelta: +g || 0, scDelta: +s || 0, note: $('an').value }).then(() => drawUser(true)); };
+  $('aSee').onclick = () => post('/pokernova/admin/api/user/' + u.id, { seeAll: !u.seeAll }).then(() => drawUser(true));
+  $('aDis').onclick = () => { if (u.disabled || confirm('Bloccare ' + u.username + '? Verrà disconnesso e tolto dai tavoli.')) post('/pokernova/admin/api/user/' + u.id, { disabled: !u.disabled }).then(() => drawUser(true)); };
+  $('aPw').onclick = () => { const p = prompt('Nuova password per ' + u.username + ' (min 4 caratteri)'); if (p) post('/pokernova/admin/api/user/' + u.id, { password: p }); };
+}
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (S.user) closeUser(); closeSide(); } });
+$('sideBg').onclick = closeSide;
+$('refresh').onclick = load;
+$('auto').onclick = () => { auto = !auto; $('auto').classList.toggle('on', auto); };
+load();
 </script>
 </body>
 </html>

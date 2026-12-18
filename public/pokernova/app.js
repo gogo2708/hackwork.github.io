@@ -185,8 +185,8 @@ function connect() {
 const wsend = (m) => { if (S.ws && S.ws.readyState === 1) S.ws.send(JSON.stringify(m)); };
 function onMsg(m) {
   if (m.type === 'auth') { if (!m.ok) return logout(); S.wsOk = true; S.user = m.user; if (S.pendingCode) { wsend({ type: 'join', code: S.pendingCode }); S.pendingCode = null; history.replaceState(null, '', '/pokernova#table'); } return; }
-  if (m.type === 'me') { S.user = m.user; if (route() !== 'table') render(); else renderTableBar(); return; }
-  if (m.type === 'lobby') { S.lobby = m.tables; if (m.sngs) S.sngs = m.sngs; if (['lobby', 'premium', 'tournaments'].includes(route())) render(); return; }
+  if (m.type === 'me') { S.user = m.user; if (route() !== 'table') render(true); else renderTableBar(); return; }
+  if (m.type === 'lobby') { S.lobby = m.tables; if (m.sngs) S.sngs = m.sngs; if (['lobby', 'premium', 'tournaments'].includes(route())) render(true); return; }
   if (m.type === 'sng_result') { showSngResult(m); return; }
   if (m.type === 'table') {
     const prev = S.table; S.table = m.table; S.offset = m.table.now - Date.now();
@@ -210,8 +210,8 @@ function onMsg(m) {
 const route = () => { const r = location.hash.replace('#', '') || 'lobby'; return r.startsWith('casino') ? 'casino' : r; };
 function go(r) { if (location.hash.replace('#', '') === r) render(); else location.hash = r; }
 window.addEventListener('hashchange', () => { if (route() !== 'table' && S.table && S.table.mySeat < 0) { wsend({ type: 'lobby' }); S.table = null; } render(); });
-function render() {
-  closeSheet();
+function render(keepSheet) {
+  if (keepSheet !== true) closeSheet();
   if (!S.user) return renderAuth();
   const r = route();
   if (r === 'table') { if (!S.table) { location.hash = 'lobby'; return; } return renderTable(true); }

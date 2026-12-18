@@ -480,8 +480,9 @@ module.exports = function attach(app, server, { dataDir, requireAdmin, express }
         rakeGC: db.house.rakeGC, rakeSC: db.house.rakeSC, hands: db.house.hands,
         casino: db.house.casino, casinoWagered: db.house.casinoWagered, casinoRounds: db.house.casinoRounds, sng: db.house.sng, sngPlayed: db.house.sngPlayed,
       },
-      casinoLog: db.casinoLog.slice(-60).reverse(), sngLog: db.sngLog.slice(-30).reverse(),
-      users, redemptions: db.redemptions.slice().reverse(), purchases: db.purchases.slice(-50).reverse(),
+      casinoLog: db.casinoLog.slice().reverse(), sngLog: db.sngLog.slice().reverse(), payMode: payMode(),
+      payments: Object.entries(db.payments || {}).map(([id, p]) => ({ id: id.slice(-10), username: p.username, usd: p.usd, status: p.status, at: p.at, paidAt: p.paidAt || null })).sort((a, b) => b.at - a.at).slice(0, 500),
+      users, redemptions: db.redemptions.slice().reverse(), purchases: db.purchases.slice(-1000).reverse(),
       tables: [...tables.values()].filter((t) => !t.sng || t.humans().length).map((t) => Object.assign(t.summary(), { sng: !!t.sng, state: t.state, code: t.code, isPrivate: t.isPrivate, players: t.seated().map((s) => ({ name: s.name, bot: s.bot, stack: s.stack })), hands: t.handsPlayed || 0 })),
     });
   });
