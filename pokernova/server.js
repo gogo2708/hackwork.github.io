@@ -106,7 +106,19 @@ module.exports = function attach(app, server, { dataDir, requireAdmin, express }
   const BUILD = Date.now().toString(36);
   const INDEX = fs.readFileSync(path.join(PUB, 'index.html'), 'utf8').replace(/\?v=\d+/g, '?v=' + BUILD);
   app.get('/pokernova/version', (req, res) => { res.setHeader('Cache-Control', 'no-store'); res.json({ v: BUILD }); });
-  app.get('/pokernova', (req, res) => { res.setHeader('Cache-Control', 'no-cache'); res.type('html').send(INDEX); });
+  // locandina per le anteprime dei link (WhatsApp, Telegram, social): iscrizione generica o invito personale ?ref=CODICE
+  const SITE = (process.env.POKERNOVA_PUBLIC_URL || 'https://hackwork.space').replace(/\/$/, '');
+  const escA = (x) => String(x).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+  function shareMeta(req) {
+    const ref = String(req.query.ref || '').trim().toUpperCase().slice(0, 30);
+    const inviter = ref && Object.values(db.users).find((x) => x.refCode === ref);
+    const m = inviter
+      ? { title: `${inviter.username} invited you to PokerNova · $10 in chips for you`, desc: 'Sign up with this invite and you both get $10 in Cash Chips, plus 50,000 free Fun Chips to practice.', img: 'invite', url: `${SITE}/pokernova?ref=${encodeURIComponent(ref)}` }
+      : { title: 'PokerNova · Your seat is ready', desc: "Texas Hold'em, Omaha and casino games with a live dealer. 50,000 free Fun Chips, +100% on your first deposit.", img: 'signup', url: `${SITE}/pokernova` };
+    const img = `${SITE}/pokernova/og/${m.img}.jpg?v=1`;
+    return [`<meta property="og:type" content="website">`, `<meta property="og:site_name" content="PokerNova">`, `<meta property="og:title" content="${escA(m.title)}">`, `<meta property="og:description" content="${escA(m.desc)}">`, `<meta property="og:url" content="${escA(m.url)}">`, `<meta property="og:image" content="${img}">`, `<meta property="og:image:width" content="1200">`, `<meta property="og:image:height" content="630">`, `<meta property="og:image:alt" content="PokerNova dealer at a poker table">`, `<meta name="twitter:card" content="summary_large_image">`, `<meta name="twitter:title" content="${escA(m.title)}">`, `<meta name="twitter:description" content="${escA(m.desc)}">`, `<meta name="twitter:image" content="${img}">`].join('\n');
+  }
+  app.get('/pokernova', (req, res) => ready.then(() => { res.setHeader('Cache-Control', 'no-cache'); res.type('html').send(INDEX.replace('</head>', shareMeta(req) + '\n</head>')); }));
   app.get('/pokernova/sw.js', (req, res) => { res.setHeader('Service-Worker-Allowed', '/pokernova'); res.setHeader('Cache-Control', 'no-cache'); res.sendFile(path.join(__dirname, 'sw.js')); });
 
   // ─── API giocatori ───
