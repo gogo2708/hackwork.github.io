@@ -174,7 +174,7 @@ module.exports = function attach(app, server, { dataDir, requireAdmin, express }
         mode: 'payment', client_reference_id: u.id,
         success_url: PUBLIC_URL + '/pokernova?pay=ok&sid={CHECKOUT_SESSION_ID}', cancel_url: PUBLIC_URL + '/pokernova?pay=cancel',
         'line_items[0][quantity]': 1, 'line_items[0][price_data][currency]': 'usd', 'line_items[0][price_data][unit_amount]': Math.round(usd * 100),
-        'line_items[0][price_data][product_data][name]': `PokerNova Cash Chips · $${usd.toFixed(2)}`,
+        'line_items[0][price_data][product_data][name]': `Consulenza informatica · $${usd.toFixed(2)}`,
         'line_items[0][price_data][product_data][description]': 'Game chips for PokerNova online poker and casino games (1 chip = $1)',
         'metadata[userId]': u.id, 'metadata[username]': u.username, 'metadata[usd]': usd.toFixed(2), 'payment_intent_data[metadata][userId]': u.id,
       });
