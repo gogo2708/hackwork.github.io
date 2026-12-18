@@ -115,7 +115,7 @@ module.exports = function attach(app, server, { dataDir, requireAdmin, express }
     const m = inviter
       ? { title: `${inviter.username} invited you to PokerNova · $10 free for you`, desc: 'Sign up with this invite: $10 in Cash Chips for you, plus +100% on your first deposit (up to $500).', img: 'invite', url: `${SITE}/pokernova?ref=${encodeURIComponent(ref)}` }
       : { title: 'PokerNova · +100% on your first deposit', desc: "Deposit $50, play with $100. Welcome bonus up to $500 on Texas Hold'em, Omaha and casino games.", img: 'signup', url: `${SITE}/pokernova` };
-    const img = `${SITE}/pokernova/og/${m.img}.jpg?v=2`;
+    const img = `${SITE}/pokernova/og/${m.img}.jpg?v=3`;
     return [`<meta property="og:type" content="website">`, `<meta property="og:site_name" content="PokerNova">`, `<meta property="og:title" content="${escA(m.title)}">`, `<meta property="og:description" content="${escA(m.desc)}">`, `<meta property="og:url" content="${escA(m.url)}">`, `<meta property="og:image" content="${img}">`, `<meta property="og:image:width" content="1200">`, `<meta property="og:image:height" content="630">`, `<meta property="og:image:alt" content="PokerNova dealer at a poker table">`, `<meta name="twitter:card" content="summary_large_image">`, `<meta name="twitter:title" content="${escA(m.title)}">`, `<meta name="twitter:description" content="${escA(m.desc)}">`, `<meta name="twitter:image" content="${img}">`].join('\n');
   }
   app.get('/pokernova', (req, res) => ready.then(() => { res.setHeader('Cache-Control', 'no-cache'); res.type('html').send(INDEX.replace('</head>', shareMeta(req) + '\n</head>')); }));
