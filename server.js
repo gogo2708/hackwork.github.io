@@ -12,7 +12,7 @@ const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, 'data');
 const CONTACTS_FILE = path.join(DATA_DIR, 'contatti.json');
 const CONTACT_EMAIL = process.env.CONTACT_EMAIL || 'info@hackwork.space';
 
-app.use(express.json({ limit: '100kb' }));
+app.use(express.json({ limit: '100kb', verify: (req, res, buf) => { if (req.originalUrl.startsWith('/pokernova/stripe/')) req.rawBody = buf; } }));
 app.use(express.urlencoded({ extended: true, limit: '100kb' }));
 
 // ─── Redirect dai vecchi indirizzi WordPress (link già condivisi e Google) ───

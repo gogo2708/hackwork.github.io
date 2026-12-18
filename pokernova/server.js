@@ -37,7 +37,7 @@ const SNG_FEE = 0.1;
 
 module.exports = function attach(app, server, { dataDir, requireAdmin, express }) {
   const FILE = path.join(dataDir, 'pokernova.json');
-  const DEFAULTS = () => ({ users: {}, tokens: {}, redemptions: [], purchases: [], house: { rakeGC: 0, rakeSC: 0, hands: 0 }, casinoLog: [], sngLog: [] });
+  const DEFAULTS = () => ({ users: {}, tokens: {}, redemptions: [], purchases: [], payments: {}, house: { rakeGC: 0, rakeSC: 0, hands: 0 }, casinoLog: [], sngLog: [] });
   let db = DEFAULTS();
   try { db = Object.assign(db, JSON.parse(fs.readFileSync(FILE, 'utf8'))); } catch (e) { /* primo avvio */ }
   function prepare() {
@@ -135,21 +135,72 @@ module.exports = function attach(app, server, { dataDir, requireAdmin, express }
     u.lastSeen = Date.now(); const token = newToken(u); save();
     res.json({ token, user: pub(u) });
   });
-  api.get('/me', (req, res) => { const u = userFromReq(req); if (!u) return res.status(401).json({ error: 'auth' }); u.lastSeen = Date.now(); res.json({ user: pub(u), deposits: DEPOSITS, maxBonus: MAX_BONUS, minRedeem: MIN_REDEEM_SC }); });
+  api.get('/me', (req, res) => { const u = userFromReq(req); if (!u) return res.status(401).json({ error: 'auth' }); u.lastSeen = Date.now(); res.json({ user: pub(u), deposits: DEPOSITS, maxBonus: MAX_BONUS, minRedeem: MIN_REDEEM_SC, payMode: payMode() }); });
   api.post('/lang', (req, res) => { const u = userFromReq(req); if (!u) return res.status(401).end(); if (['en', 'es', 'it'].includes(req.body.lang)) u.lang = req.body.lang; save(); res.json({ ok: true }); });
-  // Deposito (DEMO: nessun pagamento reale, le Cash Chips vengono accreditate subito)
-  api.post('/deposit', (req, res) => {
-    const u = userFromReq(req); if (!u) return res.status(401).json({ error: 'auth' });
-    const usd = Math.round(Number(req.body.amount) * 100) / 100;
-    if (!(usd >= 10 && usd <= 5000)) return res.status(400).json({ error: 'amount' });
+  // ─── Depositi: Stripe Checkout se STRIPE_SECRET_KEY è impostata, altrimenti DEMO ───
+  const STRIPE_KEY = process.env.STRIPE_SECRET_KEY || '';
+  const STRIPE_WH = process.env.STRIPE_WEBHOOK_SECRET || '';
+  const PUBLIC_URL = (process.env.POKERNOVA_PUBLIC_URL || 'https://hackwork.space').replace(/\/$/, '');
+  const payMode = () => (!STRIPE_KEY ? 'demo' : /_test_/.test(STRIPE_KEY) ? 'test' : 'live');
+  async function stripe(method, pathName, params) {
+    const r = await fetch('https://api.stripe.com/v1' + pathName, { method, headers: { Authorization: 'Bearer ' + STRIPE_KEY, 'Content-Type': 'application/x-www-form-urlencoded' }, body: params ? new URLSearchParams(params).toString() : undefined });
+    const j = await r.json(); if (!r.ok) { const e = new Error((j.error && j.error.message) || 'stripe'); e.stripe = true; throw e; } return j;
+  }
+  // accredita un deposito una sola volta (bonus +100% sul primo)
+  function fulfillDeposit(u, usd, ref, method) {
     const bonus = u.firstPurchaseDone ? 0 : Math.min(usd, MAX_BONUS);
     const cents = Math.round(usd * 100), bonusC = Math.round(bonus * 100);
     u.sc += cents + bonusC; u.firstPurchaseDone = true; u.spentUsd = +((u.spentUsd || 0) + usd).toFixed(2);
-    tx(u, `Deposit $${usd.toFixed(2)} · DEMO`, 0, cents);
+    tx(u, `Deposit $${usd.toFixed(2)} · ${method}`, 0, cents);
     if (bonusC) tx(u, 'First deposit bonus +100%', 0, bonusC);
-    db.purchases.push({ at: Date.now(), userId: u.id, username: u.username, pack: 'deposit', usd, gc: 0, sc: cents + bonusC, bonus: !!bonusC });
-    save(); res.json({ user: pub(u), doubled: !!bonusC });
+    db.purchases.push({ at: Date.now(), userId: u.id, username: u.username, pack: 'deposit', usd, gc: 0, sc: cents + bonusC, bonus: !!bonusC, method, ref: ref || null });
+    save(); return !!bonusC;
+  }
+  function settleSession(sess) {
+    const p = db.payments[sess.id]; if (!p || p.status === 'paid') return p;
+    if (sess.payment_status !== 'paid') return p;
+    const u = db.users[p.userId]; if (!u) return p;
+    if (Math.round(sess.amount_total) !== Math.round(p.usd * 100)) { p.status = 'mismatch'; save(); return p; }
+    p.status = 'paid'; p.paidAt = Date.now(); p.doubled = fulfillDeposit(u, p.usd, sess.id, payMode() === 'live' ? 'Stripe' : 'Stripe test');
+    return p;
+  }
+  api.post('/deposit', async (req, res) => {
+    const u = userFromReq(req); if (!u) return res.status(401).json({ error: 'auth' });
+    const usd = Math.round(Number(req.body.amount) * 100) / 100;
+    if (!(usd >= 10 && usd <= 5000)) return res.status(400).json({ error: 'amount' });
+    if (!STRIPE_KEY) { const doubled = fulfillDeposit(u, usd, null, 'DEMO'); return res.json({ user: pub(u), doubled }); }
+    try {
+      const sess = await stripe('POST', '/checkout/sessions', {
+        mode: 'payment', client_reference_id: u.id,
+        success_url: PUBLIC_URL + '/pokernova?pay=ok&sid={CHECKOUT_SESSION_ID}', cancel_url: PUBLIC_URL + '/pokernova?pay=cancel',
+        'line_items[0][quantity]': 1, 'line_items[0][price_data][currency]': 'usd', 'line_items[0][price_data][unit_amount]': Math.round(usd * 100),
+        'line_items[0][price_data][product_data][name]': `PokerNova Cash Chips · $${usd.toFixed(2)}`,
+        'line_items[0][price_data][product_data][description]': 'Game chips for PokerNova online poker and casino games (1 chip = $1)',
+        'metadata[userId]': u.id, 'metadata[username]': u.username, 'metadata[usd]': usd.toFixed(2), 'payment_intent_data[metadata][userId]': u.id,
+      });
+      db.payments[sess.id] = { userId: u.id, username: u.username, usd, status: 'pending', at: Date.now() }; save();
+      res.json({ checkoutUrl: sess.url });
+    } catch (e) { console.error('PokerNova Stripe:', e.message); res.status(502).json({ error: 'payment' }); }
   });
+  // conferma al ritorno da Stripe (utile anche se il webhook arriva dopo)
+  api.post('/deposit/confirm', async (req, res) => {
+    const u = userFromReq(req); if (!u) return res.status(401).json({ error: 'auth' });
+    const sid = String(req.body.sid || ''); const p = db.payments[sid];
+    if (!STRIPE_KEY || !p || p.userId !== u.id) return res.status(404).json({ error: 'notfound' });
+    try { if (p.status !== 'paid') settleSession(await stripe('GET', '/checkout/sessions/' + encodeURIComponent(sid))); } catch (e) { return res.status(502).json({ error: 'payment' }); }
+    res.json({ user: pub(u), status: p.status, doubled: !!p.doubled });
+  });
+  // webhook Stripe: checkout.session.completed → accredito delle Cash Chips
+  app.post('/pokernova/stripe/webhook', (req, res) => ready.then(() => {
+    if (!STRIPE_WH || !req.rawBody) return res.status(400).end();
+    const parts = Object.fromEntries(String(req.headers['stripe-signature'] || '').split(',').map((x) => x.split('=')).filter((x) => x.length === 2).map(([k, v], i, a) => [k === 'v1' ? 'v1_' + i : k, v]));
+    const ts = Number(parts.t); const expected = crypto.createHmac('sha256', STRIPE_WH).update(parts.t + '.' + req.rawBody.toString('utf8')).digest('hex');
+    const ok = Object.keys(parts).some((k) => k.startsWith('v1_') && parts[k].length === expected.length && crypto.timingSafeEqual(Buffer.from(parts[k]), Buffer.from(expected)));
+    if (!ok || !(Math.abs(Date.now() / 1000 - ts) < 300)) return res.status(400).end();
+    const ev = req.body;
+    if (ev.type === 'checkout.session.completed' || ev.type === 'checkout.session.async_payment_succeeded') settleSession(ev.data.object);
+    res.json({ received: true });
+  }));
   // Ricarica gratuita delle Fun Chips quando sono quasi finite
   api.post('/refill', (req, res) => {
     const u = userFromReq(req); if (!u) return res.status(401).json({ error: 'auth' });

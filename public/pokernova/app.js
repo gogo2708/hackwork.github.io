@@ -33,7 +33,7 @@ const T = {
     tut4h: 'Two kinds of chips.', tut4p: 'Fun Chips are free, for practice. Cash Chips are real money: you buy them, play with them and withdraw your winnings. Switch between them at the top.',
     logout: 'Sign Out', language: 'Language', stats: 'Your stats', hands: 'Hands played', net: 'Net result', yourCode: 'Your invite code', vip: 'VIP tier', referrals: 'Friends invited', seeAllOn: 'Test mode: you can see all cards',
     bjTitle: 'Blackjack · practice', bjP: 'Practice chips, your coins are not used.', deal: 'Deal', hit: 'Hit', stand: 'Stand', dbl: 'Double', dealer: 'DEALER', you: 'YOU', bjWin: 'You win!', bjLose: 'Dealer wins', bjPush: 'Push', bjBJ: 'Blackjack!', chips: 'Practice chips',
-    copied: 'Copied!', bought: 'Chips added', doubled: 'First deposit doubled!', requested: 'Withdrawal requested', errLogin: 'Wrong username or password', errTaken: 'Username already taken', errUser: 'Username: 3-16 letters or numbers', errPass: 'Password: at least 4 characters', offline: 'Reconnecting…', notFound: 'Table not found', locked: 'Premium: balance too low',
+    copied: 'Copied!', toPay: 'Opening secure payment…', payOk: 'Payment received · chips added', payWait: 'Payment processing, chips will arrive shortly', payCancel: 'Payment cancelled', payErr: 'Payment unavailable, try again', payTest: 'TEST · Stripe test mode · use card 4242 4242 4242 4242, no real charge', payLive: 'Secure payments by Stripe', bought: 'Chips added', doubled: 'First deposit doubled!', requested: 'Withdrawal requested', errLogin: 'Wrong username or password', errTaken: 'Username already taken', errUser: 'Username: 3-16 letters or numbers', errPass: 'Password: at least 4 characters', offline: 'Reconnecting…', notFound: 'Table not found', locked: 'Premium: balance too low',
   },
   es: {
     lobby: 'Lobby', premium: 'Premium', play: 'Jugar', wallet: 'Monedas', profile: 'Yo',
@@ -61,7 +61,7 @@ const T = {
     tut4h: 'Dos tipos de fichas.', tut4p: 'Fun Chips: gratis, para practicar. Cash Chips: dinero real, las compras, juegas y retiras lo que ganas. Cambia arriba.',
     logout: 'Cerrar sesión', language: 'Idioma', stats: 'Tus estadísticas', hands: 'Manos jugadas', net: 'Resultado neto', yourCode: 'Tu código', vip: 'Nivel VIP', referrals: 'Amigos invitados', seeAllOn: 'Modo prueba: ves todas las cartas',
     bjTitle: 'Blackjack · práctica', bjP: 'Fichas de práctica, no usa tus monedas.', deal: 'Repartir', hit: 'Pedir', stand: 'Plantarse', dbl: 'Doblar', dealer: 'CRUPIER', you: 'TÚ', bjWin: '¡Ganas!', bjLose: 'Gana la banca', bjPush: 'Empate', bjBJ: '¡Blackjack!', chips: 'Fichas de práctica',
-    copied: '¡Copiado!', bought: 'Fichas añadidas', doubled: '¡Primer depósito duplicado!', requested: 'Retiro solicitado', errLogin: 'Usuario o contraseña incorrectos', errTaken: 'Usuario ya existe', errUser: 'Usuario: 3-16 letras o números', errPass: 'Contraseña: mínimo 4 caracteres', offline: 'Reconectando…', notFound: 'Mesa no encontrada', locked: 'Premium: saldo insuficiente',
+    copied: '¡Copiado!', toPay: 'Abriendo pago seguro…', payOk: 'Pago recibido · fichas añadidas', payWait: 'Pago en proceso, las fichas llegarán pronto', payCancel: 'Pago cancelado', payErr: 'Pago no disponible, inténtalo de nuevo', payTest: 'TEST · Stripe en modo test · usa la tarjeta 4242 4242 4242 4242, sin cargo real', payLive: 'Pagos seguros con Stripe', bought: 'Fichas añadidas', doubled: '¡Primer depósito duplicado!', requested: 'Retiro solicitado', errLogin: 'Usuario o contraseña incorrectos', errTaken: 'Usuario ya existe', errUser: 'Usuario: 3-16 letras o números', errPass: 'Contraseña: mínimo 4 caracteres', offline: 'Reconectando…', notFound: 'Mesa no encontrada', locked: 'Premium: saldo insuficiente',
   },
   it: {
     lobby: 'Lobby', premium: 'Premium', play: 'Gioca', wallet: 'Monete', profile: 'Io',
@@ -89,7 +89,7 @@ const T = {
     tut4h: 'Due tipi di fiches.', tut4p: 'Fun Chips: gratis, per allenarti. Cash Chips: soldi veri, le compri, ci giochi e prelevi le vincite. Le cambi dal pulsante in alto.',
     logout: 'Esci', language: 'Lingua', stats: 'Le tue statistiche', hands: 'Mani giocate', net: 'Risultato netto', yourCode: 'Il tuo codice invito', vip: 'Livello VIP', referrals: 'Amici invitati', seeAllOn: 'Modalità test: vedi tutte le carte',
     bjTitle: 'Blackjack · prova', bjP: 'Fiches di prova, le tue monete non vengono usate.', deal: 'Distribuisci', hit: 'Carta', stand: 'Stai', dbl: 'Raddoppia', dealer: 'BANCO', you: 'TU', bjWin: 'Hai vinto!', bjLose: 'Vince il banco', bjPush: 'Pareggio', bjBJ: 'Blackjack!', chips: 'Fiches di prova',
-    copied: 'Copiato!', bought: 'Fiches aggiunte', doubled: 'Primo deposito raddoppiato!', requested: 'Prelievo richiesto', errLogin: 'Nome utente o password errati', errTaken: 'Nome utente già usato', errUser: 'Nome utente: 3-16 lettere o numeri', errPass: 'Password: almeno 4 caratteri', offline: 'Riconnessione…', notFound: 'Tavolo non trovato', locked: 'Premium: saldo insufficiente',
+    copied: 'Copiato!', toPay: 'Apertura pagamento sicuro…', payOk: 'Pagamento ricevuto · fiches accreditate', payWait: 'Pagamento in elaborazione, le fiches arrivano a breve', payCancel: 'Pagamento annullato', payErr: 'Pagamento non disponibile, riprova', payTest: 'TEST · Stripe in modalità test · usa la carta 4242 4242 4242 4242, nessun addebito reale', payLive: 'Pagamenti sicuri con Stripe', bought: 'Fiches aggiunte', doubled: 'Primo deposito raddoppiato!', requested: 'Prelievo richiesto', errLogin: 'Nome utente o password errati', errTaken: 'Nome utente già usato', errUser: 'Nome utente: 3-16 lettere o numeri', errPass: 'Password: almeno 4 caratteri', offline: 'Riconnessione…', notFound: 'Tavolo non trovato', locked: 'Premium: saldo insufficiente',
   },
 };
 const T2 = {
@@ -217,7 +217,7 @@ function render() {
   if (r === 'table') { if (!S.table) { location.hash = 'lobby'; return; } return renderTable(true); }
   if (r === 'casino') { const g = location.hash.split('-')[1]; if (g && CASINO.some((x) => x.k === g)) S.cg = g; }
   const body = { lobby: viewLobby, premium: viewPremium, wallet: viewWallet, profile: viewProfile, create: viewCreate, tournaments: viewTour, casino: viewCasino }[r] || viewLobby;
-  $app.innerHTML = `<div class="shell">${topbar()}${tabbar(r)}<main class="main">${body()}<p class="footer-note">${esc(t('demo'))}</p></main></div>`;
+  $app.innerHTML = `<div class="shell">${topbar()}${tabbar(r)}<main class="main">${body()}<p class="footer-note">${esc(t(S.payMode === 'live' ? 'payLive' : S.payMode === 'test' ? 'payTest' : 'demo'))}</p></main></div>`;
   bindCommon();
   maybeInstallBanner();
 }
@@ -270,7 +270,7 @@ function renderAuth(err) {
     <label class="field">${t('password')}<input name="password" type="password" autocomplete="${signup ? 'new-password' : 'current-password'}" required minlength="4"></label>
     ${signup ? `<label class="field">${t('refCode')}<input name="ref" value="${esc(S.ref || '')}" placeholder="NOVA-…" autocapitalize="characters"></label>` : ''}
     <button class="btn btn-gold btn-block" style="min-height:54px;font-size:16px" type="submit">${signup ? t('createAcc') : t('enter')}</button>
-    <p class="footer-note" style="text-align:center;margin:0">${esc(t('demo'))}</p>
+    <p class="footer-note" style="text-align:center;margin:0">${esc(t(S.payMode === 'live' ? 'payLive' : S.payMode === 'test' ? 'payTest' : 'demo'))}</p>
   </form></div>`;
   $app.querySelectorAll('[data-tab]').forEach((b) => b.onclick = () => { S.authTab = b.dataset.tab; renderAuth(); });
   $app.querySelectorAll('[data-lang]').forEach((b) => b.onclick = () => { S.lang = b.dataset.lang; localStorage.setItem('pn_lang', S.lang); renderAuth(); });
@@ -284,7 +284,7 @@ function renderAuth(err) {
     } catch (x) { renderAuth({ login: t('errLogin'), taken: t('errTaken'), username: t('errUser'), password: t('errPass') }[x.code] || x.message); }
   };
 }
-async function loadMe() { const r = await api('/me'); S.user = r.user; S.deposits = r.deposits; S.maxBonus = r.maxBonus; S.minRedeem = r.minRedeem; if (r.user.lang && !localStorage.getItem('pn_lang')) S.lang = r.user.lang; }
+async function loadMe() { const r = await api('/me'); S.user = r.user; S.deposits = r.deposits; S.maxBonus = r.maxBonus; S.minRedeem = r.minRedeem; S.payMode = r.payMode || 'demo'; if (r.user.lang && !localStorage.getItem('pn_lang')) S.lang = r.user.lang; }
 function logout() { S.token = ''; S.user = null; localStorage.removeItem('pn_token'); try { S.ws && S.ws.close(); } catch (e) { } renderAuth(); }
 
 // ───────────────────────── LOBBY ─────────────────────────
@@ -386,7 +386,7 @@ function viewWallet() {
   <div class="card">${u.txs.map((x) => `<div class="txrow"><div class="t">${esc(x.title)}<small>${new Date(x.at).toLocaleString()}</small></div><div class="amt">${x.gc ? `<span class="${x.gc > 0 ? 'pos' : 'neg'}">${x.gc > 0 ? '+' : ''}${fmt(x.gc, 'GC')} FUN</span><br>` : ''}${x.sc ? `<span class="${x.sc > 0 ? 'pos' : 'neg'}">${x.sc > 0 ? '+' : ''}${fmt(x.sc, 'SC')}</span>` : ''}</div></div>`).join('')}</div>`;
 }
 function bindWallet() {
-  const dep = async (amount, b) => { if (b) b.disabled = true; try { const r = await api('/deposit', { amount }); S.user = r.user; S.mode = 'SC'; localStorage.setItem('pn_mode', 'SC'); toast(r.doubled ? t('doubled') : t('bought')); vib(40); render(); } catch (e) { toast(e.code === 'amount' ? '$10 – $5,000' : e.message); if (b) b.disabled = false; } };
+  const dep = async (amount, b) => { if (b) b.disabled = true; try { const r = await api('/deposit', { amount }); if (r.checkoutUrl) { toast(t('toPay')); location.href = r.checkoutUrl; return; } S.user = r.user; S.mode = 'SC'; localStorage.setItem('pn_mode', 'SC'); toast(r.doubled ? t('doubled') : t('bought')); vib(40); render(); } catch (e) { toast(e.code === 'amount' ? '$10 – $5,000' : e.code === 'payment' ? t('payErr') : e.message); if (b) b.disabled = false; } };
   $app.querySelectorAll('[data-dep]').forEach((b) => b.onclick = () => dep(+b.dataset.dep, b));
   const df = document.getElementById('depf'); if (df) df.onsubmit = (e) => { e.preventDefault(); dep(+String(df.elements.amount.value).replace(',', '.')); };
   const rf = $app.querySelector('[data-refill]'); if (rf) rf.onclick = async () => { try { const r = await api('/refill', {}); S.user = r.user; toast('+50,000 FUN'); render(); } catch (e) { toast(e.message); } };
@@ -986,7 +986,20 @@ function showCoinsInfo() {
 })();
 document.documentElement.lang = S.lang;
 (async () => {
-  if (S.token) { try { await loadMe(); connect(); render(); return; } catch (e) { S.token = ''; localStorage.removeItem('pn_token'); } }
+  if (S.token) { try { await loadMe(); connect(); render(); payReturn(); return; } catch (e) { S.token = ''; localStorage.removeItem('pn_token'); } }
   S.authTab = 'signup'; renderAuth();
 })();
 })();
+
+// ritorno dal checkout Stripe
+async function payReturn() {
+  const q = new URLSearchParams(location.search); const pay = q.get('pay'); if (!pay) return;
+  history.replaceState(null, '', location.pathname);
+  if (pay === 'cancel') return toast(t('payCancel'));
+  const sid = q.get('sid'); if (!sid) return;
+  for (let i = 0; i < 5; i++) {
+    try { const r = await api('/deposit/confirm', { sid }); S.user = r.user; if (r.status === 'paid') { S.mode = 'SC'; localStorage.setItem('pn_mode', 'SC'); toast(r.doubled ? t('doubled') : t('payOk')); vib(40); render(); return; } } catch (e) { break; }
+    await new Promise((ok) => setTimeout(ok, 2000));
+  }
+  toast(t('payWait'));
+}
