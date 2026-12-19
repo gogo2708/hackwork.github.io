@@ -82,6 +82,8 @@ h1,h2,h3,.sg{font-family:'Space Grotesk',sans-serif}
 .hscroll>*{scroll-snap-align:start;flex:0 0 auto}
 .variant{width:150px;padding:12px;border-radius:16px;background:var(--panel);border:1px solid var(--line);border-top:2px solid var(--gold-d);text-align:left}
 .variant .art{height:74px;border-radius:10px;display:flex;align-items:center;justify-content:center;gap:5px;margin-bottom:10px}
+.variant .art.img{box-shadow:inset 0 0 0 1px rgba(255,255,255,.06);overflow:hidden}
+.variant{width:164px}
 .variant .mini{width:32px;height:44px;border-radius:5px;background:#fff;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center}
 .variant b{display:block;font-size:14px}.variant small{color:var(--dim);font-size:12px}
 .soon{display:inline-block;margin-top:6px;font-size:10px;font-weight:800;letter-spacing:.08em;color:var(--dim);border:1px solid var(--line2);padding:3px 7px;border-radius:6px}

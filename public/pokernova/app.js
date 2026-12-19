@@ -503,9 +503,9 @@ function viewLobby() {
   </div>
   <button class="coinsbar" data-coins><span class="pair"><i class="coin coin-gc"></i><i class="coin coin-sc"></i></span><span class="tx"><b>${cz().more}</b><small>${cz().gcT} = ${cz().gcTag.toLowerCase()} · ${cz().scT} = ${cz().scTag.toLowerCase()}</small></span><span class="go">›</span></button>
   <div class="sec"><h2>${t('poker')}</h2></div>
-  <div class="hscroll">${VARIANTS.map((v) => { const n = S.lobby.filter((x) => x.variant === v.k).reduce((a, x) => a + x.seats, 0); return `<button class="variant" data-variant="${v.k}"><div class="art" style="background:${v.bg}">${v.c.map((c, i) => `<span class="mini" style="color:${redC(c)};transform:rotate(${(i - (v.c.length - 1) / 2) * 8}deg)${v.c.length > 2 ? ';width:26px;height:38px;font-size:11px' : ''}">${c}</span>`).join('')}</div><b>${v.n}</b><small>${v.lim}</small><br><span class="live">${t('liveB')}${n ? ' · ' + n : ''}</span></button>`; }).join('')}</div>
+  <div class="hscroll">${VARIANTS.map((v) => { const n = S.lobby.filter((x) => x.variant === v.k).reduce((a, x) => a + x.seats, 0); return `<button class="variant" data-variant="${v.k}"><div class="art img" style="background:url(/pokernova/games/${v.k}.webp?v=1) center/cover,${v.bg}"></div><b>${v.n}</b><small>${v.lim}</small><br><span class="live">${t('liveB')}${n ? ' · ' + n : ''}</span></button>`; }).join('')}</div>
   <div class="sec"><h2>${t('casino')}</h2></div>
-  <div class="hscroll">${CASINO.map((g) => `<button class="variant" style="border-top-color:rgba(233,188,82,.4)" data-casino="${g.k}"><div class="art" style="background:${g.bg};height:56px"><span class="sg" style="font-weight:700;font-size:22px;color:#fff">${g.s}</span></div><b>${g.n}</b><span class="live">${t('liveB')}</span></button>`).join('')}</div>
+  <div class="hscroll">${CASINO.map((g) => `<button class="variant" style="border-top-color:rgba(233,188,82,.4)" data-casino="${g.k}"><div class="art img" style="background:${g.bg} url(/pokernova/games/${g.k}.webp?v=1) center/cover"></div><b>${g.n}</b><span class="live">${t('liveB')}</span></button>`).join('')}</div>
   <div class="sec" id="live"><h2>${t('liveTables')}</h2><small>${S.mode === 'GC' ? 'Fun Chips' : 'Cash Chips ($)'}</small></div>
   <div class="filters">${[['all', t('all')]].concat(VARIANTS.map((v) => [v.k, v.n])).map(([k, l]) => `<button data-vf="${k}" class="${S.varFilter === k ? 'on' : ''}">${l}</button>`).join('')}</div>
   ${tables.map(tableRow).join('') || `<div class="card wait">${t('noTables')}</div>`}`;
@@ -982,7 +982,7 @@ const rule = (k) => (RULES[k] && (RULES[k][S.lang] || RULES[k].en)) || '';
 function openVariant(k) {
   const v = VARIANTS.find((x) => x.k === k); if (!v) return;
   const rows = S.lobby.filter((x) => x.variant === k && !x.premium && x.currency === S.mode);
-  openSheet(`<div class="grab"></div><div style="display:flex;gap:10px;align-items:center"><div class="art" style="background:${v.bg};width:64px;height:48px;border-radius:10px;display:flex;align-items:center;justify-content:center"><span class="sg" style="font-weight:700;color:#fff">${v.c[0]}</span></div><div><h3>${v.n}</h3><small style="color:var(--dim)">${v.lim} · max ${v.max}</small></div></div>
+  openSheet(`<div class="grab"></div><div style="display:flex;gap:10px;align-items:center"><div class="art" style="background:url(/pokernova/games/${v.k}.webp?v=1) center/cover,${v.bg};width:82px;height:48px;border-radius:10px"></div><div><h3>${v.n}</h3><small style="color:var(--dim)">${v.lim} · max ${v.max}</small></div></div>
   <p style="margin:0;color:#C3CCD8;line-height:1.5">${rule(k)}</p>
   <button class="btn btn-gold btn-block" data-vsolo="${k}" style="min-height:52px">${t('playSolo')}</button>
   <div class="sec" style="margin:0"><h2 style="font-size:17px">${t('tables')}</h2><small>${S.mode}</small></div>
