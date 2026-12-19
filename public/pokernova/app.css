@@ -347,3 +347,99 @@ h1,h2,h3,.sg{font-family:'Space Grotesk',sans-serif}
 .docslot.ok{border-style:solid;border-color:rgba(61,220,151,.5)}.docslot.ok .di{color:var(--win);font-weight:800}
 .docslot.busy{opacity:.6;pointer-events:none}
 .docrow{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:6px;font-size:12px;color:var(--dim)}.docrow .ok{color:var(--win)}
+
+/* ═══════════════ TAVOLO 2.0: panno nei colori del gioco, croupier dietro al tavolo, giocatore fuori dal tavolo, animazioni ═══════════════ */
+.table-screen{--f1:#1FA06A;--f2:#13784F;--f3:#0A3F2A;background:radial-gradient(80% 55% at 50% 38%,color-mix(in srgb,var(--f2) 22%,#0B0F16) 0%,#07090D 70%)}
+.table-screen .tmain{flex:1;display:flex;flex-direction:column;min-width:0;min-height:0}
+.table-screen.with-chat{flex-direction:row}
+.felt-wrap{overflow:visible}
+.felt{top:22%;bottom:6%;left:6%;right:6%;padding:12px;background:linear-gradient(180deg,#4A2E16 0%,#2A190B 45%,#3A2412 100%);box-shadow:0 30px 70px rgba(0,0,0,.65),0 0 0 2px #C8922E,0 0 0 4px rgba(0,0,0,.6),0 0 0 5px rgba(246,210,122,.35),inset 0 2px 0 rgba(255,255,255,.12)}
+.felt>div{position:relative;background:radial-gradient(75% 70% at 50% 40%,var(--f1) 0%,var(--f2) 55%,var(--f3) 100%);box-shadow:inset 0 0 70px rgba(0,0,0,.55),inset 0 0 0 2px rgba(246,210,122,.55),inset 0 0 0 5px rgba(0,0,0,.18)}
+.felt>div:before{content:"";position:absolute;inset:0;border-radius:inherit;background:repeating-radial-gradient(circle at 50% 50%,rgba(255,255,255,.018) 0 1px,transparent 1px 4px);pointer-events:none}
+.felt-line{position:absolute;inset:11% 9%;border-radius:999px;border:1.5px solid rgba(246,210,122,.28);pointer-events:none}
+.felt-logo{position:absolute;left:50%;top:70%;transform:translate(-50%,-50%);opacity:.14;filter:grayscale(1) brightness(2.2);pointer-events:none}
+.center{top:56%}
+.pot{padding:5px 14px;border-radius:999px;background:rgba(5,8,12,.55);border:1px solid rgba(246,210,122,.35);box-shadow:0 6px 18px rgba(0,0,0,.35);text-align:center}
+/* croupier 3D grande, appoggiata al bordo del tavolo */
+.dlr{z-index:2}
+.dlr.has3d{top:0;transform:translateX(-50%)}
+.dlr.has3d .dlr3d{width:300px;height:243px;margin:0}
+.dlr3d-canvas{filter:drop-shadow(0 18px 22px rgba(0,0,0,.45))}
+.dlr.has3d .dlr-say{top:12%;left:calc(100% - 30px)}
+.felt-wrap .seat,.felt-wrap .center,.felt-wrap .bet,.felt-wrap .winbanner{z-index:4}
+/* carte coperte con il dorso PokerNova */
+.c.back{background:radial-gradient(circle at 50% 50%,rgba(233,188,82,.35) 0 18%,transparent 19%),repeating-linear-gradient(45deg,#0E4A32 0 4px,#0B3A27 4px 8px);border:2px solid #fff;box-shadow:inset 0 0 0 2px #0B3A27,inset 0 0 0 3px rgba(233,188,82,.8)}
+.flycard{background:radial-gradient(circle at 50% 50%,rgba(233,188,82,.4) 0 18%,transparent 19%),repeating-linear-gradient(45deg,#0E4A32 0 4px,#0B3A27 4px 8px)!important;border:2px solid #fff;box-shadow:0 10px 18px rgba(0,0,0,.45),inset 0 0 0 2px rgba(233,188,82,.8)}
+/* posti al tavolo */
+.seat .plate{background:linear-gradient(180deg,rgba(20,26,36,.96),rgba(9,12,18,.96));border:1px solid rgba(246,210,122,.22);box-shadow:0 8px 18px rgba(0,0,0,.45)}
+.seat.winner .plate,.herob.winner .hero-plate{border-color:var(--win);box-shadow:0 0 0 2px rgba(61,220,151,.35),0 0 26px rgba(61,220,151,.45)}
+.seat.winner .av,.herob.winner .av{animation:winGlow 1.2s ease-in-out infinite}
+@keyframes winGlow{50%{filter:drop-shadow(0 0 14px rgba(246,210,122,.9))}}
+.seat .av.turn::after{display:none}
+.av .ring{position:absolute;inset:-6px;border-radius:50%;background:conic-gradient(var(--win) var(--p,360deg),rgba(255,255,255,.08) 0);-webkit-mask:radial-gradient(circle,transparent 58%,#000 60%);mask:radial-gradient(circle,transparent 58%,#000 60%);z-index:0;transition:--p .25s linear}
+.av .ring.late{background:conic-gradient(#FF8A9A var(--p,360deg),rgba(255,255,255,.08) 0)}
+.av .ring~*{position:relative;z-index:1}
+.seat .act{padding:2px 8px;border-radius:999px;min-height:0}
+.seat .act:empty{display:none}
+.seat .act.raise,.seat .act.allin{background:rgba(233,188,82,.18)}.seat .act.win{background:rgba(61,220,151,.18)}
+.pop{animation:actPop .5s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes actPop{0%{transform:scale(.3);opacity:0}100%{transform:scale(1);opacity:1}}
+.bet{box-shadow:0 4px 12px rgba(0,0,0,.4);padding-left:22px!important;position:absolute}
+.bet:before{content:"";position:absolute;left:4px;top:50%;width:14px;height:14px;margin-top:-7px;border-radius:50%;background:#C8283A;box-shadow:inset 0 0 0 2.5px #fff,inset 0 0 0 4px #C8283A,0 2px 0 rgba(0,0,0,.4)}
+.dealer.hero-btn{position:absolute;transform:translate(-50%,-50%);z-index:4}
+/* carte comuni che si girano */
+.bc{display:inline-block;perspective:600px}
+.bc.flipin>*{animation:flipIn .65s cubic-bezier(.2,.8,.3,1) both;animation-delay:inherit}
+@keyframes flipIn{0%{transform:translateY(-30px) rotateY(180deg) scale(.7);opacity:0}40%{opacity:1}100%{transform:none;opacity:1}}
+.mc{display:inline-block}
+.mc.dealin>*{animation:dealIn .7s cubic-bezier(.2,.9,.3,1.2) both;animation-delay:inherit}
+@keyframes dealIn{0%{transform:translateY(-120px) rotate(-25deg) scale(.6);opacity:0}60%{opacity:1}100%{transform:none;opacity:1}}
+/* il mio posto: fuori dal tavolo, accanto alle mie carte */
+.me-area{flex-direction:row;align-items:center;justify-content:center;gap:16px;padding:6px 14px 8px;flex-wrap:wrap}
+.herob{position:relative;display:flex;align-items:center;gap:10px;padding:6px 14px 6px 6px;border-radius:999px;background:linear-gradient(180deg,rgba(24,30,42,.95),rgba(10,13,19,.95));border:1px solid rgba(246,210,122,.4);box-shadow:0 10px 24px rgba(0,0,0,.4)}
+.herob .av{position:relative}
+.herob.myturn{border-color:var(--win);box-shadow:0 0 0 3px rgba(61,220,151,.2),0 10px 24px rgba(0,0,0,.4)}
+.hero-plate b{display:block;font-size:13px}
+.hero-plate span{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:16px;color:var(--gold-l)}
+.herob .act{margin-left:2px;font-size:10px;font-weight:800;padding:2px 8px;border-radius:999px;background:#151B26;border:1px solid var(--line2);color:var(--muted)}
+.herob .act.win{color:var(--win);border-color:var(--win)}
+/* fiches e coriandoli in volo */
+.flychip{position:fixed;z-index:80;width:18px;height:18px;border-radius:50%;background:#E9BC52;box-shadow:inset 0 0 0 3px #fff,inset 0 0 0 5px #E9BC52,0 3px 6px rgba(0,0,0,.45);pointer-events:none}
+.flychip.win{background:#3DDC97;box-shadow:inset 0 0 0 3px #fff,inset 0 0 0 5px #3DDC97,0 0 14px rgba(61,220,151,.8)}
+.confetto{position:fixed;z-index:90;width:8px;height:13px;border-radius:2px;pointer-events:none}
+.winbanner{animation:bannerIn .5s cubic-bezier(.2,1.3,.4,1) both}
+@keyframes bannerIn{0%{transform:translate(-50%,-30px) scale(.8);opacity:0}100%{transform:translate(-50%,0);opacity:1}}
+/* pulsanti più vivi */
+.actions .btn{transition:transform .12s ease,filter .12s ease,box-shadow .2s}
+.actions .btn:active{transform:scale(.96)}
+.actions .btn-gold{box-shadow:0 8px 22px rgba(233,188,82,.3)}
+/* chat: a destra fissa su computer; su telefono si apre dal pulsante */
+.tchat{width:320px;flex:none;display:flex;flex-direction:column;background:rgba(11,14,20,.97);border-left:1px solid var(--line);padding:calc(10px + var(--safe-t)) 0 0}
+.tchat-h{display:flex;align-items:baseline;justify-content:space-between;padding:8px 16px 12px;border-bottom:1px solid var(--line)}
+.tchat-h small{color:var(--dim)}
+.tchat-log{flex:1;overflow-y:auto;padding:12px 16px;display:flex;flex-direction:column;gap:8px;font-size:14px}
+.tchat-log b{color:var(--gold-l)}.tchat-log span{color:#C3CCD8}
+.tchat-log>div{animation:msgIn .3s ease-out both}
+@keyframes msgIn{from{transform:translateY(6px);opacity:0}to{transform:none;opacity:1}}
+.tchat-empty{color:var(--dim);margin:auto;text-align:center}
+.tchat-f{display:flex;gap:8px;padding:12px 12px calc(12px + var(--safe-b));border-top:1px solid var(--line)}
+.tchat-f input{flex:1;min-width:0;min-height:46px;padding:0 12px;border-radius:12px;background:var(--panel2,#151B26);border:1px solid var(--line2);color:var(--text)}
+.tchat-f .btn{min-width:48px}
+.icon-btn{position:relative}
+.dotn{position:absolute;top:6px;right:6px;width:9px;height:9px;border-radius:50%;background:#FF5A6E;box-shadow:0 0 0 2px #07090D}
+/* transizione tra le schermate */
+.shell.enter{animation:viewIn .28s ease-out both}
+@keyframes viewIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.table-screen.enter{animation:viewIn .35s ease-out both}
+@media (min-width:860px){.felt{left:10%;right:10%;top:31%;bottom:5%}}
+@media (max-width:560px){.felt{left:3%;right:3%;top:26%;bottom:4%}.herob{padding:4px 12px 4px 4px}.hero-plate span{font-size:14px}.felt-logo{display:none}}
+@media (prefers-reduced-motion:reduce){.pop,.bc.flipin>*,.mc.dealin>*,.winbanner,.shell,.table-screen,.tchat-log>div,.seat.winner .av,.herob.winner .av{animation:none!important}}
+@media (min-width:860px){
+  .actions{align-items:center;padding-top:8px;padding-bottom:calc(8px + var(--safe-b))}
+  .actions>*{width:min(880px,100%)}
+  .actions .btn{min-height:46px}
+  .actions .raise{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:6px 14px}
+  .actions .raise .top{display:contents}
+  .actions .raise .quick{grid-column:1/-1}
+  .actions .raise .quick button{min-height:32px}
+}

@@ -110,21 +110,21 @@ const T2 = {
     casinoStats: 'Casinò', sngStats: 'Sit & Go', rounds: 'giocate', played: 'giocati', itm: 'a premio' },
 };
 const T3 = {
-  en: { docsH: 'Upload your documents', docsP: 'Clear photos, all four corners visible. Accepted: JPG, PNG or PDF.', fIdFront: 'ID document · front', fIdBack: 'ID document · back', fResidence: 'Proof of residence', fResidenceHint: 'Utility bill, bank statement or residence certificate (last 3 months)', upload: 'Upload', replace: 'Replace', uploaded: 'Uploaded', later: 'Later', docsDone: 'Documents uploaded: we will check them shortly.', docsMissing: 'To withdraw we need your ID (front and back) and a proof of residence.', e_file_type: 'Use a photo (JPG/PNG) or a PDF.', e_file_small: 'The file is too small or unreadable.', e_upload: 'Upload failed, try again.', stepAcc: 'Account', stepMe: 'Personal details', stepDoc: 'Identity document', next: 'Continue', backB: 'Back', userOrEmail: 'Username or email', pwHint: 'At least 8 characters, letters and numbers',
+  en: { chatEmpty: 'Say hi to the table 👋', chatPh: 'Write a message…', players: 'players', docsH: 'Upload your documents', docsP: 'Clear photos, all four corners visible. Accepted: JPG, PNG or PDF.', fIdFront: 'ID document · front', fIdBack: 'ID document · back', fResidence: 'Proof of residence', fResidenceHint: 'Utility bill, bank statement or residence certificate (last 3 months)', upload: 'Upload', replace: 'Replace', uploaded: 'Uploaded', later: 'Later', docsDone: 'Documents uploaded: we will check them shortly.', docsMissing: 'To withdraw we need your ID (front and back) and a proof of residence.', e_file_type: 'Use a photo (JPG/PNG) or a PDF.', e_file_small: 'The file is too small or unreadable.', e_upload: 'Upload failed, try again.', stepAcc: 'Account', stepMe: 'Personal details', stepDoc: 'Identity document', next: 'Continue', backB: 'Back', userOrEmail: 'Username or email', pwHint: 'At least 8 characters, letters and numbers',
     firstName: 'First name', lastName: 'Last name', birthDate: 'Date of birth', email: 'Email', phone: 'Mobile number', country: 'Country of residence', taxCode: 'Tax code', taxCodeIT: 'Codice fiscale', address: 'Address', city: 'City', zip: 'ZIP / Postal code',
     docType: 'Document type', docId: 'ID card', docPassport: 'Passport', docLicense: 'Driving licence', docNumber: 'Document number', docExpiry: 'Expiry date',
     consent: 'I am over 18 and accept the Terms and the Privacy Policy. My details are true and match my ID.', kycH: 'Complete your profile', kycP: 'To play with real money we need your personal details and an identity document, as on every regulated poker site.', kycSave: 'Save details',
     kycDone: 'Details saved', kycPending: 'Under review', kycVerified: 'Verified', kycRejected: 'Rejected, contact support', myData: 'Personal details', kycMissing: 'Complete your details to deposit and play for real money.', kycCta: 'Complete now',
     e_kyc_name: 'Enter your first and last name.', e_kyc_birth: 'Check your date of birth.', e_kyc_age: 'You must be at least 18 to play.', e_kyc_email: 'Enter a valid email.', e_kyc_email_taken: 'This email is already registered.', e_kyc_phone: 'Enter a valid mobile number.', e_kyc_country: 'Choose your country.', e_kyc_cf: 'The codice fiscale is not valid or does not match your date of birth.', e_kyc_address: 'Enter your full address.', e_kyc_doc: 'Enter the document details.', e_kyc_doc_expired: 'Your document has expired.', e_kyc_consent: 'Please accept the terms to continue.', e_password8: 'Password: at least 8 characters with letters and numbers.',
     currencyErr: 'This table uses a different currency.', sessionExp: 'Session expired, sign in again.', cardH: 'Pay by card', cardName: 'Cardholder name', payNow: 'Pay', cardSafe: 'Secure payment by Stripe: card details never reach our servers.', iban: 'IBAN', ibanHint: 'Account in your name' },
-  es: { docsH: 'Sube tus documentos', docsP: 'Fotos nítidas, con las cuatro esquinas visibles. Formatos: JPG, PNG o PDF.', fIdFront: 'Documento · anverso', fIdBack: 'Documento · reverso', fResidence: 'Comprobante de domicilio', fResidenceHint: 'Factura, extracto bancario o certificado de residencia (últimos 3 meses)', upload: 'Subir', replace: 'Cambiar', uploaded: 'Subido', later: 'Más tarde', docsDone: 'Documentos subidos: los revisaremos en breve.', docsMissing: 'Para retirar necesitamos tu documento (anverso y reverso) y un comprobante de domicilio.', e_file_type: 'Usa una foto (JPG/PNG) o un PDF.', e_file_small: 'El archivo es demasiado pequeño o no se lee.', e_upload: 'Error al subir, inténtalo de nuevo.', stepAcc: 'Cuenta', stepMe: 'Datos personales', stepDoc: 'Documento de identidad', next: 'Continuar', backB: 'Atrás', userOrEmail: 'Usuario o email', pwHint: 'Mínimo 8 caracteres, letras y números',
+  es: { chatEmpty: 'Saluda a la mesa 👋', chatPh: 'Escribe un mensaje…', players: 'jugadores', docsH: 'Sube tus documentos', docsP: 'Fotos nítidas, con las cuatro esquinas visibles. Formatos: JPG, PNG o PDF.', fIdFront: 'Documento · anverso', fIdBack: 'Documento · reverso', fResidence: 'Comprobante de domicilio', fResidenceHint: 'Factura, extracto bancario o certificado de residencia (últimos 3 meses)', upload: 'Subir', replace: 'Cambiar', uploaded: 'Subido', later: 'Más tarde', docsDone: 'Documentos subidos: los revisaremos en breve.', docsMissing: 'Para retirar necesitamos tu documento (anverso y reverso) y un comprobante de domicilio.', e_file_type: 'Usa una foto (JPG/PNG) o un PDF.', e_file_small: 'El archivo es demasiado pequeño o no se lee.', e_upload: 'Error al subir, inténtalo de nuevo.', stepAcc: 'Cuenta', stepMe: 'Datos personales', stepDoc: 'Documento de identidad', next: 'Continuar', backB: 'Atrás', userOrEmail: 'Usuario o email', pwHint: 'Mínimo 8 caracteres, letras y números',
     firstName: 'Nombre', lastName: 'Apellidos', birthDate: 'Fecha de nacimiento', email: 'Email', phone: 'Móvil', country: 'País de residencia', taxCode: 'Número fiscal', taxCodeIT: 'Codice fiscale', address: 'Dirección', city: 'Ciudad', zip: 'Código postal',
     docType: 'Tipo de documento', docId: 'Documento de identidad', docPassport: 'Pasaporte', docLicense: 'Licencia de conducir', docNumber: 'Número del documento', docExpiry: 'Fecha de vencimiento',
     consent: 'Soy mayor de 18 años y acepto los Términos y la Política de privacidad. Mis datos son verdaderos y coinciden con mi documento.', kycH: 'Completa tu perfil', kycP: 'Para jugar con dinero real necesitamos tus datos y un documento de identidad, como en cualquier sala de póker regulada.', kycSave: 'Guardar datos',
     kycDone: 'Datos guardados', kycPending: 'En revisión', kycVerified: 'Verificado', kycRejected: 'Rechazado, contacta con soporte', myData: 'Datos personales', kycMissing: 'Completa tus datos para depositar y jugar con dinero real.', kycCta: 'Completar ahora',
     e_kyc_name: 'Escribe nombre y apellidos.', e_kyc_birth: 'Revisa la fecha de nacimiento.', e_kyc_age: 'Debes tener al menos 18 años.', e_kyc_email: 'Escribe un email válido.', e_kyc_email_taken: 'Este email ya está registrado.', e_kyc_phone: 'Escribe un móvil válido.', e_kyc_country: 'Elige tu país.', e_kyc_cf: 'El codice fiscale no es válido o no coincide con la fecha de nacimiento.', e_kyc_address: 'Escribe la dirección completa.', e_kyc_doc: 'Escribe los datos del documento.', e_kyc_doc_expired: 'El documento está vencido.', e_kyc_consent: 'Acepta los términos para continuar.', e_password8: 'Contraseña: mínimo 8 caracteres con letras y números.',
     currencyErr: 'Esta mesa usa otra moneda.', sessionExp: 'Sesión caducada, vuelve a entrar.', cardH: 'Pagar con tarjeta', cardName: 'Titular de la tarjeta', payNow: 'Pagar', cardSafe: 'Pago seguro con Stripe: los datos de la tarjeta no pasan por nuestros servidores.', iban: 'IBAN', ibanHint: 'Cuenta a tu nombre' },
-  it: { docsH: 'Carica i documenti', docsP: 'Foto nitide, con tutti e quattro gli angoli visibili. Formati: JPG, PNG o PDF.', fIdFront: 'Documento · fronte', fIdBack: 'Documento · retro', fResidence: 'Prova di residenza', fResidenceHint: 'Bolletta, estratto conto o certificato di residenza (ultimi 3 mesi)', upload: 'Carica', replace: 'Sostituisci', uploaded: 'Caricato', later: 'Più tardi', docsDone: 'Documenti caricati: li verificheremo a breve.', docsMissing: 'Per prelevare servono il documento d’identità (fronte e retro) e una prova di residenza.', e_file_type: 'Usa una foto (JPG/PNG) o un PDF.', e_file_small: 'Il file è troppo piccolo o illeggibile.', e_upload: 'Caricamento non riuscito, riprova.', stepAcc: 'Account', stepMe: 'Dati personali', stepDoc: 'Documento d’identità', next: 'Continua', backB: 'Indietro', userOrEmail: 'Nome utente o email', pwHint: 'Almeno 8 caratteri, lettere e numeri',
+  it: { chatEmpty: 'Saluta il tavolo 👋', chatPh: 'Scrivi un messaggio…', players: 'giocatori', docsH: 'Carica i documenti', docsP: 'Foto nitide, con tutti e quattro gli angoli visibili. Formati: JPG, PNG o PDF.', fIdFront: 'Documento · fronte', fIdBack: 'Documento · retro', fResidence: 'Prova di residenza', fResidenceHint: 'Bolletta, estratto conto o certificato di residenza (ultimi 3 mesi)', upload: 'Carica', replace: 'Sostituisci', uploaded: 'Caricato', later: 'Più tardi', docsDone: 'Documenti caricati: li verificheremo a breve.', docsMissing: 'Per prelevare servono il documento d’identità (fronte e retro) e una prova di residenza.', e_file_type: 'Usa una foto (JPG/PNG) o un PDF.', e_file_small: 'Il file è troppo piccolo o illeggibile.', e_upload: 'Caricamento non riuscito, riprova.', stepAcc: 'Account', stepMe: 'Dati personali', stepDoc: 'Documento d’identità', next: 'Continua', backB: 'Indietro', userOrEmail: 'Nome utente o email', pwHint: 'Almeno 8 caratteri, lettere e numeri',
     firstName: 'Nome', lastName: 'Cognome', birthDate: 'Data di nascita', email: 'Email', phone: 'Cellulare', country: 'Paese di residenza', taxCode: 'Codice fiscale', taxCodeIT: 'Codice fiscale', address: 'Indirizzo', city: 'Città', zip: 'CAP',
     docType: 'Tipo di documento', docId: 'Carta d’identità', docPassport: 'Passaporto', docLicense: 'Patente di guida', docNumber: 'Numero del documento', docExpiry: 'Data di scadenza',
     consent: 'Dichiaro di essere maggiorenne e accetto Termini e Informativa privacy. I miei dati sono veri e corrispondono al documento.', kycH: 'Completa il profilo', kycP: 'Per giocare con soldi veri servono i tuoi dati e un documento d’identità, come su ogni sala di poker regolamentata.', kycSave: 'Salva i dati',
@@ -222,7 +222,8 @@ function onMsg(m) {
   if (m.type === 'sng_result') { showSngResult(m); return; }
   if (m.type === 'table') {
     const prev = S.table; S.table = m.table; S.offset = m.table.now - Date.now();
-    if (route() === 'table') setTimeout(() => dealerAnimate(prev, m.table), 0);
+    if (prev && prev.id === m.table.id && (m.table.chat || []).length > (prev.chat || []).length && !S.chatOpen && !wideChat()) S.chatUnread = (S.chatUnread || 0) + 1;
+    if (route() === 'table') setTimeout(() => { dealerAnimate(prev, m.table); chipAnimate(prev, m.table); }, 0);
     const myTurn = m.table.legal && (!prev || prev.toAct !== m.table.toAct || prev.handNo !== m.table.handNo);
     if (myTurn) vib(60);
     if (route() !== 'table') go('table'); else renderTable();
@@ -250,7 +251,8 @@ function render(keepSheet) {
   if (r === 'table') { if (!S.table) { location.hash = 'lobby'; return; } return renderTable(true); }
   if (r === 'casino') { const g = location.hash.split('-')[1]; if (g && CASINO.some((x) => x.k === g)) S.cg = g; }
   const body = { lobby: viewLobby, premium: viewPremium, wallet: viewWallet, profile: viewProfile, create: viewCreate, tournaments: viewTour, casino: viewCasino }[r] || viewLobby;
-  $app.innerHTML = `<div class="shell">${topbar()}${tabbar(r)}<main class="main">${body()}<p class="footer-note">${esc(t(S.payMode === 'live' ? 'payLive' : S.payMode === 'test' ? 'payTest' : 'demo'))}</p></main></div>`;
+  const enter = S.lastView !== r; S.lastView = r;
+  $app.innerHTML = `<div class="shell ${enter ? 'enter' : ''}">${topbar()}${tabbar(r)}<main class="main">${body()}<p class="footer-note">${esc(t(S.payMode === 'live' ? 'payLive' : S.payMode === 'test' ? 'payTest' : 'demo'))}</p></main></div>`;
   bindCommon();
   maybeInstallBanner();
 }
@@ -465,6 +467,9 @@ const VARIANTS = [
   { k: 'draw5', n: 'Five Card Draw', c: ['10♥', '10♠'], bg: 'linear-gradient(135deg,#1F4D4D,#0F2A2A)', lim: 'No Limit · 1 draw', max: 6 },
 ];
 const VNAME = Object.fromEntries(VARIANTS.map((v) => [v.k, v.n]));
+// colori del panno per ogni gioco (gli stessi delle grafiche nella lobby)
+const FELT = { holdem: ['#1FA06A', '#13784F', '#0A3F2A'], omaha: ['#2A7BC0', '#1C5C92', '#0B2440'], omahahl: ['#7A45BD', '#5B2E92', '#24123F'], stud7: ['#B8792A', '#8A5A1C', '#3B240B'], shortdeck: ['#B42A50', '#8C1B3D', '#3A0A18'], draw5: ['#2E9290', '#23706F', '#0E3030'] };
+const wideChat = () => window.matchMedia('(min-width: 1100px)').matches;
 const CASINO = [
   { k: 'blackjack', n: 'Blackjack', s: '21', bg: '#12593B' }, { k: 'baccarat', n: 'Baccarat', s: '9', bg: '#7A1626' }, { k: 'caribbean', n: 'Caribbean Stud', s: '♠', bg: '#123A5C' },
   { k: 'casinoholdem', n: "Casino Hold'em", s: 'AK', bg: '#3A1F5C' }, { k: 'threecard', n: 'Three Card Poker', s: '3', bg: '#5C3A12' }, { k: 'uth', n: "Ultimate Texas Hold'em", s: 'U', bg: '#1F4D4D' },
@@ -680,7 +685,7 @@ function renderTable(full) {
   if (draw && S.discKey !== tb.handNo + ':' + tb.state) { S.discKey = tb.handNo + ':' + tb.state; S.discards = new Set(); }
   const seats = tb.seats.map((s, i) => {
     const k = (i - ref + n) % n; const p = seatPos(n, k);
-    if (i === me && s) return `<div class="seat ${s.inHand || tb.state === 'waiting' || tb.state === 'registering' ? '' : 'out'}" style="left:${p.x}%;top:${p.y}%">${tb.dealer === i && !stud ? '<span class="dealer">D</span>' : ''}<div class="av ${tb.toAct === i ? 'turn' : ''}">${avatar(s.avatar, 40, '2px solid #E9BC52')}</div><div class="plate" style="border-color:var(--gold)"><b>${esc(s.name)}</b><span>${fmtS(s.stack, cur)}</span></div></div>${s.bet ? `<span class="bet" style="left:50%;top:${47 + (p.y - 47) * 0.62}%">${fmtS(s.bet, cur)}</span>` : ''}`;
+    if (i === me && s) return `${tb.dealer === i && !stud ? `<span class="dealer hero-btn" style="left:${p.x}%;top:${p.y - 6}%">D</span>` : ''}${s.bet ? `<span class="bet" data-bet="${i}" style="left:${50 + (p.x - 50) * 0.56}%;top:${47 + (p.y - 47) * 0.62}%">${fmtS(s.bet, cur)}</span>` : ''}`; if (false) return `<div class="seat ${s.inHand || tb.state === 'waiting' || tb.state === 'registering' ? '' : 'out'}" style="left:${p.x}%;top:${p.y}%">${tb.dealer === i && !stud ? '<span class="dealer">D</span>' : ''}<div class="av ${tb.toAct === i ? 'turn' : ''}">${avatar(s.avatar, 40, '2px solid #E9BC52')}</div><div class="plate" style="border-color:var(--gold)"><b>${esc(s.name)}</b><span>${fmtS(s.stack, cur)}</span></div></div>${s.bet ? `<span class="bet" style="left:50%;top:${47 + (p.y - 47) * 0.62}%">${fmtS(s.bet, cur)}</span>` : ''}`;
     if (!s) return me < 0 && (!sng || tb.state === 'registering') ? `<button class="seat empty" style="left:${p.x}%;top:${p.y}%" data-sit="${i}"><span class="av">+</span><span class="act" style="color:var(--win)">${sng ? t('register') : t('takeSeat')}</span></button>` : '';
     const actCls = winSeats.has(i) && showdown ? 'win' : s.lastAction === 'FOLD' ? 'fold' : /RAISE|BET/.test(s.lastAction) ? 'raise' : s.lastAction === 'ALL-IN' ? 'allin' : '';
     const actTxt = winSeats.has(i) && showdown ? (s.hand ? s.hand.split(' · ').map(hn).join(' · ') : 'WIN') : s.sittingOut ? 'AWAY' : (ACT_LABEL[S.lang] || ACT_LABEL.en)[s.lastAction] || s.lastAction;
@@ -691,14 +696,15 @@ function renderTable(full) {
     }
     const many = cards.length > 2;
     const holePos = p.x < 20 || p.x > 80 ? 'left:4px;top:-30px;transform:none' : p.x > 55 ? 'left:auto;right:30px;transform:rotate(-6deg)' : '';
-    return `<div class="seat ${s.inHand || tb.state === 'waiting' || tb.state === 'registering' ? '' : 'out'}" style="left:${p.x}%;top:${p.y}%">
+    return `<div class="seat ${s.inHand || tb.state === 'waiting' || tb.state === 'registering' ? '' : 'out'} ${winSeats.has(i) && showdown ? 'winner' : ''}" data-seat="${i}" style="left:${p.x}%;top:${p.y}%">
       ${tb.dealer === i && !stud ? '<span class="dealer">D</span>' : ''}
-      <div class="av ${tb.toAct === i ? 'turn' : ''}">${avatar(s.avatar, 40)}${cards.length ? `<div class="hole ${many ? 'many' : ''} ${stud ? 'studc' : ''}" style="${holePos}">${cards.map(([c, cl]) => card(c, cl + (showdown && winSeats.has(i) ? ' win' : ''))).join('')}</div>` : ''}</div>
+      <div class="av ${tb.toAct === i ? 'turn' : ''}">${tb.toAct === i ? '<i class="ring"></i>' : ''}${avatar(s.avatar, 40)}${cards.length ? `<div class="hole ${many ? 'many' : ''} ${stud ? 'studc' : ''}" style="${holePos}">${cards.map(([c, cl]) => card(c, cl + (showdown && winSeats.has(i) ? ' win' : ''))).join('')}</div>` : ''}</div>
       <div class="plate"><b>${esc(s.name)}</b><span>${fmtS(s.stack, cur)}</span></div>
-      <span class="act ${actCls}">${esc(actTxt || '')}</span>
-    </div>${s.bet ? `<span class="bet" style="left:${50 + (p.x - 50) * 0.56}%;top:${47 + (p.y - 47) * 0.52}%">${fmtS(s.bet, cur)}</span>` : ''}`;
+      <span class="act ${actCls} ${popCls(i, s.lastAction)}">${esc(actTxt || '')}</span>
+    </div>${s.bet ? `<span class="bet" data-bet="${i}" style="left:${50 + (p.x - 50) * 0.56}%;top:${47 + (p.y - 47) * 0.52}%">${fmtS(s.bet, cur)}</span>` : ''}`;
   }).join('');
   const meS = me >= 0 ? tb.seats[me] : null;
+  if (community && tb.board && S.boardBase[tb.handNo] == null) S.boardBase[tb.handNo] = tb.board.length;
   const winText = showdown && tb.winners && tb.winners.length ? tb.winners.map((w) => `${esc(w.name)} ${t('wins')} ${fmtS(w.amount, cur)}${w.hand ? ' · ' + w.hand.split(' · ').map(hn).join(' · ') : ''}`).join(' · ') : '';
   const L = tb.legal;
   const key = tb.handNo + ':' + tb.toAct + ':' + tb.street + ':' + (L ? L.minRaiseTo : '');
@@ -734,7 +740,7 @@ function renderTable(full) {
   }
   // centro del tavolo
   let middle = '';
-  if (community) middle = `<div class="board">${[0, 1, 2, 3, 4].map((i) => card(tb.board[i])).join('')}</div>`;
+  if (community) middle = `<div class="board">${[0, 1, 2, 3, 4].map((i) => tb.board[i] ? `<span class="bc ${fxCls('b' + tb.handNo + ':' + i, 'flipin', 650, (i - (S.boardBase[tb.handNo] ?? i)) * 110)}">${card(tb.board[i])}</span>` : `<span class="bc">${card(null)}</span>`).join('')}</div>`;
   else if (stud && tb.street && tb.state !== 'waiting') middle = `<span class="chip chip-gold">${{ third: '3rd', fourth: '4th', fifth: '5th', sixth: '6th', river: '7th' }[tb.street] || ''} ${t('street').toUpperCase()}</span>`;
   else if (draw && tb.street === 'draw') middle = `<span class="chip chip-gold">${t('drawPhase')}</span>`;
   // overlay torneo
@@ -751,33 +757,42 @@ function renderTable(full) {
     const selectable = draw && L && L.draw;
     const myCards = stud ? meS.hole.map((c) => [c, '']).concat((meS.up || []).map((c) => [c, 'up'])) : meS.hole.map((c) => [c, '']);
     const size = myCards.length > 5 ? 'md' : myCards.length > 2 ? 'mdl' : 'lg';
-    mine = `<div class="me-area"><div class="me-cards">${myCards.map(([c, cl], i) => selectable ? `<button class="cbtn ${S.discards.has(i) ? 'disc' : ''}" data-disc="${i}" aria-pressed="${S.discards.has(i)}">${card(c, size)}</button>` : card(c, size + ' ' + cl + (showdown && winSeats.has(me) ? ' win' : ''))).join('')}</div>${tb.myHand ? `<div class="handname"><b>${tb.myHand.split(' · ').map(hn).join(' · ')}</b></div>` : ''}</div>`;
+    mine = `<div class="me-area">${heroBar(tb, meS, cur, showdown, winSeats)}<div class="me-cards">${myCards.map(([c, cl], i) => selectable ? `<button class="cbtn ${S.discards.has(i) ? 'disc' : ''}" data-disc="${i}" aria-pressed="${S.discards.has(i)}">${card(c, size)}</button>` : `<span class="mc ${fxCls('m' + tb.handNo + ':' + i, 'dealin', 700, 380 + i * 120)}">${card(c, size + ' ' + cl + (showdown && winSeats.has(me) ? ' win' : ''))}</span>`).join('')}</div>${tb.myHand ? `<div class="handname"><b>${tb.myHand.split(' · ').map(hn).join(' · ')}</b></div>` : ''}</div>`;
   }
-  const html = `<div class="table-screen">
+  const enterKey = 'table:' + tb.id;
+  if (meS && !mine) mine = `<div class="me-area">${heroBar(tb, meS, cur, showdown, winSeats)}</div>`;
+  const fc = FELT[tb.variant] || FELT.holdem; const wide = wideChat();
+  const chatPanel = `<div class="tchat-h"><b>${t('chat')}</b><small>${tb.seats.filter(Boolean).length} ${t('players') || ''}</small></div><div class="tchat-log" id="chatlog">${tb.chat.map((c) => `<div><b>${esc(c.name)}</b> <span>${esc(c.text)}</span></div>`).join('') || `<small class="tchat-empty">${t('chatEmpty')}</small>`}</div><form id="chatf" class="tchat-f"><input name="m" aria-label="${t('chat')}" maxlength="140" autocomplete="off" placeholder="${t('chatPh')}"><button class="btn btn-gold" aria-label="${t('send')}">➤</button></form>`;
+  const html = `<div class="table-screen v-${tb.variant || 'holdem'} ${wide ? 'with-chat' : ''} ${S.lastView !== 'table:' + tb.id ? 'enter' : ''}" style="--f1:${fc[0]};--f2:${fc[1]};--f3:${fc[2]}"><div class="tmain">
     <div class="tbar"><button class="icon-btn" data-a="leave" aria-label="${t('leave')}">${ICONS.back}</button>
       <div class="ti"><b>${esc(tb.name)}</b><small>${sub}</small></div>
       ${tb.code ? `<button class="icon-btn" id="shbtn" aria-label="${t('invited')}">${ICONS.share}</button>` : ''}
-      <button class="icon-btn" id="chbtn" aria-label="${t('chat')}">${ICONS.chat}</button></div>
+      ${wide ? '' : `<button class="icon-btn" id="chbtn" aria-label="${t('chat')}">${ICONS.chat}${S.chatUnread ? '<i class="dotn"></i>' : ''}</button>`}</div>
     ${sng && tb.state !== 'registering' && tb.state !== 'finished' ? `<div class="sngstrip">🏆 ${sng.prizes.map((p, i) => `${i + 1}° <b>${fmtS(p, tb.currency)}${curL(tb.currency)}</b>`).join(' · ')} · ${tb.seats.filter(Boolean).length}/${sng.entrants}</div>` : ''}
     <div class="felt-wrap">
       ${tb.seeAll ? `<span class="peek-tag">TEST · ALL CARDS VISIBLE</span>` : ''}
       ${dealerHtml(tb)}
-      <div class="felt"><div></div></div>
+      <div class="felt"><div><span class="felt-logo">${wordmark(30)}</span><span class="felt-line"></span></div></div>
       ${winText && !sngBox ? `<div class="winbanner">🏆 ${winText}</div>` : ''}
-      <div class="center"><div class="pot"><small>${t('pot')}</small><span class="gold-text">${fmt(tb.pot, cur)}</span></div>${middle}</div>
+      <div class="center"><div class="pot" data-pot><small>${t('pot')}</small><span class="gold-text" id="potv">${fmt(S.potShown != null && S.potHand === tb.handNo ? S.potShown : tb.pot, cur)}</span></div>${middle}</div>
       ${seats}
       ${sngBox}
     </div>
     ${mine}
     <div class="actions">${actions}</div>
-    ${chatHtml}
+    </div>${wide ? `<aside class="tchat">${chatPanel}</aside>` : chatHtml}
   </div>`;
-  const ae = document.activeElement; const typing = ae && ae.name === 'm' ? ae.value : null;
+  const ae = document.activeElement; const typing = ae && ae.name === 'm' ? ae.value : null; const keepFocus = ae && ae.name === 'm';
+  const logEl = document.getElementById('chatlog'); const atBottom = !logEl || logEl.scrollTop + logEl.clientHeight >= logEl.scrollHeight - 20;
   $app.innerHTML = html;
-  if (typing != null) { const i = $app.querySelector('#chatf input'); i.value = typing; i.focus(); }
+  if (typing != null) { const i = $app.querySelector('#chatf input'); if (i) { i.value = typing; if (keepFocus) i.focus(); } }
+  { const l = document.getElementById('chatlog'); if (l && atBottom) l.scrollTop = 1e6; }
   load3dDealer();
   if (window.PNDealer && window.PNDealer.ready) window.PNDealer.mount($app.querySelector('.dlr3d'));
+  placeDealer();
+  S.lastView = enterKey;
   bindTable();
+  tweenPot(tb, cur);
 }
 function renderTableBar() { if (route() === 'table') renderTable(); }
 function bindTable() {
@@ -804,6 +819,7 @@ function bindTable() {
     S.raiseTo = Math.max(L.minRaiseTo, Math.min(L.maxRaiseTo, target)); upd();
   });
   const ch = document.getElementById('chbtn'); if (ch) ch.onclick = () => { S.chatOpen = true; renderTable(); const l = document.getElementById('chatlog'); if (l) l.scrollTop = 1e6; };
+  if (S.chatOpen || wideChat()) S.chatUnread = 0;
   const bd = document.getElementById('chatbd'); if (bd) { bd.onclick = (e) => { if (e.target === bd) { S.chatOpen = false; renderTable(); } }; const l = document.getElementById('chatlog'); if (l) l.scrollTop = 1e6; }
   const cf = document.getElementById('chatf'); if (cf) cf.onsubmit = (e) => { e.preventDefault(); const v = cf.elements.m.value.trim(); if (v) wsend({ type: 'chat', text: v }); cf.elements.m.value = ''; };
   const sh = document.getElementById('shbtn'); if (sh) sh.onclick = () => showShare(tb.code);
@@ -811,10 +827,90 @@ function bindTable() {
 setInterval(() => {
   const el = document.getElementById('tmr'); const tb = S.table;
   if (el && tb && tb.legal) { const left = Math.max(0, tb.deadline - (Date.now() + S.offset)); el.style.width = (left / 20000 * 100) + '%'; el.style.background = left < 6000 ? '#FF8A9A' : '#3DDC97'; }
+  if (tb && tb.deadline) document.querySelectorAll('.av .ring').forEach((r) => { const left = Math.max(0, tb.deadline - (Date.now() + S.offset)); r.style.setProperty('--p', (left / 20000 * 360).toFixed(0) + 'deg'); r.classList.toggle('late', left < 6000); });
   const cd = document.getElementById('sngcd');
   if (cd && tb && tb.sng) { const left = Math.max(0, Math.ceil((tb.sng.startAt - (Date.now() + S.offset)) / 1000)); cd.textContent = left + 's'; }
   document.querySelectorAll('[data-cd]').forEach((x) => { const left = Math.max(0, Math.ceil((+x.dataset.cd - Date.now()) / 1000)); x.textContent = left + 's'; });
 }, 250);
+
+// ───────────────────────── ANIMAZIONI DEL TAVOLO ─────────────────────────
+// ogni animazione ha un orologio: se il tavolo si ridisegna a metà, riparte dal punto giusto (ritardo negativo) invece che da zero
+S.fx = {}; S.boardBase = {};
+function fxCls(key, cls, dur, delay) {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return '';
+  const now = Date.now(); if (Object.keys(S.fx).length > 400) S.fx = {}; if (!S.fx[key]) S.fx[key] = now + (delay || 0);
+  const el = now - S.fx[key]; if (el > dur) return '';
+  return `${cls}" style="animation-delay:${-el}ms`;
+}
+function popCls(i, a) { const k = 'a' + i; if (!a) { S.fx['last' + k] = ''; return ''; } if (S.fx['last' + k] !== a) { S.fx['last' + k] = a; delete S.fx[k]; } return fxCls(k, 'pop', 600, 0); }
+function heroBar(tb, s, cur, showdown, winSeats) {
+  const win = showdown && winSeats.has(tb.mySeat); const turn = tb.toAct === tb.mySeat;
+  const act = win ? (s.hand ? s.hand.split(' · ').map(hn).join(' · ') : 'WIN') : s.sittingOut ? 'AWAY' : (ACT_LABEL[S.lang] || ACT_LABEL.en)[s.lastAction] || s.lastAction || '';
+  return `<div class="herob ${win ? 'winner' : ''} ${turn ? 'myturn' : ''}" data-seat="${tb.mySeat}"><div class="av ${turn ? 'turn' : ''}">${turn ? '<i class="ring"></i>' : ''}${avatar(s.avatar, 46, '2px solid #E9BC52')}</div>
+    <div class="hero-plate"><b>${esc(s.name)}</b><span>${fmt(s.stack, cur)}</span></div>${act ? `<span class="act ${win ? 'win' : ''} ${popCls(tb.mySeat, s.lastAction)}">${esc(act)}</span>` : ''}</div>`;
+}
+// la croupier sta dietro al tavolo: la linea del bordo nel suo disegno coincide con il bordo superiore del panno
+function placeDealer() {
+  const d = $app.querySelector('.dlr.has3d'), felt = $app.querySelector('.felt'), wrap = $app.querySelector('.felt-wrap');
+  if (!d || !felt || !wrap || !window.PNDealer) return;
+  const box = d.querySelector('.dlr3d'); const fr = felt.getBoundingClientRect(), wr = wrap.getBoundingClientRect();
+  const room = fr.top - wr.top + 14 - 2; // spazio sopra il bordo del tavolo: la testa non deve uscire
+  let w = Math.max(180, Math.min(fr.width * 0.36, 400)), h = w * 0.81;
+  if (h * window.PNDealer.tableLine > room) { h = Math.max(120, room / window.PNDealer.tableLine); w = h / 0.81; }
+  box.style.width = w + 'px'; box.style.height = h + 'px';
+  d.style.top = (fr.top - wr.top + 14 - window.PNDealer.tableLine * h) + 'px';
+}
+window.addEventListener('resize', () => { if (route() === 'table' && S.table) { clearTimeout(S.rsz); S.rsz = setTimeout(() => renderTable(), 120); } });
+function tweenPot(tb, cur) {
+  const el = document.getElementById('potv'); if (!el) return;
+  const from = S.potHand === tb.handNo && S.potShown != null ? S.potShown : tb.pot; const to = tb.pot;
+  S.potHand = tb.handNo; cancelAnimationFrame(S.potRaf);
+  if (from === to) { S.potShown = to; return; }
+  const t0 = performance.now(), dur = 600;
+  const step = (now) => { const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3); S.potShown = Math.round(from + (to - from) * e); const x = document.getElementById('potv'); if (x) x.textContent = fmt(S.potShown, cur); if (k < 1) S.potRaf = requestAnimationFrame(step); else { const p = document.querySelector('[data-pot]'); if (p && to > from) p.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.12)' }, { transform: 'scale(1)' }], { duration: 320, easing: 'ease-out' }); } };
+  S.potRaf = requestAnimationFrame(step);
+}
+// fiches che si muovono sopra al tavolo (in un livello a parte, così non spariscono quando il tavolo si aggiorna)
+function chipFly(from, to, opts) {
+  if (!from || !to || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const a = from.getBoundingClientRect(), b = to.getBoundingClientRect(); const o = opts || {};
+  const n = o.n || 3;
+  for (let i = 0; i < n; i++) {
+    const c = document.createElement('i'); c.className = 'flychip ' + (o.cls || ''); document.body.appendChild(c);
+    const sx = a.left + a.width / 2, sy = a.top + a.height / 2, dx = b.left + b.width / 2 - sx, dy = b.top + b.height / 2 - sy;
+    c.style.left = sx + 'px'; c.style.top = sy + 'px';
+    const arc = -Math.min(60, Math.hypot(dx, dy) * 0.18);
+    c.animate([{ transform: 'translate(-50%,-50%) scale(.7)', opacity: 0 }, { opacity: 1, offset: 0.1 }, { transform: `translate(calc(-50% + ${dx * 0.5}px), calc(-50% + ${dy * 0.5 + arc}px)) scale(1.05)`, offset: 0.5 }, { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(.9)`, opacity: 1, offset: 0.92 }, { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(.6)`, opacity: 0 }],
+      { duration: o.dur || 520, delay: (o.delay || 0) + i * 55, easing: 'cubic-bezier(.3,.6,.25,1)', fill: 'both' }).onfinish = () => c.remove();
+  }
+}
+const seatEl = (i) => $app.querySelector(`[data-seat="${i}"] .av`) || $app.querySelector(`[data-seat="${i}"]`) || $app.querySelector(`[data-bet="${i}"]`);
+function chipAnimate(prev, tb) {
+  if (!prev || prev.id !== tb.id) return;
+  const pot = $app.querySelector('[data-pot]');
+  const same = prev.handNo === tb.handNo;
+  // puntate nuove: dalle fiches del giocatore al punto della puntata
+  tb.seats.forEach((s, i) => { const p = prev.seats[i]; if (s && same && s.bet > ((p && p.bet) || 0)) chipFly(seatEl(i), $app.querySelector(`[data-bet="${i}"]`) || pot, { n: 2, dur: 380 }); });
+  // fine giro: tutte le puntate vanno nel piatto
+  if (same && prev.seats.some((p) => p && p.bet) && !tb.seats.some((s) => s && s.bet) && pot) {
+    prev.seats.forEach((p, i) => { if (p && p.bet) chipFly(seatEl(i), pot, { n: 3, dur: 520, delay: 60 }); });
+  }
+  // vincitore: il piatto va a chi vince
+  if (prev.state !== 'showdown' && tb.state === 'showdown' && tb.winners && pot) {
+    tb.winners.forEach((w, j) => chipFly(pot, seatEl(w.seat), { n: 6, dur: 820, delay: 250 + j * 120, cls: 'win' }));
+    if ((tb.winners || []).some((w) => w.seat === tb.mySeat)) confetti();
+  }
+}
+function confetti() {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const cols = ['#F6D27A', '#E9BC52', '#3DDC97', '#FFFFFF', '#FF8A9A'];
+  for (let i = 0; i < 46; i++) {
+    const c = document.createElement('i'); c.className = 'confetto'; c.style.background = cols[i % cols.length];
+    c.style.left = (50 + (Math.random() - 0.5) * 30) + 'vw'; c.style.top = '58vh'; document.body.appendChild(c);
+    const dx = (Math.random() - 0.5) * 70, dy = -(30 + Math.random() * 40), rot = Math.random() * 720;
+    c.animate([{ transform: 'translate(0,0) rotate(0)', opacity: 1 }, { transform: `translate(${dx}vw,${dy}vh) rotate(${rot / 2}deg)`, opacity: 1, offset: 0.45 }, { transform: `translate(${dx * 1.2}vw,${dy + 60}vh) rotate(${rot}deg)`, opacity: 0 }], { duration: 1600 + Math.random() * 600, easing: 'cubic-bezier(.2,.6,.4,1)', delay: Math.random() * 150 }).onfinish = () => c.remove();
+  }
+}
 
 // ───────────────────────── CROUPIER ANIMATA ─────────────────────────
 // Croupier 3D (Meshy): caricata solo quando si apre un tavolo; se il WebGL non c'è resta quella disegnata
@@ -883,19 +979,26 @@ function dealerHtml(tb) {
   return `<div class="dlr ${has3d ? 'has3d' : ''}"><div class="dlr3d"></div>${has3d ? '' : dealerSvg(dealing)}${say ? `<span class="dlr-say">${say}</span>` : ''}</div>`;
 }
 // carte che volano dalla croupier ai giocatori (in un livello sopra al tavolo, così non spariscono quando il tavolo si aggiorna)
-function flyCards(tb, targets) {
+function flyCards(tb, targets, gap) {
   const wrap = document.querySelector('.felt-wrap'); if (!wrap || !targets.length) return;
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  gap = gap || 140;
   const r = wrap.getBoundingClientRect();
-  const sx = r.left + r.width * 0.5 + 30, sy = r.top + 92;
+  // le carte partono dalla mano della croupier 3D (o dal centro in alto se non c'è)
+  const cv = document.querySelector('.dlr3d canvas'); let sx = r.left + r.width * 0.5, sy = r.top + 70;
+  if (cv && window.PNDealer && window.PNDealer.ready) { const cr = cv.getBoundingClientRect(); const hp = window.PNDealer.handPoint(); sx = cr.left + cr.width * hp.x; sy = cr.top + cr.height * hp.y; }
+  try { if (window.PNDealer && window.PNDealer.ready) window.PNDealer.dealTo(targets.map((t) => Math.max(-1, Math.min(1, (t.x - 50) / 40))), gap); } catch (e) { }
   targets.forEach((t, i) => {
     const c = document.createElement('div'); c.className = 'flycard' + (t.face ? ' face' : '');
     c.style.left = sx + 'px'; c.style.top = sy + 'px';
     document.body.appendChild(c);
-    const dx = r.left + r.width * t.x / 100 - sx, dy = r.top + r.height * t.y / 100 - sy;
-    const rot = (Math.random() * 30 - 15).toFixed(0);
-    c.animate([{ transform: 'translate(-50%,-50%) scale(.6) rotate(-30deg)', opacity: 0 }, { opacity: 1, offset: 0.15 }, { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(1) rotate(${rot}deg)`, opacity: 1, offset: 0.85 }, { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(.9) rotate(${rot}deg)`, opacity: 0 }],
-      { duration: 520, delay: i * 85, easing: 'cubic-bezier(.2,.7,.3,1)', fill: 'both' }).onfinish = () => c.remove();
+    const hero = t.hero && document.querySelector('.me-area');
+    const tx = hero ? hero.getBoundingClientRect().left + hero.getBoundingClientRect().width / 2 : r.left + r.width * t.x / 100;
+    const ty = hero ? hero.getBoundingClientRect().top + 40 : r.top + r.height * t.y / 100;
+    const dx = tx - sx, dy = ty - sy;
+    const rot = (Math.random() * 30 - 15).toFixed(0), spin = dx < 0 ? -360 : 360;
+    c.animate([{ transform: 'translate(-50%,-50%) scale(.5) rotate(0deg)', opacity: 0 }, { opacity: 1, offset: 0.12 }, { transform: `translate(calc(-50% + ${dx * 0.55}px), calc(-50% + ${dy * 0.5 - 24}px)) scale(1.05) rotate(${spin * 0.6}deg)`, offset: 0.55 }, { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(1) rotate(${spin + +rot}deg)`, opacity: 1, offset: 0.9 }, { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(.9) rotate(${spin + +rot}deg)`, opacity: 0 }],
+      { duration: 560, delay: i * gap + gap * 0.45, easing: 'cubic-bezier(.2,.7,.3,1)', fill: 'both' }).onfinish = () => c.remove();
   });
 }
 function dealerAnimate(prev, tb) {
@@ -907,10 +1010,9 @@ function dealerAnimate(prev, tb) {
     const seats = tb.seats.map((s, i) => (s && s.inHand ? i : -1)).filter((i) => i >= 0);
     const rounds = Math.min(2, Math.max(1, (tb.seats[seats[0]] || { hole: [] }).hole.length || 2));
     const targets = [];
-    for (let r = 0; r < rounds; r++) seats.forEach((i) => { const p = seatPos(n, (i - ref + n) % n); targets.push({ x: p.x, y: i === tb.mySeat ? 96 : p.y }); });
-    S.dealUntil = Date.now() + 400 + targets.length * 85;
-    dealerPlay('deal');
-    flyCards(tb, targets);
+    for (let r = 0; r < rounds; r++) seats.forEach((i) => { const p = seatPos(n, (i - ref + n) % n); targets.push({ x: p.x, y: p.y, hero: i === tb.mySeat }); });
+    S.dealUntil = Date.now() + 500 + targets.length * 140;
+    flyCards(tb, targets, 140);
     setTimeout(() => { if (route() === 'table') renderTable(); }, S.dealUntil - Date.now() + 30);
   } else if (prev && prev.id === tb.id && prev.handNo === tb.handNo && (tb.board || []).length > (prev.board || []).length) {
     const add = tb.board.length - prev.board.length;
