@@ -34,6 +34,14 @@ const SNG_TEMPLATES = [
   { key: 'short-sc', name: 'Short Deck Sit & Go', variant: 'shortdeck', currency: 'SC', buyIn: 500 },
 ];
 const SNG_FEE = 0.1;
+// Valuta dei soldi veri: euro per chi si iscrive dall'Italia, dollari per tutti gli altri (fissata all'iscrizione)
+const MONEY = { USD: { sym: '$', code: 'usd' }, EUR: { sym: '€', code: 'eur' } };
+const moneyOf = (u) => (u && u.money === 'EUR' ? 'EUR' : 'USD');
+const symOf = (u) => MONEY[moneyOf(u)].sym;
+// Sessione: dopo 60 minuti senza attività (o 24 ore in tutto) bisogna rimettere la password
+const SESSION_IDLE = 60 * 60 * 1000, SESSION_MAX = 24 * 60 * 60 * 1000;
+// tavoli cash e Sit & Go in euro: copie di quelli in dollari con nomi italiani
+const EU_NAMES = { manhattan: 'Milano', austin: 'Torino Micro', bellagio: 'Sanremo Suite', 'plo-reno': 'Napoli PLO', 'short-sc': 'Venezia Short Deck', 'stud-sc': 'Palermo 7 Stud', 'draw-sc': 'Bari Draw', diamond: 'Diamante High Roller' };
 
 module.exports = function attach(app, server, { dataDir, requireAdmin, express }) {
   const FILE = path.join(dataDir, 'pokernova.json');
@@ -92,13 +100,66 @@ module.exports = function attach(app, server, { dataDir, requireAdmin, express }
   let closing = false;
   for (const sig of ['SIGTERM', 'SIGINT']) process.on(sig, () => { if (closing) return; closing = true; flush().finally(() => process.exit(0)); setTimeout(() => process.exit(0), 5000); });
 
+  // ─── Dati anagrafici (KYC) ───
+  const CF_ODD = { 0: 1, 1: 0, 2: 5, 3: 7, 4: 9, 5: 13, 6: 15, 7: 17, 8: 19, 9: 21, A: 1, B: 0, C: 5, D: 7, E: 9, F: 13, G: 15, H: 17, I: 19, J: 21, K: 2, L: 4, M: 18, N: 20, O: 11, P: 3, Q: 6, R: 8, S: 12, T: 14, U: 16, V: 10, W: 22, X: 25, Y: 24, Z: 23 };
+  function checkCF(cf, birth) {
+    cf = String(cf || '').toUpperCase().replace(/\s/g, '');
+    if (!/^[A-Z]{6}[0-9LMNPQRSTUV]{2}[ABCDEHLMPRST][0-9LMNPQRSTUV]{2}[A-Z][0-9LMNPQRSTUV]{3}[A-Z]$/.test(cf)) return null;
+    let sum = 0; for (let i = 0; i < 15; i++) { const c = cf[i]; sum += i % 2 === 0 ? CF_ODD[c] : (/[0-9]/.test(c) ? +c : c.charCodeAt(0) - 65); }
+    if (String.fromCharCode(65 + (sum % 26)) !== cf[15]) return null;
+    // la data di nascita scritta nel codice deve combaciare con quella inserita
+    const dig = (x) => x.replace(/[LMNPQRSTUV]/g, (c) => 'LMNPQRSTUV'.indexOf(c));
+    const yy = +dig(cf.slice(6, 8)), mm = 'ABCDEHLMPRST'.indexOf(cf[8]) + 1; let dd = +dig(cf.slice(9, 11)); if (dd > 40) dd -= 40;
+    if (birth && (birth.getUTCFullYear() % 100 !== yy || birth.getUTCMonth() + 1 !== mm || birth.getUTCDate() !== dd)) return null;
+    return cf;
+  }
+  const clean = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, n || 80);
+  function validateKyc(b, selfId) {
+    const k = {
+      firstName: clean(b.firstName, 40), lastName: clean(b.lastName, 40), birthDate: clean(b.birthDate, 10), email: clean(b.email, 90).toLowerCase(), phone: clean(b.phone, 20).replace(/[^\d+]/g, ''),
+      country: clean(b.country, 2).toUpperCase(), taxCode: clean(b.taxCode, 16).toUpperCase(), address: clean(b.address, 90), city: clean(b.city, 50), zip: clean(b.zip, 10),
+      docType: ['id', 'passport', 'license'].includes(b.docType) ? b.docType : '', docNumber: clean(b.docNumber, 20).toUpperCase(), docExpiry: clean(b.docExpiry, 10),
+    };
+    if (k.firstName.length < 2 || k.lastName.length < 2) return { error: 'kyc_name' };
+    const bd = new Date(k.birthDate + 'T00:00:00Z'); if (isNaN(bd)) return { error: 'kyc_birth' };
+    const now = new Date(); let age = now.getUTCFullYear() - bd.getUTCFullYear(); if (now.getUTCMonth() < bd.getUTCMonth() || (now.getUTCMonth() === bd.getUTCMonth() && now.getUTCDate() < bd.getUTCDate())) age--;
+    if (age < 18) return { error: 'kyc_age' }; if (age > 110) return { error: 'kyc_birth' };
+    if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(k.email)) return { error: 'kyc_email' };
+    if (Object.values(db.users).some((x) => x.id !== selfId && x.kyc && x.kyc.email === k.email)) return { error: 'kyc_email_taken' };
+    if (!/^\+?\d{8,15}$/.test(k.phone)) return { error: 'kyc_phone' };
+    if (!/^[A-Z]{2}$/.test(k.country)) return { error: 'kyc_country' };
+    if (k.country === 'IT') { const cf = checkCF(k.taxCode, bd); if (!cf) return { error: 'kyc_cf' }; k.taxCode = cf; }
+    else k.taxCode = k.taxCode.replace(/[^A-Z0-9-]/g, '');
+    if (k.address.length < 4 || k.city.length < 2 || k.zip.length < 3) return { error: 'kyc_address' };
+    const ex = new Date(k.docExpiry + 'T23:59:59Z');
+    if (!k.docType || k.docNumber.length < 5 || isNaN(ex)) return { error: 'kyc_doc' };
+    if (ex < now) return { error: 'kyc_doc_expired' };
+    if (b.consent !== true) return { error: 'kyc_consent' };
+    k.submittedAt = Date.now();
+    return { kyc: k };
+  }
+  // documenti caricati: fronte (e retro, tranne il passaporto) e prova di residenza
+  const FILE_KINDS = ['idFront', 'idBack', 'residence'];
+  const filesNeeded = (u) => (u && u.kyc && u.kyc.docType === 'passport' ? ['idFront', 'residence'] : FILE_KINDS);
+  const filesOk = (u) => filesNeeded(u).every((k) => u.kycFiles && u.kycFiles[k]);
+  // dati anagrafici: servono per depositare e giocare con soldi veri; i documenti caricati servono per prelevare
+  const kycOk = (u) => !!(u && u.kyc);
+  // soldi veri (Cash Chips) solo con i dati anagrafici compilati
+  const needKyc = (u, cur) => cur === 'SC' && !kycOk(u);
+
   const hash = (pw, salt) => crypto.scryptSync(String(pw), salt, 32).toString('hex');
-  const pub = (u) => ({ id: u.id, username: u.username, gc: u.gc, sc: u.sc, refCode: u.refCode, firstPurchaseDone: !!u.firstPurchaseDone, seeAll: !!u.seeAll, avatar: u.avatar, lang: u.lang || 'en', txs: (u.txs || []).slice(-30).reverse(), stats: u.stats || { hands: 0, net: { GC: 0, SC: 0 } }, vip: vipTier(u), redemptions: db.redemptions.filter((r) => r.userId === u.id).slice(-10).reverse() });
+  const pub = (u) => ({ id: u.id, username: u.username, money: moneyOf(u), kyc: u.kyc ? { firstName: u.kyc.firstName, lastName: u.kyc.lastName, email: u.kyc.email, country: u.kyc.country, docType: u.kyc.docType, status: u.kycStatus || 'pending', files: Object.fromEntries(filesNeeded(u).map((k) => [k, !!(u.kycFiles && u.kycFiles[k])])) } : null, gc: u.gc, sc: u.sc, refCode: u.refCode, firstPurchaseDone: !!u.firstPurchaseDone, seeAll: !!u.seeAll, avatar: u.avatar, lang: u.lang || 'en', txs: (u.txs || []).slice(-30).reverse(), stats: u.stats || { hands: 0, net: { GC: 0, SC: 0 } }, vip: vipTier(u), redemptions: db.redemptions.filter((r) => r.userId === u.id).slice(-10).reverse() });
   function vipTier(u) { const p = (u.spentUsd || 0); return p >= 500 ? 'DIAMOND' : p >= 150 ? 'PLATINUM' : p >= 20 ? 'GOLD' : 'SILVER'; }
   function tx(u, title, gc, sc) { u.txs = u.txs || []; u.txs.push({ at: Date.now(), title, gc: gc || 0, sc: sc || 0 }); if (u.txs.length > 80) u.txs.shift(); }
   function credit(u, cur, amt, title) { if (cur === 'GC') u.gc += amt; else u.sc += amt; tx(u, title, cur === 'GC' ? amt : 0, cur === 'SC' ? amt : 0); }
-  function userFromReq(req) { const t = (req.headers.authorization || '').replace(/^Bearer /, ''); const id = db.tokens[t]; const u = id && db.users[id]; return u && !u.disabled ? u : null; }
-  function newToken(u) { const t = crypto.randomBytes(24).toString('hex'); db.tokens[t] = u.id; return t; }
+  function tokenUser(t) {
+    const s = db.tokens[t]; if (!s || typeof s !== 'object') return null; // i vecchi accessi senza scadenza non valgono più
+    const now = Date.now(); if (now - s.seen > SESSION_IDLE || now - s.at > SESSION_MAX) { delete db.tokens[t]; return null; }
+    const u = db.users[s.u]; if (!u || u.disabled) return null; s.seen = now; return u;
+  }
+  function userFromReq(req) { return tokenUser((req.headers.authorization || '').replace(/^Bearer /, '')); }
+  setInterval(() => { const now = Date.now(); Object.keys(db.tokens).forEach((k) => { const s = db.tokens[k]; if (!s || typeof s !== 'object' || now - s.seen > SESSION_IDLE || now - s.at > SESSION_MAX) delete db.tokens[k]; }); }, 10 * 60 * 1000);
+  function newToken(u) { const t = crypto.randomBytes(24).toString('hex'); db.tokens[t] = { u: u.id, at: Date.now(), seen: Date.now() }; return t; }
 
   // ─── App web (mobile-first, installabile) ───
   const PUB = path.join(__dirname, '..', 'public', 'pokernova');
@@ -124,30 +185,73 @@ module.exports = function attach(app, server, { dataDir, requireAdmin, express }
   // ─── API giocatori ───
   const api = express.Router();
   api.use((req, res, next) => ready.then(() => next()));
+  // paese di chi si collega: Cloudflare (davanti a Render) lo indica nell'intestazione cf-ipcountry; in mancanza uso il fuso orario del telefono
+  const countryOf = (req) => { const h = String(req.headers['cf-ipcountry'] || '').toUpperCase(); return /^[A-Z]{2}$/.test(h) && h !== 'XX' && h !== 'T1' ? h : null; };
+  const moneyFor = (req, hint) => { const c = countryOf(req) || (hint === 'IT' ? 'IT' : null); return c === 'IT' ? 'EUR' : 'USD'; };
+  api.get('/geo', (req, res) => { const c = countryOf(req); res.json({ country: c, money: moneyFor(req, req.query.hint) }); });
   api.post('/register', (req, res) => {
     const username = String(req.body.username || '').trim();
     const password = String(req.body.password || '');
     if (!/^[\w.\-]{3,16}$/.test(username)) return res.status(400).json({ error: 'username' });
-    if (password.length < 4) return res.status(400).json({ error: 'password' });
+    if (password.length < 8 || !/[A-Za-z]/.test(password) || !/\d/.test(password)) return res.status(400).json({ error: 'password' });
     if (Object.values(db.users).some((u) => u.username.toLowerCase() === username.toLowerCase())) return res.status(409).json({ error: 'taken' });
+    const v = validateKyc(req.body); if (v.error) return res.status(400).json({ error: v.error });
     const salt = crypto.randomBytes(12).toString('hex');
-    const u = { id: crypto.randomUUID(), username, salt, pass: hash(password, salt), gc: 0, sc: 0, createdAt: Date.now(), lastSeen: Date.now(), refCode: 'NOVA-' + username.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 10), avatar: avatarFor(username), lang: ['en', 'es', 'it'].includes(req.body.lang) ? req.body.lang : 'en', stats: { hands: 0, net: { GC: 0, SC: 0 } }, spentUsd: 0 };
+    const u = { id: crypto.randomUUID(), username, salt, pass: hash(password, salt), gc: 0, sc: 0, createdAt: Date.now(), lastSeen: Date.now(), refCode: 'NOVA-' + username.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 10), avatar: avatarFor(username), lang: ['en', 'es', 'it'].includes(req.body.lang) ? req.body.lang : 'en', stats: { hands: 0, net: { GC: 0, SC: 0 } }, spentUsd: 0,
+      money: moneyFor(req, req.body.hint), signupCountry: countryOf(req), kyc: v.kyc, kycStatus: 'pending' };
     credit(u, 'GC', SIGNUP.gc, 'Welcome · Fun Chips'); if (SIGNUP.sc) credit(u, 'SC', SIGNUP.sc, 'Welcome bonus');
     const ref = String(req.body.ref || '').trim().toUpperCase();
     const referrer = ref && Object.values(db.users).find((x) => x.refCode === ref);
-    if (referrer) { u.referredBy = referrer.id; credit(u, 'SC', REFERRAL_SC, 'Referral bonus · invited by ' + referrer.username); credit(referrer, 'SC', REFERRAL_SC, 'Referral bonus · ' + username + ' joined'); referrer.referrals = (referrer.referrals || 0) + 1; }
+    if (referrer) { u.referredBy = referrer.id; credit(u, 'SC', REFERRAL_SC, 'Referral bonus · invited by ' + referrer.username); credit(referrer, 'SC', REFERRAL_SC, 'Referral bonus · ' + username + ' joined'); referrer.referrals = (referrer.referrals || 0) + 1; pushMe(referrer.id); }
     db.users[u.id] = u; const token = newToken(u); save();
     res.json({ token, user: pub(u) });
   });
+  // ─── Documenti caricati (foto del documento e prova di residenza): tabella a parte su Neon, oppure file su disco ───
+  const KYC_DIR = path.join(dataDir, 'kyc');
+  const filesReady = ready.then(() => pool && pool.query('CREATE TABLE IF NOT EXISTS pokernova_files (id text PRIMARY KEY, user_id text NOT NULL, kind text NOT NULL, mime text NOT NULL, data bytea NOT NULL, created_at timestamptz NOT NULL DEFAULT now())')).catch((e) => console.error('PokerNova files:', e.message));
+  async function putFile(id, userId, kind, mime, buf) {
+    await filesReady;
+    if (pool) return pool.query('INSERT INTO pokernova_files (id, user_id, kind, mime, data) VALUES ($1,$2,$3,$4,$5)', [id, userId, kind, mime, buf]);
+    fs.mkdirSync(KYC_DIR, { recursive: true }); fs.writeFileSync(path.join(KYC_DIR, id), buf);
+  }
+  async function getFile(id) {
+    await filesReady;
+    if (pool) { const r = await pool.query('SELECT mime, data FROM pokernova_files WHERE id = $1', [id]); return r.rows[0] || null; }
+    try { return { data: fs.readFileSync(path.join(KYC_DIR, id)) }; } catch (e) { return null; }
+  }
+  const sniff = (b) => b[0] === 0xFF && b[1] === 0xD8 ? 'image/jpeg' : b[0] === 0x89 && b[1] === 0x50 ? 'image/png' : b.slice(0, 4).toString() === '%PDF' ? 'application/pdf' : b.slice(8, 12).toString() === 'WEBP' ? 'image/webp' : null;
+  app.post('/pokernova/api/kyc/file', express.raw({ type: () => true, limit: '6mb' }), (req, res) => ready.then(async () => {
+    const u = userFromReq(req); if (!u) return res.status(401).json({ error: 'auth' });
+    if (!u.kyc) return res.status(400).json({ error: 'kyc' });
+    const kind = String(req.query.kind || ''); if (!FILE_KINDS.includes(kind)) return res.status(400).json({ error: 'kind' });
+    const buf = req.body; if (!Buffer.isBuffer(buf) || buf.length < 2000) return res.status(400).json({ error: 'file_small' });
+    const mime = sniff(buf); if (!mime) return res.status(400).json({ error: 'file_type' });
+    const id = crypto.randomBytes(16).toString('hex');
+    try { await putFile(id, u.id, kind, mime, buf); } catch (e) { console.error('PokerNova upload:', e.message); return res.status(500).json({ error: 'upload' }); }
+    u.kycFiles = u.kycFiles || {}; u.kycFiles[kind] = { id, mime, size: buf.length, at: Date.now() };
+    if (u.kycStatus === 'rejected') u.kycStatus = 'pending';
+    save(); res.json({ user: pub(u) });
+  }));
+  app.get('/pokernova/admin/api/file/:id', requireAdmin, async (req, res) => {
+    const f = await getFile(String(req.params.id).replace(/[^a-f0-9]/g, '')); if (!f) return res.status(404).end();
+    res.setHeader('Content-Type', f.mime || sniff(f.data) || 'application/octet-stream'); res.setHeader('Cache-Control', 'private, max-age=3600'); res.setHeader('X-Content-Type-Options', 'nosniff'); res.send(f.data);
+  });
+  // utenti già iscritti: completano i dati prima di usare soldi veri
+  api.post('/kyc', (req, res) => {
+    const u = userFromReq(req); if (!u) return res.status(401).json({ error: 'auth' });
+    if (u.kyc) return res.status(400).json({ error: 'kyc_done' });
+    const v = validateKyc(req.body, u.id); if (v.error) return res.status(400).json({ error: v.error });
+    u.kyc = v.kyc; u.kycStatus = 'pending'; save(); res.json({ user: pub(u) });
+  });
   api.post('/login', (req, res) => {
     const name = String(req.body.username || '').trim().toLowerCase();
-    const u = Object.values(db.users).find((x) => x.username.toLowerCase() === name);
+    const u = Object.values(db.users).find((x) => x.username.toLowerCase() === name || (x.kyc && x.kyc.email === name));
     if (!u || u.pass !== hash(req.body.password || '', u.salt)) return res.status(401).json({ error: 'login' });
     if (u.disabled) return res.status(403).json({ error: 'disabled' });
     u.lastSeen = Date.now(); const token = newToken(u); save();
     res.json({ token, user: pub(u) });
   });
-  api.get('/me', (req, res) => { const u = userFromReq(req); if (!u) return res.status(401).json({ error: 'auth' }); u.lastSeen = Date.now(); res.json({ user: pub(u), deposits: DEPOSITS, maxBonus: MAX_BONUS, minRedeem: MIN_REDEEM_SC, payMode: payMode() }); });
+  api.get('/me', (req, res) => { const u = userFromReq(req); if (!u) return res.status(401).json({ error: 'auth' }); u.lastSeen = Date.now(); res.json({ user: pub(u), deposits: DEPOSITS, maxBonus: MAX_BONUS, minRedeem: MIN_REDEEM_SC, payMode: payMode(), inlineCard: !!(STRIPE_KEY && STRIPE_PK) }); });
   api.post('/lang', (req, res) => { const u = userFromReq(req); if (!u) return res.status(401).end(); if (['en', 'es', 'it'].includes(req.body.lang)) u.lang = req.body.lang; save(); res.json({ ok: true }); });
   // ─── Depositi: Stripe Checkout se STRIPE_SECRET_KEY è impostata, altrimenti DEMO ───
   const STRIPE_KEY = process.env.STRIPE_SECRET_KEY || '';
@@ -161,36 +265,51 @@ module.exports = function attach(app, server, { dataDir, requireAdmin, express }
   // accredita un deposito una sola volta (bonus +100% sul primo)
   function fulfillDeposit(u, usd, ref, method) {
     const bonus = u.firstPurchaseDone ? 0 : Math.min(usd, MAX_BONUS);
-    const cents = Math.round(usd * 100), bonusC = Math.round(bonus * 100);
+    const cents = Math.round(usd * 100), bonusC = Math.round(bonus * 100); const sym = symOf(u);
     u.sc += cents + bonusC; u.firstPurchaseDone = true; u.spentUsd = +((u.spentUsd || 0) + usd).toFixed(2);
-    tx(u, `Deposit $${usd.toFixed(2)} · ${method}`, 0, cents);
+    tx(u, `Deposit ${sym}${usd.toFixed(2)} · ${method}`, 0, cents);
     if (bonusC) tx(u, 'First deposit bonus +100%', 0, bonusC);
-    db.purchases.push({ at: Date.now(), userId: u.id, username: u.username, pack: 'deposit', usd, gc: 0, sc: cents + bonusC, bonus: !!bonusC, method, ref: ref || null });
-    save(); return !!bonusC;
+    db.purchases.push({ at: Date.now(), userId: u.id, username: u.username, pack: 'deposit', usd, money: moneyOf(u), gc: 0, sc: cents + bonusC, bonus: !!bonusC, method, ref: ref || null });
+    save(); pushMe(u.id); return !!bonusC;
   }
-  function settleSession(sess) {
-    const p = db.payments[sess.id]; if (!p || p.status === 'paid') return p;
-    if (sess.payment_status !== 'paid') return p;
+  // chiude un pagamento Stripe (Checkout o carta inserita nella pagina) dopo aver controllato importo e valuta
+  function settlePayment(id, paid, amount, currency) {
+    const p = db.payments[id]; if (!p || p.status === 'paid' || !paid) return p;
     const u = db.users[p.userId]; if (!u) return p;
-    if (Math.round(sess.amount_total) !== Math.round(p.usd * 100)) { p.status = 'mismatch'; save(); return p; }
-    p.status = 'paid'; p.paidAt = Date.now(); p.doubled = fulfillDeposit(u, p.usd, sess.id, payMode() === 'live' ? 'Stripe' : 'Stripe test');
+    if (Math.round(amount) !== Math.round(p.usd * 100) || String(currency || '').toLowerCase() !== MONEY[p.money || 'USD'].code) { p.status = 'mismatch'; save(); return p; }
+    p.status = 'paid'; p.paidAt = Date.now(); p.doubled = fulfillDeposit(u, p.usd, id, payMode() === 'live' ? 'Stripe' : 'Stripe test');
     return p;
   }
+  const settleSession = (x) => settlePayment(x.id, x.payment_status === 'paid', x.amount_total, x.currency);
+  const settleIntent = (x) => settlePayment(x.id, x.status === 'succeeded', x.amount_received || x.amount, x.currency);
+  const STRIPE_PK = process.env.STRIPE_PUBLISHABLE_KEY || '';
   api.post('/deposit', async (req, res) => {
     const u = userFromReq(req); if (!u) return res.status(401).json({ error: 'auth' });
-    const usd = Math.round(Number(req.body.amount) * 100) / 100;
+    if (!kycOk(u)) return res.status(403).json({ error: 'kyc' });
+    const usd = Math.round(Number(req.body.amount) * 100) / 100; const m = moneyOf(u), sym = MONEY[m].sym;
     if (!(usd >= 10 && usd <= 5000)) return res.status(400).json({ error: 'amount' });
     if (!STRIPE_KEY) { const doubled = fulfillDeposit(u, usd, null, 'DEMO'); return res.json({ user: pub(u), doubled }); }
+    const name = `PokerNova Cash Chips · ${sym}${usd.toFixed(2)}`;
+    const desc = `Game chips for PokerNova online poker and casino games (1 chip = ${sym}1)`;
+    const meta = { 'metadata[userId]': u.id, 'metadata[username]': u.username, 'metadata[amount]': usd.toFixed(2), 'metadata[money]': m };
+    // con la chiave pubblica: modulo carta di Stripe dentro la pagina (PaymentIntent)
+    if (STRIPE_PK && req.body.inline !== false) {
+      try {
+        const pi = await stripe('POST', '/payment_intents', Object.assign({ amount: Math.round(usd * 100), currency: MONEY[m].code, description: name, 'automatic_payment_methods[enabled]': 'true', 'automatic_payment_methods[allow_redirects]': 'never', receipt_email: u.kyc.email }, meta));
+        db.payments[pi.id] = { userId: u.id, username: u.username, usd, money: m, status: 'pending', at: Date.now(), kind: 'card' }; save();
+        return res.json({ clientSecret: pi.client_secret, publishableKey: STRIPE_PK, paymentId: pi.id, amount: usd, money: m, name: (u.kyc.firstName + ' ' + u.kyc.lastName).trim(), email: u.kyc.email });
+      } catch (e) { console.error('PokerNova Stripe (PaymentIntent), passo al Checkout:', e.message); }
+    }
     try {
-      const sess = await stripe('POST', '/checkout/sessions', {
-        mode: 'payment', client_reference_id: u.id,
+      const sess = await stripe('POST', '/checkout/sessions', Object.assign({
+        mode: 'payment', client_reference_id: u.id, customer_email: u.kyc.email,
         success_url: PUBLIC_URL + '/pokernova?pay=ok&sid={CHECKOUT_SESSION_ID}', cancel_url: PUBLIC_URL + '/pokernova?pay=cancel',
-        'line_items[0][quantity]': 1, 'line_items[0][price_data][currency]': 'usd', 'line_items[0][price_data][unit_amount]': Math.round(usd * 100),
-        'line_items[0][price_data][product_data][name]': `Consulenza informatica · $${usd.toFixed(2)}`,
-        'line_items[0][price_data][product_data][description]': 'Game chips for PokerNova online poker and casino games (1 chip = $1)',
-        'metadata[userId]': u.id, 'metadata[username]': u.username, 'metadata[usd]': usd.toFixed(2), 'payment_intent_data[metadata][userId]': u.id,
-      });
-      db.payments[sess.id] = { userId: u.id, username: u.username, usd, status: 'pending', at: Date.now() }; save();
+        'line_items[0][quantity]': 1, 'line_items[0][price_data][currency]': MONEY[m].code, 'line_items[0][price_data][unit_amount]': Math.round(usd * 100),
+        'line_items[0][price_data][product_data][name]': name,
+        'line_items[0][price_data][product_data][description]': desc,
+        'payment_intent_data[metadata][userId]': u.id,
+      }, meta));
+      db.payments[sess.id] = { userId: u.id, username: u.username, usd, money: m, status: 'pending', at: Date.now(), kind: 'checkout' }; save();
       res.json({ checkoutUrl: sess.url });
     } catch (e) { console.error('PokerNova Stripe:', e.message); res.status(502).json({ error: 'payment' }); }
   });
@@ -199,7 +318,7 @@ module.exports = function attach(app, server, { dataDir, requireAdmin, express }
     const u = userFromReq(req); if (!u) return res.status(401).json({ error: 'auth' });
     const sid = String(req.body.sid || ''); const p = db.payments[sid];
     if (!STRIPE_KEY || !p || p.userId !== u.id) return res.status(404).json({ error: 'notfound' });
-    try { if (p.status !== 'paid') settleSession(await stripe('GET', '/checkout/sessions/' + encodeURIComponent(sid))); } catch (e) { return res.status(502).json({ error: 'payment' }); }
+    try { if (p.status !== 'paid') { if (sid.startsWith('pi_')) settleIntent(await stripe('GET', '/payment_intents/' + encodeURIComponent(sid))); else settleSession(await stripe('GET', '/checkout/sessions/' + encodeURIComponent(sid))); } } catch (e) { return res.status(502).json({ error: 'payment' }); }
     res.json({ user: pub(u), status: p.status, doubled: !!p.doubled });
   });
   // webhook Stripe: checkout.session.completed → accredito delle Cash Chips
@@ -211,6 +330,7 @@ module.exports = function attach(app, server, { dataDir, requireAdmin, express }
     if (!ok || !(Math.abs(Date.now() / 1000 - ts) < 300)) return res.status(400).end();
     const ev = req.body;
     if (ev.type === 'checkout.session.completed' || ev.type === 'checkout.session.async_payment_succeeded') settleSession(ev.data.object);
+    if (ev.type === 'payment_intent.succeeded') settleIntent(ev.data.object);
     res.json({ received: true });
   }));
   // Ricarica gratuita delle Fun Chips quando sono quasi finite
@@ -230,11 +350,13 @@ module.exports = function attach(app, server, { dataDir, requireAdmin, express }
   });
   api.post('/redeem', (req, res) => {
     const u = userFromReq(req); if (!u) return res.status(401).json({ error: 'auth' });
+    if (!kycOk(u)) return res.status(403).json({ error: 'kyc' });
+    if (!filesOk(u)) return res.status(403).json({ error: 'docs' });
     const amt = Math.round(Number(req.body.amount) * 100);
     if (!(amt >= MIN_REDEEM_SC)) return res.status(400).json({ error: 'min' });
     if (amt > u.sc) return res.status(400).json({ error: 'balance' });
     u.sc -= amt; tx(u, 'Withdrawal requested · ' + (req.body.method || 'ACH'), 0, -amt);
-    db.redemptions.push({ id: crypto.randomBytes(5).toString('hex'), at: Date.now(), userId: u.id, username: u.username, sc: amt, method: String(req.body.method || 'ACH').slice(0, 40), status: 'pending' });
+    db.redemptions.push({ id: crypto.randomBytes(5).toString('hex'), at: Date.now(), userId: u.id, username: u.username, sc: amt, money: moneyOf(u), iban: clean(req.body.iban, 40).toUpperCase(), method: String(req.body.method || 'ACH').slice(0, 40), status: 'pending' });
     save(); res.json({ user: pub(u) });
   });
   // ─── Casinò (contro il banco) ───
@@ -244,7 +366,7 @@ module.exports = function attach(app, server, { dataDir, requireAdmin, express }
     record: (r) => {
       const u = db.users[r.uid]; if (!u) return;
       const net = r.returned - r.wagered;
-      tx(u, `${GAMES[r.game].name} · bet ${fmtAmt(r.wagered, r.currency)} · ${net >= 0 ? 'won' : 'lost'} ${fmtAmt(Math.abs(net), r.currency)}`, r.currency === 'GC' ? net : 0, r.currency === 'SC' ? net : 0);
+      tx(u, `${GAMES[r.game].name} · bet ${fmtAmt(r.wagered, r.currency, u)} · ${net >= 0 ? 'won' : 'lost'} ${fmtAmt(Math.abs(net), r.currency, u)}`, r.currency === 'GC' ? net : 0, r.currency === 'SC' ? net : 0);
       u.stats = u.stats || { hands: 0, net: { GC: 0, SC: 0 } }; u.stats.casino = u.stats.casino || { rounds: 0, net: { GC: 0, SC: 0 } };
       u.stats.casino.rounds++; u.stats.casino.net[r.currency] += net;
       db.house.casino[r.currency] -= net; db.house.casinoWagered[r.currency] += r.wagered; db.house.casinoRounds++;
@@ -252,10 +374,11 @@ module.exports = function attach(app, server, { dataDir, requireAdmin, express }
       save(); pushMe(u.id);
     },
   });
-  function fmtAmt(a, cur) { return cur === 'GC' ? a.toLocaleString('en-US') + ' FUN' : '$' + (a / 100).toFixed(2); }
+  function fmtAmt(a, cur, u) { return cur === 'GC' ? a.toLocaleString('en-US') + ' FUN' : (u ? symOf(u) : '$') + (a / 100).toFixed(2); }
   api.get('/casino/current', (req, res) => { const u = userFromReq(req); if (!u) return res.status(401).json({ error: 'auth' }); res.json({ round: casino.get(u.id, u.seeAll), games: GAMES }); });
   api.post('/casino/start', (req, res) => {
     const u = userFromReq(req); if (!u) return res.status(401).json({ error: 'auth' });
+    if (needKyc(u, req.body.currency === 'SC' ? 'SC' : 'GC')) return res.status(403).json({ error: 'kyc' });
     const r = casino.start(u.id, String(req.body.game), req.body.currency === 'SC' ? 'SC' : 'GC', req.body.bets || {}, u.seeAll);
     if (r.error) return res.status(400).json(r);
     u.casinoOpen = r.round.done ? null : { currency: r.round.currency, amount: r.round.wagered };
@@ -313,22 +436,25 @@ module.exports = function attach(app, server, { dataDir, requireAdmin, express }
     save(); pushMe(userId);
     sockets.forEach((ws) => { if (ws.user && ws.user.id === userId) send(ws, { type: 'sng_result', place, prize, currency: t.currency, name: t.name }); });
   }
+  const SNG_ALL = SNG_TEMPLATES.flatMap((tpl) => tpl.currency === 'SC' ? [Object.assign({ money: 'USD' }, tpl), Object.assign({}, tpl, { key: tpl.key + '-eu', money: 'EUR' })] : [tpl]);
   const sngOpen = {}; // tpl.key -> table in registrazione
   function openSng(tpl) {
     const id = 'sng-' + tpl.key + '-' + crypto.randomBytes(3).toString('hex');
     const startChips = 1500;
-    const t = addTable({ id, name: tpl.name, currency: tpl.currency, variant: tpl.variant, sb: 10, bb: 20, maxSeats: 6, minBuyIn: 0, maxBuyIn: 0,
+    const t = addTable({ id, name: tpl.name, money: tpl.money, currency: tpl.currency, variant: tpl.variant, sb: 10, bb: 20, maxSeats: 6, minBuyIn: 0, maxBuyIn: 0,
       sng: { tpl, buyIn: tpl.buyIn, fee: Math.round(tpl.buyIn * SNG_FEE), currency: tpl.currency, startChips, handsPerLevel: 6, levels: SNG_LEVELS, prizes: [0.65, 0.35], prizePool: tpl.buyIn * 6, waitMs: 25000 } });
-    sngOpen[tpl.key] = t; return t;
+    t.money = tpl.money || null; sngOpen[tpl.key] = t; return t;
   }
-  function sngList() {
-    return SNG_TEMPLATES.map((tpl) => { const t = sngOpen[tpl.key]; return { key: tpl.key, tableId: t.id, name: tpl.name, variant: tpl.variant, game: VARIANTS[tpl.variant].name, currency: tpl.currency, buyIn: tpl.buyIn, fee: t.sng.fee, prizes: t.sng.prizes.map((p) => Math.round(t.sng.prizePool * p)), registered: t.seated().length, maxPlayers: 6, startAt: t.humans().length ? t.sng.startAt : null, running: [...tables.values()].filter((x) => x.sng && x.sng.tpl.key === tpl.key && x.state !== 'registering' && x.state !== 'finished').length }; });
+  function sngList(money) {
+    return SNG_ALL.filter((tpl) => tpl.currency === 'GC' || tpl.money === (money || 'USD')).map((tpl) => { const t = sngOpen[tpl.key]; return { key: tpl.key, tableId: t.id, name: tpl.name, variant: tpl.variant, game: VARIANTS[tpl.variant].name, currency: tpl.currency, buyIn: tpl.buyIn, fee: t.sng.fee, prizes: t.sng.prizes.map((p) => Math.round(t.sng.prizePool * p)), registered: t.seated().length, maxPlayers: 6, startAt: t.humans().length ? t.sng.startAt : null, running: [...tables.values()].filter((x) => x.sng && x.sng.tpl.key === tpl.key && x.state !== 'registering' && x.state !== 'finished').length }; });
   }
   function registerSng(ws, key) {
     const u = ws.user; const t = sngOpen[key]; if (!t) return send(ws, { type: 'error', error: 'not_found' });
     if (t.seatOf(u.id) >= 0) return watch(ws, t);
     const busy = [...tables.values()].find((x) => x.sng && x.seatOf(u.id) >= 0 && x.state !== 'finished');
     if (busy) return watch(ws, busy);
+    if (needKyc(u, t.currency)) return send(ws, { type: 'error', error: 'kyc' });
+    if (t.currency === 'SC' && t.money !== moneyOf(u)) return send(ws, { type: 'error', error: 'currency' });
     const total = t.sng.buyIn + t.sng.fee; const bal = t.currency === 'GC' ? u.gc : u.sc;
     if (bal < total) return send(ws, { type: 'error', error: 'insufficient', need: total, currency: t.currency });
     tables.forEach((o) => { if (!o.sng && o.seatOf(u.id) >= 0) o.leave(u.id); });
@@ -341,7 +467,8 @@ module.exports = function attach(app, server, { dataDir, requireAdmin, express }
     db.house.sng[t.currency] += t.sng.fee;
     save(); send(ws, { type: 'me', user: pub(u) }); watch(ws, t); sendLobbyAll();
   }
-  function sendLobbyAll() { const L = lobby(); const S = sngList(); sockets.forEach((ws) => { if (ws.user && !ws.tableId) send(ws, { type: 'lobby', tables: L, sngs: S }); }); }
+  function sendLobbyAll() { sockets.forEach((ws) => { if (ws.user && !ws.tableId) sendLobby(ws); }); }
+  function sendLobby(ws) { const m = moneyOf(ws.user); send(ws, { type: 'lobby', tables: lobby(m), sngs: sngList(m), money: m }); }
   const lastTable = {};
   function tableName(userId) { return lastTable[userId] || 'table'; }
   function addTable(o) { const t = new Table(o, hooks); tables.set(t.id, t); return t; }
@@ -363,17 +490,17 @@ module.exports = function attach(app, server, { dataDir, requireAdmin, express }
     { id: 'draw-memphis', name: 'Memphis Draw', variant: 'draw5', currency: 'GC', sb: 250, bb: 500, maxSeats: 6, bots: 4, minBuyIn: 10000, maxBuyIn: 50000 },
     { id: 'draw-sc', name: 'Tampa Draw', variant: 'draw5', currency: 'SC', sb: 5, bb: 10, maxSeats: 6, bots: 4, minBuyIn: 200, maxBuyIn: 1000 },
     { id: 'diamond', name: 'Diamond High Roller', currency: 'SC', sb: 1000, bb: 2000, maxSeats: 2, bots: 1, minBuyIn: 40000, maxBuyIn: 200000, premium: true, minBalance: 40000, tier: 'DIAMOND' },
-  ].forEach(addTable);
-  SNG_TEMPLATES.forEach(openSng);
+  ].forEach((d) => { const t = addTable(d); if (d.currency === 'SC') { t.money = 'USD'; const e = addTable(Object.assign({}, d, { id: d.id + '-eu', name: EU_NAMES[d.id] || d.name })); e.money = 'EUR'; } });
+  SNG_ALL.forEach(openSng);
 
   const bcastT = new Map();
   function scheduleBroadcast(t) { if (bcastT.has(t.id)) return; bcastT.set(t.id, setTimeout(() => { bcastT.delete(t.id); broadcast(t); }, 40)); }
   function broadcast(t) { const set = watchers.get(t.id); if (!set) return; set.forEach((ws) => send(ws, { type: 'table', table: t.view(ws.user && ws.user.id, ws.user && ws.user.seeAll) })); }
   function send(ws, m) { if (ws.readyState === 1) ws.send(JSON.stringify(m)); }
-  function lobby() { return [...tables.values()].filter((t) => !t.isPrivate && !t.sng).map((t) => t.summary()); }
+  function lobby(money) { return [...tables.values()].filter((t) => !t.isPrivate && !t.sng && (t.currency === 'GC' || t.money === (money || 'USD'))).map((t) => Object.assign(t.summary(), { money: t.money || null })); }
   const sockets = new Set();
   function pushMe(userId) { sockets.forEach((ws) => { if (ws.user && ws.user.id === userId) send(ws, { type: 'me', user: pub(ws.user) }); }); }
-  setInterval(() => { const L = lobby(); sockets.forEach((ws) => { if (ws.user && !ws.tableId) send(ws, { type: 'lobby', tables: L, sngs: sngList() }); }); }, 3000);
+  setInterval(() => { sockets.forEach((ws) => { if (ws.user && !ws.tableId) sendLobby(ws); }); }, 3000);
   // pulizia tavoli privati abbandonati e giocatori disconnessi
   setInterval(() => {
     tables.forEach((t) => {
@@ -389,6 +516,8 @@ module.exports = function attach(app, server, { dataDir, requireAdmin, express }
     const u = ws.user; const cur = t.currency; const bal = cur === 'GC' ? u.gc : u.sc;
     if (t.seatOf(u.id) >= 0) return watch(ws, t);
     if (t.sng) return registerSng(ws, t.sng.tpl.key);
+    if (needKyc(u, cur)) return send(ws, { type: 'error', error: 'kyc' });
+    if (cur === 'SC' && (t.money || 'USD') !== moneyOf(u)) return send(ws, { type: 'error', error: 'currency' });
     if (t.premium && bal < t.minBalance) return send(ws, { type: 'error', error: 'premium_locked' });
     let amt = Math.round(Number(buyIn) || t.maxBuyIn);
     amt = Math.min(Math.max(amt, t.minBuyIn), t.maxBuyIn, bal);
@@ -421,21 +550,23 @@ module.exports = function attach(app, server, { dataDir, requireAdmin, express }
       let m; try { m = JSON.parse(raw); } catch (e) { return; }
       if (m.type === 'auth') {
         await ready;
-        const id = db.tokens[m.token]; const u = id && db.users[id];
-        if (!u || u.disabled) return send(ws, { type: 'auth', ok: false });
+        const u = tokenUser(String(m.token || ''));
+        if (!u) return send(ws, { type: 'auth', ok: false });
+        ws.token = String(m.token);
         ws.user = u; u.lastSeen = Date.now();
         send(ws, { type: 'auth', ok: true, user: pub(u) });
-        send(ws, { type: 'lobby', tables: lobby(), sngs: sngList() });
+        sendLobby(ws);
         const seated = [...tables.values()].find((t) => { const i = t.seatOf(u.id); return i >= 0 && !t.seats[i].leaving && t.state !== 'finished'; });
         if (seated) watch(ws, seated);
         return;
       }
       if (!ws.user) return;
+      { const ss = db.tokens[ws.token]; if (ss && typeof ss === 'object') ss.seen = Date.now(); }
       const u = ws.user; const t = ws.tableId && tables.get(ws.tableId);
       switch (m.type) {
         case 'join': { const tt = tables.get(m.tableId) || tables.get('p-' + String(m.code || '').toUpperCase()); if (!tt) return send(ws, { type: 'error', error: 'not_found' }); if (m.watch) return watch(ws, tt); return seatUser(ws, tt, m.buyIn, m.seat); }
         case 'sit': if (t) seatUser(ws, t, m.buyIn, m.seat); break;
-        case 'leave': if (t) { t.leave(u.id); unwatch(ws); send(ws, { type: 'left' }); send(ws, { type: 'lobby', tables: lobby(), sngs: sngList() }); } break;
+        case 'leave': if (t) { t.leave(u.id); unwatch(ws); send(ws, { type: 'left' }); sendLobby(ws); } break;
         case 'act': if (t) t.act(u.id, m.action, m.amount, m.discards); break;
         case 'sng': registerSng(ws, String(m.key)); break;
         case 'sitout': if (t) t.setSitOut(u.id, !!m.value); break;
@@ -448,12 +579,14 @@ module.exports = function attach(app, server, { dataDir, requireAdmin, express }
           const seats = Math.min([2, 6, 9].includes(m.seats) ? m.seats : 6, VARIANTS[m.variant] ? VARIANTS[m.variant].maxSeats : 9);
           const code = makeCode();
           const variant = VARIANTS[m.variant] ? m.variant : 'holdem';
+          if (needKyc(u, cur)) return send(ws, { type: 'error', error: 'kyc' });
           const nt = addTable({ id: 'p-' + code, code, variant, name: String(m.name || (u.username + "'s table")).slice(0, 28), currency: cur, sb, bb, maxSeats: seats, bots: m.solo ? seats - 1 : (m.bots ? Math.max(0, seats - 2) : 0), minBuyIn: bb * 20, maxBuyIn: bb * 100, isPrivate: true, owner: u.id });
+          if (cur === 'SC') nt.money = moneyOf(u);
           send(ws, { type: 'created', code, tableId: nt.id });
           seatUser(ws, nt, m.buyIn);
           break;
         }
-        case 'lobby': unwatch(ws); send(ws, { type: 'lobby', tables: lobby(), sngs: sngList() }); break;
+        case 'lobby': unwatch(ws); sendLobby(ws); break;
       }
     });
     ws.on('close', () => {
@@ -468,7 +601,7 @@ module.exports = function attach(app, server, { dataDir, requireAdmin, express }
   app.get('/pokernova/admin', requireAdmin, (req, res) => res.sendFile(path.join(__dirname, 'admin.html')));
   app.get('/pokernova/admin/api/state', requireAdmin, async (req, res) => {
     await ready;
-    const users = Object.values(db.users).map((u) => ({ id: u.id, username: u.username, gc: u.gc, sc: u.sc, inPlay: u.inPlay, createdAt: u.createdAt, lastSeen: u.lastSeen, spentUsd: u.spentUsd || 0, vip: vipTier(u), stats: u.stats, seeAll: !!u.seeAll, disabled: !!u.disabled, referrals: u.referrals || 0, referredBy: u.referredBy ? (db.users[u.referredBy] || {}).username : null, online: [...sockets].some((s) => s.user && s.user.id === u.id), txs: (u.txs || []).slice(-15).reverse() }));
+    const users = Object.values(db.users).map((u) => ({ id: u.id, username: u.username, gc: u.gc, sc: u.sc, inPlay: u.inPlay, createdAt: u.createdAt, lastSeen: u.lastSeen, spentUsd: u.spentUsd || 0, vip: vipTier(u), stats: u.stats, seeAll: !!u.seeAll, disabled: !!u.disabled, money: moneyOf(u), kyc: u.kyc || null, kycFiles: u.kycFiles || {}, filesNeeded: filesNeeded(u), kycStatus: !u.kyc ? 'missing' : !filesOk(u) ? 'nofiles' : (u.kycStatus || 'pending'), signupCountry: u.signupCountry || null, referrals: u.referrals || 0, referredBy: u.referredBy ? (db.users[u.referredBy] || {}).username : null, online: [...sockets].some((s) => s.user && s.user.id === u.id), txs: (u.txs || []).slice(-15).reverse() }));
     const sum = (k) => users.reduce((t, u) => t + u[k], 0);
     const inPlay = { GC: 0, SC: 0 }; tables.forEach((t) => t.seats.forEach((s) => { if (s && !s.bot && !t.sng) inPlay[t.currency] += s.stack + s.total; }));
     res.json({
@@ -481,7 +614,7 @@ module.exports = function attach(app, server, { dataDir, requireAdmin, express }
         casino: db.house.casino, casinoWagered: db.house.casinoWagered, casinoRounds: db.house.casinoRounds, sng: db.house.sng, sngPlayed: db.house.sngPlayed,
       },
       casinoLog: db.casinoLog.slice().reverse(), sngLog: db.sngLog.slice().reverse(), payMode: payMode(),
-      payments: Object.entries(db.payments || {}).map(([id, p]) => ({ id: id.slice(-10), username: p.username, usd: p.usd, status: p.status, at: p.at, paidAt: p.paidAt || null })).sort((a, b) => b.at - a.at).slice(0, 500),
+      payments: Object.entries(db.payments || {}).map(([id, p]) => ({ id: id.slice(-10), username: p.username, usd: p.usd, money: p.money || 'USD', kind: p.kind || 'checkout', status: p.status, at: p.at, paidAt: p.paidAt || null })).sort((a, b) => b.at - a.at).slice(0, 500),
       users, redemptions: db.redemptions.slice().reverse(), purchases: db.purchases.slice(-1000).reverse(),
       tables: [...tables.values()].filter((t) => !t.sng || t.humans().length).map((t) => Object.assign(t.summary(), { sng: !!t.sng, state: t.state, code: t.code, isPrivate: t.isPrivate, players: t.seated().map((s) => ({ name: s.name, bot: s.bot, stack: s.stack })), hands: t.handsPlayed || 0 })),
     });
@@ -492,7 +625,8 @@ module.exports = function attach(app, server, { dataDir, requireAdmin, express }
     const dg = Math.round(Number(b.gcDelta) || 0), ds = Math.round((Number(b.scDelta) || 0) * 100);
     if (dg || ds) { u.gc = Math.max(0, u.gc + dg); u.sc = Math.max(0, u.sc + ds); tx(u, 'Adjustment by admin' + (b.note ? ' · ' + String(b.note).slice(0, 60) : ''), dg, ds); }
     if (typeof b.seeAll === 'boolean') { u.seeAll = b.seeAll; tables.forEach((t) => { if (t.seatOf(u.id) >= 0) broadcast(t); }); }
-    if (typeof b.disabled === 'boolean') { u.disabled = b.disabled; if (u.disabled) { Object.keys(db.tokens).forEach((k) => { if (db.tokens[k] === u.id) delete db.tokens[k]; }); tables.forEach((t) => t.leave(u.id)); sockets.forEach((s) => { if (s.user && s.user.id === u.id) s.close(); }); } }
+    if (typeof b.disabled === 'boolean') { u.disabled = b.disabled; if (u.disabled) { Object.keys(db.tokens).forEach((k) => { const s = db.tokens[k]; if (s === u.id || (s && s.u === u.id)) delete db.tokens[k]; }); tables.forEach((t) => t.leave(u.id)); sockets.forEach((s) => { if (s.user && s.user.id === u.id) s.close(); }); } }
+    if (['verified', 'rejected', 'pending'].includes(b.kycStatus) && u.kyc) { u.kycStatus = b.kycStatus; tx(u, 'Identity check · ' + b.kycStatus, 0, 0); }
     if (b.password && String(b.password).length >= 4) { u.salt = crypto.randomBytes(12).toString('hex'); u.pass = hash(b.password, u.salt); }
     save(); pushMe(u.id); res.json({ ok: true });
   });

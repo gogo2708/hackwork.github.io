@@ -109,26 +109,55 @@ const T2 = {
     res_win: 'Hai vinto!', res_lose: 'Vince il banco', res_push: 'Pareggio', res_fold: 'Hai passato', res_blackjack: 'Blackjack! 3:2', res_dealer_blackjack: 'Blackjack del banco', res_dealer_not_qualify: 'Il banco non si qualifica', res_bust: 'Sballato', res_win_dealer_not_qualify: 'Hai vinto · il banco non si qualifica', res_player: 'Vince Giocatore', res_banker: 'Vince Banco', res_tie: 'Pareggio',
     casinoStats: 'Casinò', sngStats: 'Sit & Go', rounds: 'giocate', played: 'giocati', itm: 'a premio' },
 };
+const T3 = {
+  en: { docsH: 'Upload your documents', docsP: 'Clear photos, all four corners visible. Accepted: JPG, PNG or PDF.', fIdFront: 'ID document · front', fIdBack: 'ID document · back', fResidence: 'Proof of residence', fResidenceHint: 'Utility bill, bank statement or residence certificate (last 3 months)', upload: 'Upload', replace: 'Replace', uploaded: 'Uploaded', later: 'Later', docsDone: 'Documents uploaded: we will check them shortly.', docsMissing: 'To withdraw we need your ID (front and back) and a proof of residence.', e_file_type: 'Use a photo (JPG/PNG) or a PDF.', e_file_small: 'The file is too small or unreadable.', e_upload: 'Upload failed, try again.', stepAcc: 'Account', stepMe: 'Personal details', stepDoc: 'Identity document', next: 'Continue', backB: 'Back', userOrEmail: 'Username or email', pwHint: 'At least 8 characters, letters and numbers',
+    firstName: 'First name', lastName: 'Last name', birthDate: 'Date of birth', email: 'Email', phone: 'Mobile number', country: 'Country of residence', taxCode: 'Tax code', taxCodeIT: 'Codice fiscale', address: 'Address', city: 'City', zip: 'ZIP / Postal code',
+    docType: 'Document type', docId: 'ID card', docPassport: 'Passport', docLicense: 'Driving licence', docNumber: 'Document number', docExpiry: 'Expiry date',
+    consent: 'I am over 18 and accept the Terms and the Privacy Policy. My details are true and match my ID.', kycH: 'Complete your profile', kycP: 'To play with real money we need your personal details and an identity document, as on every regulated poker site.', kycSave: 'Save details',
+    kycDone: 'Details saved', kycPending: 'Under review', kycVerified: 'Verified', kycRejected: 'Rejected, contact support', myData: 'Personal details', kycMissing: 'Complete your details to deposit and play for real money.', kycCta: 'Complete now',
+    e_kyc_name: 'Enter your first and last name.', e_kyc_birth: 'Check your date of birth.', e_kyc_age: 'You must be at least 18 to play.', e_kyc_email: 'Enter a valid email.', e_kyc_email_taken: 'This email is already registered.', e_kyc_phone: 'Enter a valid mobile number.', e_kyc_country: 'Choose your country.', e_kyc_cf: 'The codice fiscale is not valid or does not match your date of birth.', e_kyc_address: 'Enter your full address.', e_kyc_doc: 'Enter the document details.', e_kyc_doc_expired: 'Your document has expired.', e_kyc_consent: 'Please accept the terms to continue.', e_password8: 'Password: at least 8 characters with letters and numbers.',
+    currencyErr: 'This table uses a different currency.', sessionExp: 'Session expired, sign in again.', cardH: 'Pay by card', cardName: 'Cardholder name', payNow: 'Pay', cardSafe: 'Secure payment by Stripe: card details never reach our servers.', iban: 'IBAN', ibanHint: 'Account in your name' },
+  es: { docsH: 'Sube tus documentos', docsP: 'Fotos nítidas, con las cuatro esquinas visibles. Formatos: JPG, PNG o PDF.', fIdFront: 'Documento · anverso', fIdBack: 'Documento · reverso', fResidence: 'Comprobante de domicilio', fResidenceHint: 'Factura, extracto bancario o certificado de residencia (últimos 3 meses)', upload: 'Subir', replace: 'Cambiar', uploaded: 'Subido', later: 'Más tarde', docsDone: 'Documentos subidos: los revisaremos en breve.', docsMissing: 'Para retirar necesitamos tu documento (anverso y reverso) y un comprobante de domicilio.', e_file_type: 'Usa una foto (JPG/PNG) o un PDF.', e_file_small: 'El archivo es demasiado pequeño o no se lee.', e_upload: 'Error al subir, inténtalo de nuevo.', stepAcc: 'Cuenta', stepMe: 'Datos personales', stepDoc: 'Documento de identidad', next: 'Continuar', backB: 'Atrás', userOrEmail: 'Usuario o email', pwHint: 'Mínimo 8 caracteres, letras y números',
+    firstName: 'Nombre', lastName: 'Apellidos', birthDate: 'Fecha de nacimiento', email: 'Email', phone: 'Móvil', country: 'País de residencia', taxCode: 'Número fiscal', taxCodeIT: 'Codice fiscale', address: 'Dirección', city: 'Ciudad', zip: 'Código postal',
+    docType: 'Tipo de documento', docId: 'Documento de identidad', docPassport: 'Pasaporte', docLicense: 'Licencia de conducir', docNumber: 'Número del documento', docExpiry: 'Fecha de vencimiento',
+    consent: 'Soy mayor de 18 años y acepto los Términos y la Política de privacidad. Mis datos son verdaderos y coinciden con mi documento.', kycH: 'Completa tu perfil', kycP: 'Para jugar con dinero real necesitamos tus datos y un documento de identidad, como en cualquier sala de póker regulada.', kycSave: 'Guardar datos',
+    kycDone: 'Datos guardados', kycPending: 'En revisión', kycVerified: 'Verificado', kycRejected: 'Rechazado, contacta con soporte', myData: 'Datos personales', kycMissing: 'Completa tus datos para depositar y jugar con dinero real.', kycCta: 'Completar ahora',
+    e_kyc_name: 'Escribe nombre y apellidos.', e_kyc_birth: 'Revisa la fecha de nacimiento.', e_kyc_age: 'Debes tener al menos 18 años.', e_kyc_email: 'Escribe un email válido.', e_kyc_email_taken: 'Este email ya está registrado.', e_kyc_phone: 'Escribe un móvil válido.', e_kyc_country: 'Elige tu país.', e_kyc_cf: 'El codice fiscale no es válido o no coincide con la fecha de nacimiento.', e_kyc_address: 'Escribe la dirección completa.', e_kyc_doc: 'Escribe los datos del documento.', e_kyc_doc_expired: 'El documento está vencido.', e_kyc_consent: 'Acepta los términos para continuar.', e_password8: 'Contraseña: mínimo 8 caracteres con letras y números.',
+    currencyErr: 'Esta mesa usa otra moneda.', sessionExp: 'Sesión caducada, vuelve a entrar.', cardH: 'Pagar con tarjeta', cardName: 'Titular de la tarjeta', payNow: 'Pagar', cardSafe: 'Pago seguro con Stripe: los datos de la tarjeta no pasan por nuestros servidores.', iban: 'IBAN', ibanHint: 'Cuenta a tu nombre' },
+  it: { docsH: 'Carica i documenti', docsP: 'Foto nitide, con tutti e quattro gli angoli visibili. Formati: JPG, PNG o PDF.', fIdFront: 'Documento · fronte', fIdBack: 'Documento · retro', fResidence: 'Prova di residenza', fResidenceHint: 'Bolletta, estratto conto o certificato di residenza (ultimi 3 mesi)', upload: 'Carica', replace: 'Sostituisci', uploaded: 'Caricato', later: 'Più tardi', docsDone: 'Documenti caricati: li verificheremo a breve.', docsMissing: 'Per prelevare servono il documento d’identità (fronte e retro) e una prova di residenza.', e_file_type: 'Usa una foto (JPG/PNG) o un PDF.', e_file_small: 'Il file è troppo piccolo o illeggibile.', e_upload: 'Caricamento non riuscito, riprova.', stepAcc: 'Account', stepMe: 'Dati personali', stepDoc: 'Documento d’identità', next: 'Continua', backB: 'Indietro', userOrEmail: 'Nome utente o email', pwHint: 'Almeno 8 caratteri, lettere e numeri',
+    firstName: 'Nome', lastName: 'Cognome', birthDate: 'Data di nascita', email: 'Email', phone: 'Cellulare', country: 'Paese di residenza', taxCode: 'Codice fiscale', taxCodeIT: 'Codice fiscale', address: 'Indirizzo', city: 'Città', zip: 'CAP',
+    docType: 'Tipo di documento', docId: 'Carta d’identità', docPassport: 'Passaporto', docLicense: 'Patente di guida', docNumber: 'Numero del documento', docExpiry: 'Data di scadenza',
+    consent: 'Dichiaro di essere maggiorenne e accetto Termini e Informativa privacy. I miei dati sono veri e corrispondono al documento.', kycH: 'Completa il profilo', kycP: 'Per giocare con soldi veri servono i tuoi dati e un documento d’identità, come su ogni sala di poker regolamentata.', kycSave: 'Salva i dati',
+    kycDone: 'Dati salvati', kycPending: 'In verifica', kycVerified: 'Verificato', kycRejected: 'Rifiutato, contatta l’assistenza', myData: 'Dati personali', kycMissing: 'Completa i tuoi dati per depositare e giocare con soldi veri.', kycCta: 'Completa ora',
+    e_kyc_name: 'Inserisci nome e cognome.', e_kyc_birth: 'Controlla la data di nascita.', e_kyc_age: 'Devi avere almeno 18 anni per giocare.', e_kyc_email: 'Inserisci un’email valida.', e_kyc_email_taken: 'Questa email è già registrata.', e_kyc_phone: 'Inserisci un numero di cellulare valido.', e_kyc_country: 'Scegli il paese.', e_kyc_cf: 'Il codice fiscale non è valido o non corrisponde alla data di nascita.', e_kyc_address: 'Inserisci l’indirizzo completo.', e_kyc_doc: 'Inserisci i dati del documento.', e_kyc_doc_expired: 'Il documento è scaduto.', e_kyc_consent: 'Accetta i termini per continuare.', e_password8: 'Password: almeno 8 caratteri con lettere e numeri.',
+    currencyErr: 'Questo tavolo usa un’altra valuta.', sessionExp: 'Sessione scaduta, accedi di nuovo.', cardH: 'Paga con carta', cardName: 'Intestatario della carta', payNow: 'Paga', cardSafe: 'Pagamento sicuro con Stripe: i dati della carta non passano dai nostri server.', iban: 'IBAN', ibanHint: 'Conto intestato a te' },
+};
 for (const l in T2) Object.assign(T[l], T2[l]);
+for (const l in T3) Object.assign(T[l], T3[l]);
 const ACT_LABEL = { en: { FOLD: 'FOLD', CHECK: 'CHECK', CALL: 'CALL', BET: 'BET', RAISE: 'RAISE', 'ALL-IN': 'ALL-IN', SB: 'SB', BB: 'BB' }, es: { FOLD: 'RETIRA', CHECK: 'PASA', CALL: 'IGUALA', BET: 'APUESTA', RAISE: 'SUBE', 'ALL-IN': 'ALL-IN', SB: 'CP', BB: 'CG' }, it: { FOLD: 'PASSA', CHECK: 'CHECK', CALL: 'VEDE', BET: 'PUNTA', RAISE: 'RILANCIA', 'ALL-IN': 'ALL-IN', SB: 'SB', BB: 'BB' } };
 const HAND_I18N = { es: { 'Three Card Poker': 'Three Card Poker', 'High Card': 'Carta alta', Pair: 'Pareja', 'Two Pair': 'Doble pareja', 'Three of a Kind': 'Trío', Straight: 'Escalera', Flush: 'Color', 'Full House': 'Full', 'Four of a Kind': 'Póker', 'Straight Flush': 'Escalera de color', 'Royal Flush': 'Escalera real' }, it: { 'High Card': 'Carta alta', Pair: 'Coppia', 'Two Pair': 'Doppia coppia', 'Three of a Kind': 'Tris', Straight: 'Scala', Flush: 'Colore', 'Full House': 'Full', 'Four of a Kind': 'Poker', 'Straight Flush': 'Scala colore', 'Royal Flush': 'Scala reale' } };
 
 // ───────────────────────── stato ─────────────────────────
 const S = {
-  token: localStorage.getItem('pn_token') || '', user: null, lobby: [], table: null, packs: {}, minRedeem: 5000,
+  token: sessionStorage.getItem('pn_token') || '', user: null, geoMoney: 'USD', lobby: [], table: null, packs: {}, minRedeem: 5000,
   mode: localStorage.getItem('pn_mode') || 'GC', lang: localStorage.getItem('pn_lang') || (navigator.language || 'en').slice(0, 2),
   authTab: 'signup', sngs: [], cg: localStorage.getItem('pn_cg') || 'blackjack', cr: null, cbusy: false, cbet: {}, discards: new Set(), discKey: '', bacSide: 'banker', pp: true, varFilter: 'all', raiseTo: null, raiseKey: '', ws: null, wsOk: false, installEvt: null, chatOpen: false, created: null, lobbyFilter: 'all',
   pendingCode: new URLSearchParams(location.search).get('t'), ref: new URLSearchParams(location.search).get('ref'),
   offset: 0,
 };
 if (!T[S.lang]) S.lang = 'en';
-const t = (k) => (T[S.lang] && T[S.lang][k]) || T.en[k] || k;
+try { localStorage.removeItem('pn_token'); } catch (e) { }
+const MONEYC = () => (S.user && S.user.money) || S.geoMoney || 'USD';
+const SYM = () => (MONEYC() === 'EUR' ? '€' : '$');
+const eurify = (v) => typeof v === 'string' ? v.replace(/\$/g, '€').replace(/in dollari/g, 'in euro').replace(/in dollars/g, 'in euros').replace(/en dólares/g, 'en euros').replace(/dollari/g, 'euro').replace(/dollars/g, 'euros').replace(/dólares/g, 'euros') : Array.isArray(v) ? v.map(eurify) : v;
+const tRaw = (k) => (T[S.lang] && T[S.lang][k]) || T.en[k] || k;
+const t = (k) => { const v = tRaw(k); return MONEYC() === 'EUR' ? eurify(v) : v; };
 const hn = (h) => (HAND_I18N[S.lang] && HAND_I18N[S.lang][h]) || h;
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const curL = (c) => (c === 'SC' ? '' : ' FUN');
-const curN = (c) => (c === 'SC' ? 'CASH $' : 'FUN');
-const fmt = (units, cur) => cur === 'SC' ? (units < 0 ? '-$' : '$') + (Math.abs(units) / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : Math.round(units).toLocaleString('en-US');
-const fmtS = (units, cur) => cur === 'SC' ? '$' + (units / 100 >= 1000 ? (units / 100000).toFixed(1) + 'K' : (units / 100).toFixed(units % 100 ? 2 : 0)) : units >= 1e6 ? (units / 1e6).toFixed(units % 1e6 ? 1 : 0) + 'M' : units >= 1e4 ? Math.round(units / 1000) + 'K' : units.toLocaleString('en-US');
+const curN = (c) => (c === 'SC' ? 'CASH ' + SYM() : 'FUN');
+const fmt = (units, cur) => cur === 'SC' ? (units < 0 ? '-' + SYM() : SYM()) + (Math.abs(units) / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : Math.round(units).toLocaleString('en-US');
+const fmtS = (units, cur) => cur === 'SC' ? SYM() + (units / 100 >= 1000 ? (units / 100000).toFixed(1) + 'K' : (units / 100).toFixed(units % 100 ? 2 : 0)) : units >= 1e6 ? (units / 1e6).toFixed(units % 1e6 ? 1 : 0) + 'M' : units >= 1e4 ? Math.round(units / 1000) + 'K' : units.toLocaleString('en-US');
 function toast(msg) { $toast.textContent = msg; $toast.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => $toast.classList.remove('on'), 2200); }
 function vib(ms) { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) { } }
 
@@ -170,6 +199,9 @@ const ICONS = {
 async function api(path, body) {
   const r = await fetch('/pokernova/api' + path, { method: body ? 'POST' : 'GET', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + S.token }, body: body ? JSON.stringify(body) : undefined });
   const j = await r.json().catch(() => ({}));
+  if (r.status === 401 && S.user && path !== '/login') { toast(t('sessionExp')); logout(); }
+  if (r.ok === false && j.error === 'kyc') setTimeout(openKyc, 0);
+  if (r.ok === false && j.error === 'docs') setTimeout(() => openDocs(), 0);
   if (!r.ok) throw Object.assign(new Error(j.error || 'error'), { code: j.error, status: r.status });
   return j;
 }
@@ -186,7 +218,7 @@ const wsend = (m) => { if (S.ws && S.ws.readyState === 1) S.ws.send(JSON.stringi
 function onMsg(m) {
   if (m.type === 'auth') { if (!m.ok) return logout(); S.wsOk = true; S.user = m.user; if (S.pendingCode) { wsend({ type: 'join', code: S.pendingCode }); S.pendingCode = null; history.replaceState(null, '', '/pokernova#table'); } return; }
   if (m.type === 'me') { S.user = m.user; if (route() !== 'table') render(true); else renderTableBar(); return; }
-  if (m.type === 'lobby') { S.lobby = m.tables; if (m.sngs) S.sngs = m.sngs; if (['lobby', 'premium', 'tournaments'].includes(route())) render(true); return; }
+  if (m.type === 'lobby') { S.lobby = m.tables; if (m.money && S.user) S.user.money = m.money; if (m.sngs) S.sngs = m.sngs; if (['lobby', 'premium', 'tournaments'].includes(route())) render(true); return; }
   if (m.type === 'sng_result') { showSngResult(m); return; }
   if (m.type === 'table') {
     const prev = S.table; S.table = m.table; S.offset = m.table.now - Date.now();
@@ -200,7 +232,8 @@ function onMsg(m) {
   if (m.type === 'left') { S.table = null; go('lobby'); return; }
   if (m.type === 'created') { S.created = m; return; }
   if (m.type === 'error') {
-    const map = { insufficient: t('insufficient'), not_found: t('notFound'), premium_locked: t('locked'), table_full: 'Table full', started: 'Already started' };
+    if (m.error === 'kyc') { openKyc(); return; }
+    const map = { insufficient: t('insufficient'), not_found: t('notFound'), premium_locked: t('locked'), table_full: 'Table full', started: 'Already started', currency: t('currencyErr') };
     toast(map[m.error] || m.error);
     if (m.error === 'insufficient' || m.error === 'premium_locked') go('wallet');
   }
@@ -255,37 +288,172 @@ function shareLink(url, title) { if (navigator.share) navigator.share({ title: t
 const base = () => location.origin + '/pokernova';
 
 // ───────────────────────── AUTH ─────────────────────────
+// ───────────── campi anagrafici (iscrizione e completamento profilo) ─────────────
+const COUNTRIES = [['IT', 'Italia'], ['US', 'United States'], ['SM', 'San Marino'], ['CH', 'Svizzera / Schweiz'], ['ES', 'España'], ['FR', 'France'], ['DE', 'Deutschland'], ['GB', 'United Kingdom'], ['RO', 'România'], ['AL', 'Shqipëri'], ['EG', 'Egypt'], ['MX', 'México'], ['CA', 'Canada'], ['OT', '—']];
+S.kycDraft = S.kycDraft || {};
+const KD = (k, d) => esc(S.kycDraft[k] != null ? S.kycDraft[k] : (d || ''));
+function personFields() {
+  const c = S.kycDraft.country || (MONEYC() === 'EUR' ? 'IT' : 'US');
+  return `<div class="grid2"><label class="field">${t('firstName')}<input name="firstName" autocomplete="given-name" required minlength="2" value="${KD('firstName')}"></label><label class="field">${t('lastName')}<input name="lastName" autocomplete="family-name" required minlength="2" value="${KD('lastName')}"></label></div>
+  <label class="field">${t('birthDate')}<input name="birthDate" type="date" autocomplete="bday" required value="${KD('birthDate')}" max="${new Date(Date.now() - 18 * 365.25 * 864e5).toISOString().slice(0, 10)}"></label>
+  <label class="field">${t('email')}<input name="email" type="email" autocomplete="email" required value="${KD('email')}"></label>
+  <label class="field">${t('phone')}<input name="phone" type="tel" autocomplete="tel" required inputmode="tel" placeholder="${c === 'IT' ? '+39 333 123 4567' : '+1 555 123 4567'}" value="${KD('phone')}"></label>
+  <label class="field">${t('country')}<select name="country" autocomplete="country">${COUNTRIES.map(([k, n]) => `<option value="${k}" ${k === c ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+  <label class="field" data-cf>${c === 'IT' ? t('taxCodeIT') : t('taxCode')}<input name="taxCode" autocapitalize="characters" ${c === 'IT' ? 'required minlength="16" maxlength="16" placeholder="RSSMRA85T10A562S"' : 'maxlength="16"'} value="${KD('taxCode')}" style="text-transform:uppercase"></label>
+  <label class="field">${t('address')}<input name="address" autocomplete="street-address" required value="${KD('address')}"></label>
+  <div class="grid2"><label class="field">${t('city')}<input name="city" autocomplete="address-level2" required value="${KD('city')}"></label><label class="field">${t('zip')}<input name="zip" autocomplete="postal-code" required inputmode="numeric" value="${KD('zip')}"></label></div>`;
+}
+function docFields() {
+  const d = S.kycDraft.docType || 'id';
+  return `<label class="field">${t('docType')}<select name="docType">${[['id', t('docId')], ['passport', t('docPassport')], ['license', t('docLicense')]].map(([k, n]) => `<option value="${k}" ${k === d ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+  <label class="field">${t('docNumber')}<input name="docNumber" required minlength="5" autocapitalize="characters" value="${KD('docNumber')}" style="text-transform:uppercase"></label>
+  <label class="field">${t('docExpiry')}<input name="docExpiry" type="date" required min="${new Date().toISOString().slice(0, 10)}" value="${KD('docExpiry')}"></label>
+  <label style="display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:1.4;color:var(--muted)"><input type="checkbox" name="consent" ${S.kycDraft.consent ? 'checked' : ''} required style="width:22px;height:22px;flex:none;accent-color:var(--gold);margin-top:1px">${t('consent')}</label>`;
+}
+function keepDraft(form) { new FormData(form).forEach((v, k) => { if (k !== 'password') S.kycDraft[k] = v; }); S.kycDraft.consent = !!(form.elements.consent && form.elements.consent.checked); }
+function bindCountry(form) {
+  const sel = form.elements.country; if (!sel) return;
+  sel.onchange = () => { keepDraft(form); const box = form.querySelector('[data-cf]'); const it = sel.value === 'IT'; box.firstChild.textContent = it ? t('taxCodeIT') : t('taxCode'); const i = box.querySelector('input'); i.required = it; i.minLength = it ? 16 : 0; i.placeholder = it ? 'RSSMRA85T10A562S' : ''; };
+}
+const kycPayload = () => Object.assign({}, S.kycDraft, { consent: !!S.kycDraft.consent });
+const errText = (code) => t('e_' + code) !== 'e_' + code ? t('e_' + code) : ({ login: t('errLogin'), taken: t('errTaken'), username: t('errUser'), password: t('e_password8') }[code] || code);
+const steps = (n) => `<div class="steps">${[t('stepAcc'), t('stepMe'), t('stepDoc')].map((l, i) => `<span class="${i + 1 <= n ? 'on' : ''}"><b>${i + 1}</b>${l}</span>`).join('')}</div>`;
+
 function renderAuth(err) {
-  const signup = S.authTab === 'signup';
+  const signup = S.authTab === 'signup'; const step = signup ? (S.authStep || 1) : 0;
   $app.innerHTML = `<div class="auth">
-  <div class="auth-hero">
+  <div class="auth-hero ${step > 1 ? 'mini' : ''}">
     <div style="display:flex;justify-content:space-between;align-items:center">${wordmark(28)}<div class="lang">${['en', 'es', 'it'].map((l) => `<button data-lang="${l}" class="${S.lang === l ? 'on' : ''}" aria-pressed="${S.lang === l}">${l.toUpperCase()}</button>`).join('')}</div></div>
-    <div class="avs"><div style="transform:translateX(14px)">${avatar({ skin: '#F3D2B5', hair: '#C98A3A', bg: '#F08A5D', shirt: '#5A1E2E', long: true }, 76, '3px solid #E9BC52')}</div><div style="position:relative;z-index:1">${avatar({ skin: '#5E3A26', hair: '#0F0A07', bg: '#FFD166', shirt: '#0E4A32' }, 100, '3px solid #E9BC52')}</div><div style="transform:translateX(-14px)">${avatar({ skin: '#E8B48A', hair: '#3A2618', bg: '#7AB8FF', shirt: '#22324A' }, 76, '3px solid #E9BC52')}</div></div>
-    <h1>${t('authH1')} <span class="gold-text">${t('authH2')}</span></h1><p>${t('authP')}</p>
+    ${step > 1 ? '' : `<div class="avs"><div style="transform:translateX(14px)">${avatar({ skin: '#F3D2B5', hair: '#C98A3A', bg: '#F08A5D', shirt: '#5A1E2E', long: true }, 76, '3px solid #E9BC52')}</div><div style="position:relative;z-index:1">${avatar({ skin: '#5E3A26', hair: '#0F0A07', bg: '#FFD166', shirt: '#0E4A32' }, 100, '3px solid #E9BC52')}</div><div style="transform:translateX(-14px)">${avatar({ skin: '#E8B48A', hair: '#3A2618', bg: '#7AB8FF', shirt: '#22324A' }, 76, '3px solid #E9BC52')}</div></div>
+    <h1>${t('authH1')} <span class="gold-text">${t('authH2')}</span></h1><p>${t('authP')}</p>`}
   </div>
-  <form class="auth-form" id="authf" autocomplete="on">
-    <div class="seg" role="tablist"><button type="button" role="tab" data-tab="signin" class="${!signup ? 'on' : ''}" aria-selected="${!signup}">${t('signin')}</button><button type="button" role="tab" data-tab="signup" class="${signup ? 'on' : ''}" aria-selected="${signup}">${t('signup')}</button></div>
+  <form class="auth-form" id="authf" autocomplete="on" novalidate>
+    ${step <= 1 ? `<div class="seg" role="tablist"><button type="button" role="tab" data-tab="signin" class="${!signup ? 'on' : ''}" aria-selected="${!signup}">${t('signin')}</button><button type="button" role="tab" data-tab="signup" class="${signup ? 'on' : ''}" aria-selected="${signup}">${t('signup')}</button></div>` : ''}
+    ${signup ? steps(step) : ''}
     ${err ? `<div class="err">${esc(err)}</div>` : ''}
-    <label class="field">${t('username')}<input name="username" autocomplete="username" autocapitalize="off" required minlength="3" maxlength="16"></label>
-    <label class="field">${t('password')}<input name="password" type="password" autocomplete="${signup ? 'new-password' : 'current-password'}" required minlength="4"></label>
-    ${signup ? `<label class="field">${t('refCode')}<input name="ref" value="${esc(S.ref || '')}" placeholder="NOVA-…" autocapitalize="characters"></label>` : ''}
-    <button class="btn btn-gold btn-block" style="min-height:54px;font-size:16px" type="submit">${signup ? t('createAcc') : t('enter')}</button>
+    ${!signup ? `<label class="field">${t('userOrEmail')}<input name="username" autocomplete="username" autocapitalize="off" required></label>
+      <label class="field">${t('password')}<input name="password" type="password" autocomplete="current-password" required></label>`
+    : step === 1 ? `<label class="field">${t('username')}<input name="username" autocomplete="username" autocapitalize="off" required minlength="3" maxlength="16" value="${KD('username')}"></label>
+      <label class="field">${t('password')}<input name="password" type="password" autocomplete="new-password" required minlength="8" value="${esc(S.pw || '')}"><small style="color:var(--dim);font-weight:500">${t('pwHint')}</small></label>
+      <label class="field">${t('refCode')}<input name="ref" value="${KD('ref', S.ref || '')}" placeholder="NOVA-…" autocapitalize="characters"></label>`
+    : step === 2 ? personFields() : docFields()}
+    <div style="display:flex;gap:8px">${step > 1 ? `<button class="btn btn-dark" type="button" data-back style="min-height:54px">${t('backB')}</button>` : ''}
+    <button class="btn btn-gold btn-block" style="min-height:54px;font-size:16px;flex:1" type="submit">${!signup ? t('enter') : step < 3 ? t('next') : t('createAcc')}</button></div>
     <p class="footer-note" style="text-align:center;margin:0">${esc(t(S.payMode === 'live' ? 'payLive' : S.payMode === 'test' ? 'payTest' : 'demo'))}</p>
   </form></div>`;
-  $app.querySelectorAll('[data-tab]').forEach((b) => b.onclick = () => { S.authTab = b.dataset.tab; renderAuth(); });
-  $app.querySelectorAll('[data-lang]').forEach((b) => b.onclick = () => { S.lang = b.dataset.lang; localStorage.setItem('pn_lang', S.lang); renderAuth(); });
-  document.getElementById('authf').onsubmit = async (e) => {
-    e.preventDefault(); const f = new FormData(e.target);
+  const form = document.getElementById('authf');
+  $app.querySelectorAll('[data-tab]').forEach((b) => b.onclick = () => { S.authTab = b.dataset.tab; S.authStep = 1; renderAuth(); });
+  $app.querySelectorAll('[data-lang]').forEach((b) => b.onclick = () => { if (signup) keepDraft(form); S.lang = b.dataset.lang; localStorage.setItem('pn_lang', S.lang); renderAuth(); });
+  const bk = form.querySelector('[data-back]'); if (bk) bk.onclick = () => { keepDraft(form); S.authStep = step - 1; renderAuth(); };
+  bindCountry(form);
+  form.onsubmit = async (e) => {
+    e.preventDefault();
+    if (!form.checkValidity()) { form.reportValidity(); return; }
+    if (signup && step < 3) {
+      keepDraft(form); if (step === 1) { S.pw = form.elements.password.value; if (S.pw.length < 8 || !/[A-Za-z]/.test(S.pw) || !/\d/.test(S.pw)) return renderAuth(t('e_password8')); }
+      S.authStep = step + 1; renderAuth(); window.scrollTo(0, 0); return;
+    }
+    if (signup) keepDraft(form);
+    const btn = form.querySelector('[type=submit]'); btn.disabled = true;
     try {
-      const r = await api(signup ? '/register' : '/login', { username: f.get('username'), password: f.get('password'), ref: f.get('ref'), lang: S.lang });
-      S.token = r.token; localStorage.setItem('pn_token', r.token); S.user = r.user; S.mode = 'GC';
+      const f = new FormData(form);
+      const body = signup ? Object.assign(kycPayload(), { password: S.pw, lang: S.lang, hint: tzHint() }) : { username: f.get('username'), password: f.get('password') };
+      const r = await api(signup ? '/register' : '/login', body);
+      S.token = r.token; sessionStorage.setItem('pn_token', r.token); S.user = r.user; S.mode = 'GC'; S.pw = ''; S.kycDraft = {}; S.authStep = 1;
       await loadMe(); connect();
       if (signup) { localStorage.removeItem('pn_tut'); go('lobby'); setTimeout(() => showInstall(true), 600); } else go('lobby');
-    } catch (x) { renderAuth({ login: t('errLogin'), taken: t('errTaken'), username: t('errUser'), password: t('errPass') }[x.code] || x.message); }
+    } catch (x) {
+      btn.disabled = false;
+      const c = x.code || '';
+      if (signup) { S.authStep = /^(username|password|taken)$/.test(c) ? 1 : /^kyc_(doc|doc_expired|consent)$/.test(c) ? 3 : /^kyc_/.test(c) ? 2 : step; }
+      renderAuth(errText(c) || x.message);
+    }
+  };
+}
+const tzHint = () => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone === 'Europe/Rome' ? 'IT' : ''; } catch (e) { return ''; } };
+// completamento dati per chi era già iscritto (richiesto prima di usare soldi veri)
+function openKyc(err) {
+  if (!S.user || S.user.kyc) return;
+  const step = S.kycStep || 2;
+  openSheet(`<div class="grab"></div><h3>${t('kycH')}</h3><p style="margin:0;color:var(--muted);font-size:14px">${t('kycP')}</p>
+  ${steps(step)}${err ? `<div class="err">${esc(err)}</div>` : ''}
+  <form id="kycf" class="kycf" novalidate>${step === 2 ? personFields() : docFields()}
+  <div style="display:flex;gap:8px">${step === 3 ? `<button class="btn btn-dark" type="button" data-kback style="min-height:52px">${t('backB')}</button>` : ''}<button class="btn btn-gold" style="flex:1;min-height:52px" type="submit">${step === 2 ? t('next') : t('kycSave')}</button></div></form>`);
+  const f = document.getElementById('kycf'); bindCountry(f);
+  const kb = f.querySelector('[data-kback]'); if (kb) kb.onclick = () => { keepDraft(f); S.kycStep = 2; openKyc(); };
+  f.onsubmit = async (e) => {
+    e.preventDefault(); if (!f.checkValidity()) { f.reportValidity(); return; }
+    keepDraft(f); if (step === 2) { S.kycStep = 3; return openKyc(); }
+    try { const r = await api('/kyc', kycPayload()); S.user = r.user; S.kycDraft = {}; S.kycStep = 2; closeSheet(); toast(t('kycDone')); render(); }
+    catch (x) { S.kycStep = /^kyc_(doc|doc_expired|consent)$/.test(x.code) ? 3 : 2; openKyc(errText(x.code)); }
+  };
+}
+const docsMissing = () => S.user && S.user.kyc && Object.values(S.user.kyc.files || {}).some((x) => !x);
+function docsBanner() { return docsMissing() ? `<div class="card kycban" style="margin:0"><div style="flex:1"><b>${t('docsH')}</b><br><small>${t('docsMissing')}</small></div><button class="btn btn-gold" onclick="openDocs()">${t('upload')}</button></div>` : ''; }
+function kycBanner() { return S.user && !S.user.kyc ? `<div class="card kycban"><div style="flex:1"><b>${t('kycH')}</b><br><small>${t('kycMissing')}</small></div><button class="btn btn-gold" onclick="openKyc()">${t('kycCta')}</button></div>` : ''; }
+function kycCard() {
+  const k = S.user && S.user.kyc; if (!k) return kycBanner();
+  const st = { pending: ['kycPending', 'var(--gold-l)'], verified: ['kycVerified', 'var(--win)'], rejected: ['kycRejected', 'var(--red)'] }[k.status] || ['kycPending', 'var(--gold-l)'];
+  return `<div class="card" style="margin-top:10px;display:flex;flex-direction:column;gap:4px"><div style="display:flex;justify-content:space-between;align-items:center"><small style="color:var(--dim)">${t('myData')}</small><span class="chip" style="color:${st[1]};border:1px solid currentColor;background:none">${t(st[0])}</span></div>
+  <b>${esc(k.firstName)} ${esc(k.lastName)}</b><small style="color:var(--muted)">${esc(k.email)} · ${esc(k.country)}</small>
+  <div class="docrow">${Object.entries(k.files || {}).map(([f, ok]) => `<span class="${ok ? 'ok' : ''}">${ok ? '✓' : '•'} ${t(docLabel(f))}</span>`).join('')}</div>
+  ${docsMissing() ? `<button class="btn btn-gold" style="margin-top:8px" onclick="openDocs()">${t('docsH')}</button>` : `<button class="btn btn-dark" style="margin-top:8px" onclick="openDocs()">${t('docsH')}</button>`}</div>`;
+}
+const docLabel = (f) => ({ idFront: 'fIdFront', idBack: 'fIdBack', residence: 'fResidence' }[f]);
+// caricamento dei documenti (foto ridotte nel telefono prima dell'invio)
+function shrink(file) {
+  if (file.type === 'application/pdf' || !/^image\//.test(file.type)) return Promise.resolve(file);
+  return new Promise((ok) => { const img = new Image(); const url = URL.createObjectURL(file); img.onload = () => { const m = 1800, k = Math.min(1, m / Math.max(img.width, img.height)); const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url); c.toBlob((b) => ok(b || file), 'image/jpeg', 0.85); }; img.onerror = () => ok(file); img.src = url; });
+}
+function openDocs(first, err) {
+  const k = S.user && S.user.kyc; if (!k) return openKyc();
+  const files = k.files || {};
+  openSheet(`<div class="grab"></div><h3>${t('docsH')}</h3><p style="margin:0;color:var(--muted);font-size:14px">${t('docsP')}</p>${err ? `<div class="err">${esc(err)}</div>` : ''}
+  ${Object.keys(files).map((f) => `<label class="docslot ${files[f] ? 'ok' : ''}"><span class="di">${files[f] ? '✓' : f === 'residence' ? '🏠' : '🪪'}</span><span style="flex:1"><b>${t(docLabel(f))}</b><small>${f === 'residence' ? t('fResidenceHint') : files[f] ? t('uploaded') : ''}</small></span><span class="btn ${files[f] ? 'btn-dark' : 'btn-gold'}" style="min-height:40px">${files[f] ? t('replace') : t('upload')}</span><input type="file" accept="image/*,application/pdf" data-kind="${f}" hidden></label>`).join('')}
+  <button class="btn ${Object.values(files).every(Boolean) ? 'btn-gold' : 'btn-dark'}" data-close style="min-height:50px">${Object.values(files).every(Boolean) ? 'OK' : t('later')}</button>`);
+  $sheet.querySelectorAll('input[data-kind]').forEach((inp) => inp.onchange = async () => {
+    const file = inp.files[0]; if (!file) return; const lab = inp.closest('.docslot'); lab.classList.add('busy'); lab.querySelector('.btn').textContent = '…';
+    try {
+      const blob = await shrink(file);
+      const r = await fetch('/pokernova/api/kyc/file?kind=' + inp.dataset.kind, { method: 'POST', headers: { Authorization: 'Bearer ' + S.token, 'Content-Type': blob.type || 'application/octet-stream' }, body: blob });
+      const j = await r.json().catch(() => ({})); if (!r.ok) throw Object.assign(new Error(j.error), { code: j.error });
+      S.user = j.user; vib(30); if (Object.values(S.user.kyc.files).every(Boolean)) { closeSheet(); toast(t('docsDone')); render(); } else openDocs(first);
+    } catch (x) { openDocs(first, errText(x.code || 'upload')); }
+  });
+}
+// pagamento con la carta dentro la pagina (modulo di Stripe: i dati della carta vanno solo a Stripe)
+let stripeJs = null;
+function loadStripeJs() { return stripeJs || (stripeJs = new Promise((ok, ko) => { if (window.Stripe) return ok(); const sc = document.createElement('script'); sc.src = 'https://js.stripe.com/v3/'; sc.onload = ok; sc.onerror = () => { stripeJs = null; ko(new Error('stripe')); }; document.head.appendChild(sc); })); }
+async function openCard(r) {
+  openSheet(`<div class="grab"></div><h3>${t('cardH')} · ${SYM()}${Number(r.amount).toFixed(2)}</h3>
+  <form id="cardf" style="display:flex;flex-direction:column;gap:12px">
+    <label class="field">${t('cardName')}<input name="holder" autocomplete="cc-name" required value="${esc(r.name || '')}"></label>
+    <div id="pe" style="min-height:160px"><div class="spin" style="margin:40px auto"></div></div>
+    <div class="err" id="cerr" style="display:none"></div>
+    <button class="btn btn-gold" type="submit" style="min-height:54px;font-size:16px" disabled>${t('payNow')} ${SYM()}${Number(r.amount).toFixed(2)}</button>
+    <small style="color:var(--dim);text-align:center;display:flex;gap:6px;align-items:center;justify-content:center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>${t('cardSafe')}</small>
+  </form>`);
+  try { await loadStripeJs(); } catch (e) { closeSheet(); return toast(t('payErr')); }
+  const stripe = window.Stripe(r.publishableKey);
+  const elements = stripe.elements({ clientSecret: r.clientSecret, locale: S.lang, appearance: { theme: 'night', variables: { colorPrimary: '#E9BC52', colorBackground: '#151B26', colorText: '#E8ECF2', colorDanger: '#FF8A9A', borderRadius: '12px', fontFamily: 'Inter, system-ui, sans-serif' } } });
+  const pe = elements.create('payment', { layout: 'tabs', fields: { billingDetails: { name: 'never', email: 'never' } }, wallets: { applePay: 'auto', googlePay: 'auto' } });
+  const box = document.getElementById('pe'); box.innerHTML = ''; pe.mount(box);
+  const f = document.getElementById('cardf'); const btn = f.querySelector('[type=submit]'); const ce = document.getElementById('cerr');
+  pe.on('ready', () => { btn.disabled = false; });
+  f.onsubmit = async (e) => {
+    e.preventDefault(); if (!f.elements.holder.value.trim()) { f.reportValidity(); return; }
+    btn.disabled = true; ce.style.display = 'none';
+    const res = await stripe.confirmPayment({ elements, redirect: 'if_required', confirmParams: { return_url: base() + '?pay=ok&sid=' + r.paymentId, payment_method_data: { billing_details: { name: f.elements.holder.value.trim(), email: r.email } } } });
+    if (res.error) { ce.textContent = res.error.message || t('payErr'); ce.style.display = 'block'; btn.disabled = false; return; }
+    for (let i = 0; i < 6; i++) {
+      try { const c = await api('/deposit/confirm', { sid: r.paymentId }); S.user = c.user; if (c.status === 'paid') { closeSheet(); S.mode = 'SC'; localStorage.setItem('pn_mode', 'SC'); toast(c.doubled ? t('doubled') : t('payOk')); vib(40); render(); return; } } catch (x) { }
+      await new Promise((ok) => setTimeout(ok, 1500));
+    }
+    closeSheet(); toast(t('payWait'));
   };
 }
 async function loadMe() { const r = await api('/me'); S.user = r.user; S.deposits = r.deposits; S.maxBonus = r.maxBonus; S.minRedeem = r.minRedeem; S.payMode = r.payMode || 'demo'; if (r.user.lang && !localStorage.getItem('pn_lang')) S.lang = r.user.lang; }
-function logout() { S.token = ''; S.user = null; localStorage.removeItem('pn_token'); try { S.ws && S.ws.close(); } catch (e) { } renderAuth(); }
+function logout() { S.token = ''; S.user = null; sessionStorage.removeItem('pn_token'); try { S.ws && S.ws.close(); } catch (e) { } renderAuth(); }
 
 // ───────────────────────── LOBBY ─────────────────────────
 const VARIANTS = [
@@ -364,20 +532,22 @@ function viewWallet() {
   const u = S.user; const packs = S.packs || {};
   const meta = { starter: 'STARTER', best: 'BEST VALUE', popular: 'POPULAR', value: 'VALUE', high: 'HIGH ROLLER' };
   setTimeout(bindWallet, 0);
-  return `<div class="grid2">
+  return `${kycBanner()}<div class="grid2">
     <div class="bal gc"><small><i class="coin coin-gc"></i> ${t('gcLabel')}</small><span class="v gold-text">${fmt(u.gc, 'GC')}</span></div>
     <div class="bal sc"><small style="color:#B9E8D0"><i class="coin coin-sc"></i> ${t('scLabel')}</small><span class="v">${fmt(u.sc, 'SC')}</span></div>
   </div>
   <details class="card coinsdet" ${localStorage.getItem('pn_coins_seen') ? '' : 'open'} ontoggle="localStorage.setItem('pn_coins_seen','1')"><summary>${cz().more}</summary>${coinsInfoHtml()}</details>
   <div class="sec"><h2>${t('getGC')}</h2>${u.firstPurchaseDone ? '' : `<span class="chip" style="background:var(--g-grad);color:#1A1405">${t('firstX2')}</span>`}</div>
-  <div class="grid3">${(S.deposits || [10, 25, 50, 100, 250, 500]).map((d) => { const bonus = u.firstPurchaseDone ? 0 : Math.min(d, S.maxBonus || 500); return `<button class="pack ${d === 50 ? 'hot' : ''}" data-dep="${d}"><span class="tag">${d === 50 ? 'POPULAR' : d >= 250 ? 'HIGH ROLLER' : 'CASH CHIPS'}</span><b>${fmt((d + bonus) * 100, 'SC')}</b>${bonus ? `<span class="fr">+${fmt(bonus * 100, 'SC')} ${t('free')}</span>` : '<span class="fr">&nbsp;</span>'}<span class="pr">$${d}</span></button>`; }).join('')}</div>
+  <div class="grid3">${(S.deposits || [10, 25, 50, 100, 250, 500]).map((d) => { const bonus = u.firstPurchaseDone ? 0 : Math.min(d, S.maxBonus || 500); return `<button class="pack ${d === 50 ? 'hot' : ''}" data-dep="${d}"><span class="tag">${d === 50 ? 'POPULAR' : d >= 250 ? 'HIGH ROLLER' : 'CASH CHIPS'}</span><b>${fmt((d + bonus) * 100, 'SC')}</b>${bonus ? `<span class="fr">+${fmt(bonus * 100, 'SC')} ${t('free')}</span>` : '<span class="fr">&nbsp;</span>'}<span class="pr">${SYM()}${d}</span></button>`; }).join('')}</div>
   <form id="depf" class="card" style="display:flex;gap:8px;align-items:flex-end;margin-top:10px"><label class="field" style="flex:1">${t('amountSC')}<input name="amount" inputmode="decimal" placeholder="75"></label><button class="btn btn-gold" type="submit" style="min-height:50px">${t('getGC')}</button></form>
   <div class="card" style="display:flex;align-items:center;gap:12px;margin-top:10px"><i class="coin coin-gc" style="width:28px;height:28px"></i><div style="flex:1"><b>Fun Chips</b><br><small style="color:var(--dim)">${t('gcLabel')}</small></div><button class="btn btn-dark" data-refill ${u.gc >= 10000 ? 'disabled style="opacity:.5"' : ''}>+50,000 FUN</button></div>
   <p class="footer-note" style="margin-top:8px">${t('demoPay')}</p>
   <div class="sec"><h2>${t('redeem')}</h2></div>
+  ${docsBanner()}
   <form class="card" id="redf" style="display:flex;flex-direction:column;gap:12px">
     <label class="field">${t('amountSC')}<input name="amount" inputmode="decimal" value="${Math.max(20, Math.floor(u.sc / 100))}"></label>
-    <label class="field">${t('method')}<select name="method"><option>Bank transfer (ACH)</option><option>Debit card</option><option>Gift card</option></select></label>
+    <label class="field">${t('method')}<select name="method">${(MONEYC() === 'EUR' ? ['Bonifico SEPA', 'PayPal', 'Carta di debito'] : ['Bank transfer (ACH)', 'Debit card', 'PayPal']).map((m) => `<option>${m}</option>`).join('')}</select></label>
+    <label class="field">${t('iban')} / PayPal<input name="iban" autocomplete="off" autocapitalize="characters" placeholder="${MONEYC() === 'EUR' ? 'IT60 X054 2811 1010 0000 0123 456' : 'Account / PayPal email'}"><small style="color:var(--dim);font-weight:500">${t('ibanHint')}</small></label>
     <button class="btn btn-green" type="submit">${t('redeemBtn')}</button>
     <small style="color:var(--dim)">${t('redeemNote')}</small>
   </form>
@@ -386,11 +556,11 @@ function viewWallet() {
   <div class="card">${u.txs.map((x) => `<div class="txrow"><div class="t">${esc(x.title)}<small>${new Date(x.at).toLocaleString()}</small></div><div class="amt">${x.gc ? `<span class="${x.gc > 0 ? 'pos' : 'neg'}">${x.gc > 0 ? '+' : ''}${fmt(x.gc, 'GC')} FUN</span><br>` : ''}${x.sc ? `<span class="${x.sc > 0 ? 'pos' : 'neg'}">${x.sc > 0 ? '+' : ''}${fmt(x.sc, 'SC')}</span>` : ''}</div></div>`).join('')}</div>`;
 }
 function bindWallet() {
-  const dep = async (amount, b) => { if (b) b.disabled = true; try { const r = await api('/deposit', { amount }); if (r.checkoutUrl) { toast(t('toPay')); location.href = r.checkoutUrl; return; } S.user = r.user; S.mode = 'SC'; localStorage.setItem('pn_mode', 'SC'); toast(r.doubled ? t('doubled') : t('bought')); vib(40); render(); } catch (e) { toast(e.code === 'amount' ? '$10 – $5,000' : e.code === 'payment' ? t('payErr') : e.message); if (b) b.disabled = false; } };
+  const dep = async (amount, b) => { if (b) b.disabled = true; try { const r = await api('/deposit', { amount }); if (r.clientSecret) { if (b) b.disabled = false; openCard(r); return; } if (r.checkoutUrl) { toast(t('toPay')); location.href = r.checkoutUrl; return; } S.user = r.user; S.mode = 'SC'; localStorage.setItem('pn_mode', 'SC'); toast(r.doubled ? t('doubled') : t('bought')); vib(40); render(); } catch (e) { if (e.code === 'kyc') { if (b) b.disabled = false; return; } toast(e.code === 'amount' ? SYM() + '10 – ' + SYM() + '5,000' : e.code === 'payment' ? t('payErr') : e.message); if (b) b.disabled = false; } };
   $app.querySelectorAll('[data-dep]').forEach((b) => b.onclick = () => dep(+b.dataset.dep, b));
   const df = document.getElementById('depf'); if (df) df.onsubmit = (e) => { e.preventDefault(); dep(+String(df.elements.amount.value).replace(',', '.')); };
   const rf = $app.querySelector('[data-refill]'); if (rf) rf.onclick = async () => { try { const r = await api('/refill', {}); S.user = r.user; toast('+50,000 FUN'); render(); } catch (e) { toast(e.message); } };
-  const f = document.getElementById('redf'); if (f) f.onsubmit = async (e) => { e.preventDefault(); const d = new FormData(f); try { const r = await api('/redeem', { amount: d.get('amount'), method: d.get('method') }); S.user = r.user; toast(t('requested')); render(); } catch (x) { toast(x.code === 'min' ? 'Min $20' : x.code === 'balance' ? t('insufficient') : x.message); } };
+  const f = document.getElementById('redf'); if (f) f.onsubmit = async (e) => { e.preventDefault(); const d = new FormData(f); try { const r = await api('/redeem', { amount: d.get('amount'), method: d.get('method'), iban: d.get('iban') }); S.user = r.user; toast(t('requested')); render(); } catch (x) { if (x.code === 'kyc' || x.code === 'docs') return; toast( x.code === 'min' ? 'Min ' + SYM() + '20' : x.code === 'balance' ? t('insufficient') : x.message); } };
 }
 
 // ───────────────────────── PROFILO ─────────────────────────
@@ -399,6 +569,7 @@ function viewProfile() {
   setTimeout(() => { const b = document.getElementById('logout'); if (b) b.onclick = logout; const i = document.getElementById('instbtn'); if (i) i.onclick = () => showInstall(true); }, 0);
   return `<div class="card" style="display:flex;align-items:center;gap:14px">${avatar(u.avatar, 72, '3px solid #E9BC52')}<div><h2 style="margin:0">${esc(u.username)}</h2><span class="chip" style="background:var(--g-grad);color:#1A1405;margin-top:6px">VIP ${u.vip}</span></div></div>
   ${u.seeAll ? `<div class="err" style="margin-top:10px">${t('seeAllOn')}</div>` : ''}
+  ${kycCard()}
   <div class="sec"><h2>${t('stats')}</h2></div>
   <div class="grid2"><div class="card"><small style="color:var(--dim)">${t('hands')}</small><div class="sg" style="font-size:26px;font-weight:700">${st.hands}</div></div>
   <div class="card"><small style="color:var(--dim)">${t('net')}</small><div class="sg" style="font-weight:700;font-size:15px"><span class="${(st.net.GC || 0) >= 0 ? 'pos' : 'neg'}">${fmt(st.net.GC || 0, 'GC')} FUN</span><br><span class="${(st.net.SC || 0) >= 0 ? 'pos' : 'neg'}">${fmt(st.net.SC || 0, 'SC')}</span></div></div></div>
@@ -428,7 +599,7 @@ function viewCreate() {
   <form id="cf" class="card" style="display:flex;flex-direction:column;gap:14px">
     <label class="field">${t('tableName')}<input name="name" maxlength="28" value="${esc(S.user.username)}'s table"></label>
     <div class="field">${t('game')}${pick('variant', VARIANTS.map((v) => [v.k, v.n]), 'holdem')}</div>
-    <div class="field">${t('coins')}${pick('currency', [['SC', 'Cash Chips ($)'], ['GC', 'Fun Chips']], S.mode)}</div>
+    <div class="field">${t('coins')}${pick('currency', [['SC', 'Cash Chips (' + SYM() + ')'], ['GC', 'Fun Chips']], S.mode)}</div>
     <div class="field">${t('stakes')}${pick('stakes', S.mode === 'GC' ? [[0, '100/200'], [1, '500/1K'], [2, '1K/2K'], [3, '5K/10K']] : [[0, '0.05/0.10'], [1, '0.25/0.50'], [2, '0.50/1'], [3, '2.50/5']], 1)}</div>
     <div class="field">${t('seats')}${pick('seats', [[2, 'Heads-up'], [6, '6'], [9, '9']], 6)}</div>
     <label style="display:flex;gap:10px;align-items:center;font-size:14px;min-height:44px"><input type="checkbox" name="bots" checked style="width:22px;height:22px;accent-color:var(--gold)">${t('fillBots')}</label>
@@ -960,7 +1131,7 @@ const COINS = {
     rows: [['', 'Fun Chips', 'Cash Chips'], ['A cosa servono', 'Allenamento', 'Soldi veri'], ['Come si ottengono', 'Gratis', 'Deposito in $'], ['Prelevabili', 'No', 'Sì, 1 fiche = 1 $'], ['All\u2019iscrizione', '50.000', 'Primo deposito +100%']],
     more: 'Come funzionano le fiches', ok: 'Ho capito' },
 };
-const cz = () => COINS[S.lang] || COINS.en;
+const cz = () => { const c = COINS[S.lang] || COINS.en; if (MONEYC() !== 'EUR') return c; const o = {}; for (const k in c) o[k] = eurify(c[k]); return o; };
 function coinsInfoHtml() {
   const c = cz();
   return `<div class="coins-two">
@@ -986,7 +1157,8 @@ function showCoinsInfo() {
 })();
 document.documentElement.lang = S.lang;
 (async () => {
-  if (S.token) { try { await loadMe(); connect(); render(); payReturn(); return; } catch (e) { S.token = ''; localStorage.removeItem('pn_token'); } }
+  try { const g = await fetch('/pokernova/api/geo?hint=' + tzHint()).then((x) => x.json()); if (g && g.money) S.geoMoney = g.money; } catch (e) { }
+  if (S.token) { try { await loadMe(); connect(); render(); payReturn(); return; } catch (e) { S.token = ''; sessionStorage.removeItem('pn_token'); } }
   S.authTab = 'signup'; renderAuth();
 })();
 })();

@@ -60,7 +60,7 @@ main{min-width:0;padding:22px 28px 60px}
 .card h3 .g{flex:1}
 .grp{margin-bottom:18px}.grp h4{margin:0 0 8px;font-size:11px;font-weight:700;letter-spacing:.12em;color:var(--m)}
 .mini{display:flex;flex-direction:column}.mini div{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--l)}.mini div:last-child{border:0}
-.mini span:last-child{font-weight:700;font-variant-numeric:tabular-nums}
+.mini span:last-child{font-weight:700;font-variant-numeric:tabular-nums}.mini small{display:block}
 /* table */
 .tw{background:var(--p);border:1px solid var(--l);border-radius:16px;overflow:auto}
 table{width:100%;border-collapse:collapse;min-width:640px}
@@ -177,6 +177,13 @@ const F = (sec) => (S.f[sec] = S.f[sec] || { q: '', period: 'all', sort: null, d
 const nf = (v) => Math.round(v || 0).toLocaleString('it-IT');
 const usd = (cents) => (cents < 0 ? '-' : '') + '$' + (Math.abs(cents || 0) / 100).toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const usdD = (d) => usd(Math.round((d || 0) * 100));
+const SYMB = { USD: '$', EUR: '€' };
+const mon = (cents, m) => (cents < 0 ? '-' : '') + (SYMB[m] || '$') + (Math.abs(cents || 0) / 100).toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const monD = (d, m) => mon(Math.round((d || 0) * 100), m);
+const byMoney = (rows, val, mk) => { const o = {}; rows.forEach((r) => { const m = mk ? mk(r) : (r.money || 'USD'); o[m] = (o[m] || 0) + val(r); }); return Object.keys(o).length ? Object.entries(o).sort().map(([m, v]) => mon(v, m)).join(' · ') : mon(0, 'EUR'); };
+const KYC_L = { missing: ['DATI MANCANTI', 'warn'], nofiles: ['SENZA DOCUMENTI', 'blue'], pending: ['DA VERIFICARE', 'vip'], verified: ['VERIFICATO', 'on'], rejected: ['RIFIUTATO', 'warn'] };
+const kycTag = (u) => { const [l, c] = KYC_L[u.kycStatus] || KYC_L.missing; return `<span class="tag ${c}">${l}</span>`; };
+const DOC = { id: "Carta d'identità", passport: 'Passaporto', license: 'Patente' };
 const am = (v, c) => c === 'SC' ? usd(v) : nf(v) + ' FUN';
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const dt = (t) => t ? new Date(t).toLocaleString('it-IT', { timeZone: 'Europe/Rome', day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' }) : '–';
@@ -270,9 +277,10 @@ V.overview = () => {
   const bars = days.map((d, i) => { const h = Math.max(2, d.v / mx * 120); return `<g><rect x="${i * 36 + 6}" y="${140 - h}" width="24" height="${h}" rx="5" fill="${d.v ? 'url(#gg)' : '#1F2633'}"><title>${new Date(d.s).toLocaleDateString('it-IT')}: $${d.v.toFixed(2)}</title></rect><text x="${i * 36 + 18}" y="158" text-anchor="middle" fill="#8E98A8" font-size="10">${new Date(d.s).getDate()}</text></g>`; }).join('');
   const pend = D.redemptions.filter((r) => r.status === 'pending');
   return `${strip([
-    ['Depositi totali', usdD(T.purchasesUsd), 'gold', `${T.purchases} depositi · oggi ${usdD(dep(1))}`],
+    ['Depositi totali', byMoney(P, (p) => Math.round(p.usd * 100)), 'gold', `${T.purchases} depositi`],
     ['Utile casa ($)', usd(houseSC), houseSC >= 0 ? 'green' : 'red', 'rake + casinò + Sit & Go'],
-    ['Prelievi in attesa', usd(T.redeemPending), T.redeemPending ? 'red' : '', `${pend.length} richieste`],
+    ['Prelievi in attesa', byMoney(pend, (r) => r.sc), pend.length ? 'red' : '', `${pend.length} richieste`],
+    ['Documenti da verificare', nf(D.users.filter((u) => u.kycStatus === 'pending').length), D.users.some((u) => u.kycStatus === 'pending') ? 'gold' : '', 'utenti in attesa di verifica'],
     ['Utenti', nf(T.users), '', `<span class="dot"></span>${T.online} online · ${newToday} nuovi oggi`],
   ])}
   <div class="grid2">
@@ -280,19 +288,19 @@ V.overview = () => {
       <svg viewBox="0 0 504 164" width="100%" style="display:block"><defs><linearGradient id="gg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F6D27A"/><stop offset="1" stop-color="#B8862B"/></linearGradient></defs>${bars}</svg>
     </div>
     <div class="card"><h3>Da fare<span class="g"></span></h3>
-      ${pend.length ? pend.slice(0, 5).map((r) => `<div class="mini"><div><span><b>${esc(r.username)}</b><br><small class="muted">${esc(r.method)} · ${ago(r.at)}</small></span><span class="red">${usd(r.sc)}</span></div></div>`).join('') + `<button class="btn sm" style="margin-top:10px" onclick="go('withdrawals')">Gestisci prelievi →</button>` : '<div class="muted" style="padding:10px 0">Nessun prelievo da pagare. ✓</div>'}
+      ${pend.length ? pend.slice(0, 5).map((r) => `<div class="mini"><div><span><b>${esc(r.username)}</b><br><small class="muted">${esc(r.method)} · ${ago(r.at)}</small></span><span class="red">${mon(r.sc, r.money)}</span></div></div>`).join('') + `<button class="btn sm" style="margin-top:10px" onclick="go('withdrawals')">Gestisci prelievi →</button>` : '<div class="muted" style="padding:10px 0">Nessun prelievo da pagare. ✓</div>'}
     </div>
   </div>
   <div class="grid2" style="margin-top:14px">
     <div class="card">
-      <div class="grp"><h4>SOLDI VERI ($)</h4><div class="mini">
-        <div><span>Saldo $ nei portafogli</span><span class="green">${usd(T.scWallets)}</span></div>
+      <div class="grp"><h4>SOLDI VERI (€ E $)</h4><div class="mini">
+        <div><span>Saldo nei portafogli</span><span class="green">${byMoney(D.users, (u) => u.sc)}</span></div>
         <div><span>$ seduti ai tavoli</span><span>${usd(T.inPlay.SC)}</span></div>
         <div><span>Bonus primo deposito erogati</span><span class="gold">${usd(bonusGiven)}</span></div>
         <div><span>Prelievi pagati</span><span>${usd(T.redeemPaid)}</span></div>
         <div><span>Checkout Stripe completati</span><span>${paid} su ${started}${started ? ' · ' + Math.round(paid / started * 100) + '%' : ''}</span></div>
       </div></div>
-      <div class="grp" style="margin:0"><h4>UTILE CASA ($)</h4><div class="mini">
+      <div class="grp" style="margin:0"><h4>UTILE CASA (UNITÀ € E $ SOMMATE)</h4><div class="mini">
         <div><span>Rake tavoli cash</span><span class="green">${usd(T.rakeSC)}</span></div>
         <div><span>Casinò</span><span class="${T.casino.SC >= 0 ? 'green' : 'red'}">${usd(T.casino.SC)}</span></div>
         <div><span>Sit & Go (fee)</span><span class="${T.sng.SC >= 0 ? 'green' : 'red'}">${usd(T.sng.SC)}</span></div>
@@ -318,28 +326,32 @@ V.overview.bind = () => { };
 function userRows() {
   const f = F('users'), st = f.status || 'all';
   return D.users.map((u) => Object.assign({}, u, { hands: u.stats ? u.stats.hands : 0, netSC: u.stats ? u.stats.net.SC : 0 }))
-    .filter((u) => match(f.q, u.username) && inPeriod(u.createdAt, f.period))
+    .filter((u) => match(f.q, u.username, u.kyc && u.kyc.firstName + ' ' + u.kyc.lastName, u.kyc && u.kyc.email, u.kyc && u.kyc.taxCode) && inPeriod(u.createdAt, f.period))
     .filter((u) => st === 'all' || (st === 'online' && u.online) || (st === 'cash' && u.sc > 0) || (st === 'payers' && u.spentUsd > 0) || (st === 'blocked' && u.disabled) || (st === 'seeall' && u.seeAll) || (st === 'invited' && u.referredBy))
-    .filter((u) => !f.vip || f.vip === 'all' || u.vip === f.vip);
+    .filter((u) => !f.vip || f.vip === 'all' || u.vip === f.vip)
+    .filter((u) => !f.kyc || f.kyc === 'all' || u.kycStatus === f.kyc)
+    .filter((u) => !f.money || f.money === 'all' || u.money === f.money);
 }
 V.users = () => {
   const rows = sortRows('users', userRows(), 'lastSeen'), f = F('users');
   const vips = ['all', ...new Set(D.users.map((u) => u.vip))];
   const html = filters('users', [
-    ['status', [['all', 'Tutti gli utenti'], ['online', 'Online ora'], ['payers', 'Hanno depositato'], ['cash', 'Con saldo $'], ['invited', 'Arrivati da invito'], ['seeall', 'Vedono le carte'], ['blocked', 'Bloccati']]],
+    ['status', [['all', 'Tutti gli utenti'], ['online', 'Online ora'], ['payers', 'Hanno depositato'], ['cash', 'Con saldo'], ['invited', 'Arrivati da invito'], ['seeall', 'Vedono le carte'], ['blocked', 'Bloccati']]],
+    ['kyc', [['all', 'Tutti i documenti'], ['pending', 'Da verificare'], ['verified', 'Verificati'], ['nofiles', 'Senza documenti caricati'], ['missing', 'Dati mancanti'], ['rejected', 'Rifiutati']]],
+    ['money', [['all', 'Euro e dollari'], ['EUR', 'Solo € (Italia)'], ['USD', 'Solo $']]],
     ['vip', vips.map((v) => [v, v === 'all' ? 'Tutti i livelli' : v])],
-  ], 'Cerca per nome utente…')
-    + strip([['Utenti filtrati', nf(rows.length)], ['Saldo $', usd(rows.reduce((t, u) => t + u.sc, 0)), 'green'], ['Depositato', usdD(rows.reduce((t, u) => t + u.spentUsd, 0)), 'gold'], ['Online', rows.filter((u) => u.online).length]])
-    + table(th('users', 'username', 'Utente', '', 'lastSeen') + th('users', 'sc', 'Saldo $', 'r', 'lastSeen') + th('users', 'gc', 'Fun', 'r hide-m', 'lastSeen') + th('users', 'spentUsd', 'Depositato', 'r', 'lastSeen') + th('users', 'netSC', 'Netto $', 'r hide-m', 'lastSeen') + th('users', 'hands', 'Mani', 'r hide-m', 'lastSeen') + th('users', 'lastSeen', 'Ultimo accesso', 'r', 'lastSeen'),
+  ], 'Cerca nome utente, nome, email o codice fiscale…')
+    + strip([['Utenti filtrati', nf(rows.length)], ['Saldo soldi veri', byMoney(rows, (u) => u.sc), 'green'], ['Depositato', byMoney(rows, (u) => Math.round(u.spentUsd * 100)), 'gold'], ['Documenti da verificare', nf(rows.filter((u) => u.kycStatus === 'pending').length), rows.some((u) => u.kycStatus === 'pending') ? 'red' : '']])
+    + table(th('users', 'username', 'Utente', '', 'lastSeen') + th('users', 'sc', 'Saldo', 'r', 'lastSeen') + th('users', 'gc', 'Fun', 'r hide-m', 'lastSeen') + th('users', 'spentUsd', 'Depositato', 'r', 'lastSeen') + th('users', 'netSC', 'Netto $', 'r hide-m', 'lastSeen') + th('users', 'hands', 'Mani', 'r hide-m', 'lastSeen') + th('users', 'lastSeen', 'Ultimo accesso', 'r', 'lastSeen'),
       rows.slice(0, S.limit).map((u) => `<tr class="cl ${S.user === u.id ? 'sel' : ''}" data-u="${u.id}">
-        <td>${u.online ? '<span class="dot"></span>' : ''}<b>${esc(u.username)}</b> ${u.disabled ? '<span class="tag warn">BLOCCATO</span>' : ''}${u.seeAll ? ' <span class="tag warn">VEDE CARTE</span>' : ''}<small>${esc(u.vip)} · iscritto ${dt(u.createdAt)}</small></td>
-        <td class="r green">${usd(u.sc)}${u.inPlay && u.inPlay.currency === 'SC' ? `<small>+${usd(u.inPlay.amount)} al tavolo</small>` : ''}</td>
-        <td class="r hide-m gold">${nf(u.gc)}</td><td class="r">${usdD(u.spentUsd)}</td>
-        <td class="r hide-m ${u.netSC > 0 ? 'green' : u.netSC < 0 ? 'red' : ''}">${usd(u.netSC)}</td><td class="r hide-m">${nf(u.hands)}</td><td class="r">${ago(u.lastSeen)}</td></tr>`).join(''), Math.min(rows.length, S.limit), rows.length);
+        <td>${u.online ? '<span class="dot"></span>' : ''}<b>${esc(u.username)}</b> ${kycTag(u)} ${u.disabled ? '<span class="tag warn">BLOCCATO</span>' : ''}${u.seeAll ? ' <span class="tag warn">VEDE CARTE</span>' : ''}<small>${u.kyc ? esc(u.kyc.firstName + ' ' + u.kyc.lastName) + ' · ' : ''}${u.money === 'EUR' ? '🇮🇹 €' : '$'} · ${esc(u.vip)} · iscritto ${dt(u.createdAt)}</small></td>
+        <td class="r green">${mon(u.sc, u.money)}${u.inPlay && u.inPlay.currency === 'SC' ? `<small>+${mon(u.inPlay.amount, u.money)} al tavolo</small>` : ''}</td>
+        <td class="r hide-m gold">${nf(u.gc)}</td><td class="r">${monD(u.spentUsd, u.money)}</td>
+        <td class="r hide-m ${u.netSC > 0 ? 'green' : u.netSC < 0 ? 'red' : ''}">${mon(u.netSC, u.money)}</td><td class="r hide-m">${nf(u.hands)}</td><td class="r">${ago(u.lastSeen)}</td></tr>`).join(''), Math.min(rows.length, S.limit), rows.length);
   V.users.rows = rows; return html;
 };
 V.users.bind = () => {
-  bindFilters('users', V.users.rows, [['Utente', (u) => u.username], ['Livello', (u) => u.vip], ['Saldo $', (u) => (u.sc / 100).toFixed(2)], ['Fun', (u) => u.gc], ['Depositato $', (u) => u.spentUsd], ['Netto $', (u) => (u.netSC / 100).toFixed(2)], ['Mani', (u) => u.hands], ['Iscritto', (u) => dt(u.createdAt)], ['Ultimo accesso', (u) => dt(u.lastSeen)], ['Invitato da', (u) => u.referredBy || ''], ['Bloccato', (u) => u.disabled ? 'sì' : '']]);
+  bindFilters('users', V.users.rows, [['Utente', (u) => u.username], ['Livello', (u) => u.vip], ['Saldo $', (u) => (u.sc / 100).toFixed(2)], ['Fun', (u) => u.gc], ['Depositato $', (u) => u.spentUsd], ['Netto $', (u) => (u.netSC / 100).toFixed(2)], ['Mani', (u) => u.hands], ['Iscritto', (u) => dt(u.createdAt)], ['Ultimo accesso', (u) => dt(u.lastSeen)], ['Invitato da', (u) => u.referredBy || ''], ['Bloccato', (u) => u.disabled ? 'sì' : ''], ['Valuta', (u) => u.money], ['Documento', (u) => u.kycStatus], ['Nome', (u) => u.kyc ? u.kyc.firstName : ''], ['Cognome', (u) => u.kyc ? u.kyc.lastName : ''], ['Nascita', (u) => u.kyc ? u.kyc.birthDate : ''], ['Email', (u) => u.kyc ? u.kyc.email : ''], ['Cellulare', (u) => u.kyc ? u.kyc.phone : ''], ['Codice fiscale', (u) => u.kyc ? u.kyc.taxCode : ''], ['Indirizzo', (u) => u.kyc ? `${u.kyc.address}, ${u.kyc.zip} ${u.kyc.city} (${u.kyc.country})` : ''], ['Documento tipo', (u) => u.kyc ? DOC[u.kyc.docType] : ''], ['Documento n.', (u) => u.kyc ? u.kyc.docNumber : ''], ['Scadenza', (u) => u.kyc ? u.kyc.docExpiry : '']]);
   $('main').querySelectorAll('[data-u]').forEach((tr) => tr.onclick = () => openUser(tr.dataset.u));
 };
 
@@ -348,11 +360,11 @@ V.deposits = () => {
   const rows = sortRows('deposits', D.purchases.map((p) => Object.assign({}, p, { method: p.method || (p.pack === 'deposit' ? 'DEMO' : p.pack) }))
     .filter((p) => match(f.q, p.username, p.ref) && inPeriod(p.at, f.period) && (meth === 'all' || p.method === meth) && (bon === 'all' || (bon === 'yes') === !!p.bonus)), 'at');
   const methods = ['all', ...new Set(D.purchases.map((p) => p.method || 'DEMO'))];
-  const tot = rows.reduce((t, p) => t + p.usd, 0);
+  const tot = rows.reduce((t, p) => t + p.usd, 0); const totM = byMoney(rows, (p) => Math.round(p.usd * 100));
   const html = filters('deposits', [['method', methods.map((m) => [m, m === 'all' ? 'Tutti i metodi' : m])], ['bonus', [['all', 'Con e senza bonus'], ['yes', 'Solo con bonus +100%'], ['no', 'Senza bonus']]]])
-    + strip([['Incassato', usdD(tot), 'gold'], ['Depositi', nf(rows.length)], ['Ticket medio', usdD(rows.length ? tot / rows.length : 0)], ['Con bonus', nf(rows.filter((p) => p.bonus).length), '', 'primi depositi']])
+    + strip([['Incassato', totM, 'gold'], ['Depositi', nf(rows.length)], ['Ticket medio', rows.length ? (tot / rows.length).toFixed(2) : '–', '', 'nella valuta del giocatore'], ['Con bonus', nf(rows.filter((p) => p.bonus).length), '', 'primi depositi']])
     + table(th('deposits', 'username', 'Utente', '', 'at') + th('deposits', 'at', 'Data', '', 'at') + th('deposits', 'usd', 'Pagato', 'r', 'at') + th('deposits', 'sc', 'Fiches accreditate', 'r', 'at') + '<th>Metodo</th><th class="hide-m">Rif. Stripe</th>',
-      rows.slice(0, S.limit).map((p) => `<tr><td><b>${esc(p.username)}</b></td><td>${dt(p.at)}</td><td class="r gold">${usdD(p.usd)}</td><td class="r green">${usd(p.sc)}${p.bonus ? ' <span class="tag vip">+100%</span>' : ''}</td><td><span class="tag ${/test/i.test(p.method) ? 'blue' : p.method === 'Stripe' ? 'on' : ''}">${esc(p.method)}</span></td><td class="hide-m muted">${p.ref ? '…' + esc(String(p.ref).slice(-10)) : '–'}</td></tr>`).join(''), Math.min(rows.length, S.limit), rows.length);
+      rows.slice(0, S.limit).map((p) => `<tr><td><b>${esc(p.username)}</b></td><td>${dt(p.at)}</td><td class="r gold">${monD(p.usd, p.money)}</td><td class="r green">${mon(p.sc, p.money)}${p.bonus ? ' <span class="tag vip">+100%</span>' : ''}</td><td><span class="tag ${/test/i.test(p.method) ? 'blue' : p.method === 'Stripe' ? 'on' : ''}">${esc(p.method)}</span></td><td class="hide-m muted">${p.ref ? '…' + esc(String(p.ref).slice(-10)) : '–'}</td></tr>`).join(''), Math.min(rows.length, S.limit), rows.length);
   V.deposits.rows = rows; return html;
 };
 V.deposits.bind = () => bindFilters('deposits', V.deposits.rows, [['Data', (p) => dt(p.at)], ['Utente', (p) => p.username], ['Pagato $', (p) => p.usd], ['Fiches $', (p) => (p.sc / 100).toFixed(2)], ['Bonus', (p) => p.bonus ? 'sì' : ''], ['Metodo', (p) => p.method], ['Rif', (p) => p.ref || '']]);
@@ -363,9 +375,9 @@ V.checkout = () => {
   const rows = sortRows('checkout', all.filter((p) => st === 'all' || p.status === st), 'at');
   const paid = all.filter((p) => p.status === 'paid'), pend = all.filter((p) => p.status === 'pending');
   const html = filters('checkout', [['status', [['all', 'Tutti gli stati'], ['paid', 'Pagati'], ['pending', 'Abbandonati / in corso'], ['mismatch', 'Importo non corrispondente']]]])
-    + strip([['Checkout avviati', nf(all.length)], ['Pagati', nf(paid.length), 'green', usdD(paid.reduce((t, p) => t + p.usd, 0))], ['Abbandonati', nf(pend.length), pend.length ? 'red' : '', usdD(pend.reduce((t, p) => t + p.usd, 0)) + ' non incassati'], ['Conversione', all.length ? Math.round(paid.length / all.length * 100) + '%' : '–', 'gold']])
+    + strip([['Checkout avviati', nf(all.length)], ['Pagati', nf(paid.length), 'green', byMoney(paid, (p) => Math.round(p.usd * 100))], ['Abbandonati', nf(pend.length), pend.length ? 'red' : '', byMoney(pend, (p) => Math.round(p.usd * 100)) + ' non incassati'], ['Conversione', all.length ? Math.round(paid.length / all.length * 100) + '%' : '–', 'gold']])
     + table(th('checkout', 'at', 'Avviato', '', 'at') + th('checkout', 'username', 'Utente', '', 'at') + th('checkout', 'usd', 'Importo', 'r', 'at') + '<th>Stato</th><th class="hide-m">Pagato il</th><th class="hide-m">Sessione</th>',
-      rows.slice(0, S.limit).map((p) => `<tr><td>${dt(p.at)}</td><td><b>${esc(p.username)}</b></td><td class="r">${usdD(p.usd)}</td><td>${p.status === 'paid' ? '<span class="tag on">PAGATO</span>' : p.status === 'pending' ? `<span class="tag warn">${Date.now() - p.at > 86400000 ? 'ABBANDONATO' : 'IN CORSO'}</span>` : '<span class="tag warn">IMPORTO DIVERSO</span>'}</td><td class="hide-m">${dt(p.paidAt)}</td><td class="hide-m muted">…${esc(p.id)}</td></tr>`).join(''), Math.min(rows.length, S.limit), rows.length)
+      rows.slice(0, S.limit).map((p) => `<tr><td>${dt(p.at)}</td><td><b>${esc(p.username)}</b></td><td class="r">${monD(p.usd, p.money)}<small>${p.kind === 'card' ? 'carta nella pagina' : 'Checkout'}</small></td><td>${p.status === 'paid' ? '<span class="tag on">PAGATO</span>' : p.status === 'pending' ? `<span class="tag warn">${Date.now() - p.at > 86400000 ? 'ABBANDONATO' : 'IN CORSO'}</span>` : '<span class="tag warn">IMPORTO DIVERSO</span>'}</td><td class="hide-m">${dt(p.paidAt)}</td><td class="hide-m muted">…${esc(p.id)}</td></tr>`).join(''), Math.min(rows.length, S.limit), rows.length)
     + (D.payMode === 'demo' ? '<p class="muted" style="margin-top:12px">Stripe non è collegato: i depositi sono in modalità DEMO e non passano da qui.</p>' : '');
   V.checkout.rows = rows; return html;
 };
@@ -377,16 +389,16 @@ V.withdrawals = () => {
   const rows = sortRows('withdrawals', all.filter((r) => st === 'all' || r.status === st), 'at');
   const s = (k) => all.filter((r) => r.status === k);
   const html = filters('withdrawals', [['status', [['pending', 'Da pagare'], ['paid', 'Pagati'], ['rejected', 'Rifiutati'], ['all', 'Tutti']]]], 'Cerca utente o metodo…')
-    + strip([['Da pagare', usd(s('pending').reduce((t, r) => t + r.sc, 0)), s('pending').length ? 'red' : '', s('pending').length + ' richieste'], ['Pagati', usd(s('paid').reduce((t, r) => t + r.sc, 0)), 'green', s('paid').length + ' richieste'], ['Rifiutati', nf(s('rejected').length), '', 'fiches rimborsate']])
+    + strip([['Da pagare', byMoney(s('pending'), (r) => r.sc), s('pending').length ? 'red' : '', s('pending').length + ' richieste'], ['Pagati', byMoney(s('paid'), (r) => r.sc), 'green', s('paid').length + ' richieste'], ['Rifiutati', nf(s('rejected').length), '', 'fiches rimborsate']])
     + table(th('withdrawals', 'username', 'Utente', '', 'at') + th('withdrawals', 'at', 'Richiesto', '', 'at') + th('withdrawals', 'sc', 'Importo', 'r', 'at') + '<th>Metodo</th><th class="r">Azioni</th>',
-      rows.slice(0, S.limit).map((r) => `<tr><td><b>${esc(r.username)}</b></td><td>${dt(r.at)}<small>${ago(r.at)}</small></td><td class="r ${r.status === 'pending' ? 'red' : ''}"><b>${usd(r.sc)}</b></td><td>${esc(r.method)}</td>
+      rows.slice(0, S.limit).map((r) => `<tr><td><b>${esc(r.username)}</b></td><td>${dt(r.at)}<small>${ago(r.at)}</small></td><td class="r ${r.status === 'pending' ? 'red' : ''}"><b>${mon(r.sc, r.money)}</b></td><td>${esc(r.method)}${r.iban ? `<small>${esc(r.iban)}</small>` : ''}</td>
         <td class="r">${r.status === 'pending' ? `<button class="btn sm green" data-pay="${r.id}">Segna pagato</button> <button class="btn sm red" data-rej="${r.id}">Rifiuta</button>` : `<span class="tag ${r.status === 'paid' ? 'on' : 'warn'}">${r.status === 'paid' ? 'PAGATO' : 'RIFIUTATO'}</span><small>${dt(r.updatedAt)}</small>`}</td></tr>`).join(''), Math.min(rows.length, S.limit), rows.length);
   V.withdrawals.rows = rows; return html;
 };
 V.withdrawals.bind = () => {
-  bindFilters('withdrawals', V.withdrawals.rows, [['Richiesto', (r) => dt(r.at)], ['Utente', (r) => r.username], ['Importo $', (r) => (r.sc / 100).toFixed(2)], ['Metodo', (r) => r.method], ['Stato', (r) => r.status], ['Aggiornato', (r) => dt(r.updatedAt)]]);
-  $('main').querySelectorAll('[data-pay]').forEach((b) => b.onclick = () => { const r = D.redemptions.find((x) => x.id === b.dataset.pay); if (confirm(`Confermi di aver pagato ${usd(r.sc)} a ${r.username}?`)) post('/pokernova/admin/api/redemption/' + r.id, { status: 'paid' }); });
-  $('main').querySelectorAll('[data-rej]').forEach((b) => b.onclick = () => { const r = D.redemptions.find((x) => x.id === b.dataset.rej); if (confirm(`Rifiutare il prelievo di ${r.username}? Le fiches (${usd(r.sc)}) tornano nel suo saldo.`)) post('/pokernova/admin/api/redemption/' + r.id, { status: 'rejected' }); });
+  bindFilters('withdrawals', V.withdrawals.rows, [['Richiesto', (r) => dt(r.at)], ['Utente', (r) => r.username], ['Importo $', (r) => (r.sc / 100).toFixed(2)], ['Valuta', (r) => r.money || 'USD'], ['Metodo', (r) => r.method], ['IBAN / conto', (r) => r.iban || ''], ['Stato', (r) => r.status], ['Aggiornato', (r) => dt(r.updatedAt)]]);
+  $('main').querySelectorAll('[data-pay]').forEach((b) => b.onclick = () => { const r = D.redemptions.find((x) => x.id === b.dataset.pay); if (confirm(`Confermi di aver pagato ${mon(r.sc, r.money)} a ${r.username}${r.iban ? ' (' + r.iban + ')' : ''}?`)) post('/pokernova/admin/api/redemption/' + r.id, { status: 'paid' }); });
+  $('main').querySelectorAll('[data-rej]').forEach((b) => b.onclick = () => { const r = D.redemptions.find((x) => x.id === b.dataset.rej); if (confirm(`Rifiutare il prelievo di ${r.username}? Le fiches (${mon(r.sc, r.money)}) tornano nel suo saldo.`)) post('/pokernova/admin/api/redemption/' + r.id, { status: 'rejected' }); });
 };
 
 V.tables = () => {
@@ -477,30 +489,42 @@ function drawUser(force) {
     <div class="dw-h">${u.online ? '<span class="dot"></span>' : ''}<h2>${esc(u.username)}</h2><span class="tag vip">${esc(u.vip)}</span>${u.disabled ? '<span class="tag warn">BLOCCATO</span>' : ''}<span class="g"></span><button class="x" data-close aria-label="Chiudi">×</button></div>
     <div class="dw-b">
       <div class="kv">
-        <div><small>Saldo $</small><b class="green">${usd(u.sc)}</b></div><div><small>Fun Chips</small><b class="gold">${nf(u.gc)}</b></div>
-        <div><small>Depositato</small><b>${usdD(u.spentUsd)}</b></div><div><small>Netto poker $</small><b class="${st.net.SC >= 0 ? 'green' : 'red'}">${usd(st.net.SC)}</b></div>
+        <div><small>Saldo ${u.money === 'EUR' ? '€' : '$'}</small><b class="green">${mon(u.sc, u.money)}</b></div><div><small>Fun Chips</small><b class="gold">${nf(u.gc)}</b></div>
+        <div><small>Depositato</small><b>${monD(u.spentUsd, u.money)}</b></div><div><small>Netto poker</small><b class="${st.net.SC >= 0 ? 'green' : 'red'}">${mon(st.net.SC, u.money)}</b></div>
         <div><small>Mani giocate</small><b>${nf(st.hands)}</b></div><div><small>Casinò</small><b>${st.casino ? nf(st.casino.rounds) + ' giocate' : '–'}</b></div>
       </div>
+      <div class="dw-sec"><h4>DATI ANAGRAFICI ${kycTag(u)}</h4>${u.kyc ? `<div class="mini">
+        <div><span>Nome e cognome</span><span>${esc(u.kyc.firstName + ' ' + u.kyc.lastName)}</span></div>
+        <div><span>Nato il</span><span>${esc(u.kyc.birthDate)}</span></div>
+        <div><span>Email</span><span>${esc(u.kyc.email)}</span></div><div><span>Cellulare</span><span>${esc(u.kyc.phone)}</span></div>
+        <div><span>${u.kyc.country === 'IT' ? 'Codice fiscale' : 'Codice fiscale / SSN'}</span><span>${esc(u.kyc.taxCode || '–')}</span></div>
+        <div><span>Indirizzo</span><span style="text-align:right">${esc(u.kyc.address)}<br>${esc(u.kyc.zip + ' ' + u.kyc.city + ' (' + u.kyc.country + ')')}</span></div>
+        <div><span>Documento</span><span style="text-align:right">${esc(DOC[u.kyc.docType] || u.kyc.docType)} ${esc(u.kyc.docNumber)}<br><small class="muted">scade il ${esc(u.kyc.docExpiry)}</small></span></div>
+        ${(u.filesNeeded || []).map((k) => { const f = (u.kycFiles || {})[k]; const L = { idFront: 'Documento · fronte', idBack: 'Documento · retro', residence: 'Prova di residenza' }[k]; return `<div><span>${L}</span><span>${f ? `<a href="/pokernova/admin/api/file/${f.id}" target="_blank" rel="noopener" class="gold">${/^image/.test(f.mime) ? `<img src="/pokernova/admin/api/file/${f.id}" alt="${L}" style="display:block;max-width:150px;max-height:96px;border-radius:8px;border:1px solid var(--l2);margin-left:auto">` : 'Apri PDF'}</a><small class="muted">${dt(f.at)}</small>` : '<span class="red">non caricato</span>'}</span></div>`; }).join('')}
+        <div><span>Paese di accesso all'iscrizione</span><span>${esc(u.signupCountry || 'n.d.')} · ${u.money === 'EUR' ? 'euro' : 'dollari'}</span></div>
+      </div><div class="frm" style="margin-top:10px">${u.kycStatus !== 'verified' ? '<button class="btn green" id="kOk">Segna come verificato</button>' : ''}${u.kycStatus !== 'rejected' ? '<button class="btn red" id="kNo">Rifiuta documento</button>' : ''}</div>` : '<div class="muted">Non ha ancora inserito i dati: non può depositare né giocare con soldi veri. Per prelevare servono anche i documenti caricati.</div>'}</div>
       <div class="dw-sec"><h4>INFO</h4><div class="mini">
         <div><span>Iscritto</span><span>${dt(u.createdAt)}</span></div><div><span>Ultimo accesso</span><span>${dt(u.lastSeen)}</span></div>
         <div><span>Invitati</span><span>${u.referrals}</span></div><div><span>Invitato da</span><span>${u.referredBy ? esc(u.referredBy) : '–'}</span></div>
         ${u.inPlay ? `<div><span>Al tavolo ora</span><span>${am(u.inPlay.amount, u.inPlay.currency)}</span></div>` : ''}
-        <div><span>Casinò netto $</span><span>${st.casino ? usd(st.casino.net.SC) : '–'}</span></div><div><span>Sit & Go</span><span>${st.sng ? st.sng.played + ' giocati · ' + st.sng.itm + ' a premio' : '–'}</span></div>
+        <div><span>Casinò netto</span><span>${st.casino ? mon(st.casino.net.SC, u.money) : '–'}</span></div><div><span>Sit & Go</span><span>${st.sng ? st.sng.played + ' giocati · ' + st.sng.itm + ' a premio' : '–'}</span></div>
       </div></div>
       <div class="dw-sec"><h4>CORREGGI SALDO</h4><div class="frm">
-        <input class="in" id="ag" type="number" placeholder="± Fun Chips"><input class="in" id="as" type="number" step="0.01" placeholder="± Cash $">
+        <input class="in" id="ag" type="number" placeholder="± Fun Chips"><input class="in" id="as" type="number" step="0.01" placeholder="± Cash ${u.money === 'EUR' ? '€' : '$'}">
         <input class="in" id="an" placeholder="Nota (facoltativa)" style="flex-basis:100%"><button class="btn gold" id="aok" style="flex-basis:100%">Applica correzione</button></div></div>
       <div class="dw-sec"><h4>AZIONI</h4><div class="frm">
         <button class="btn" id="aSee">${u.seeAll ? 'Disattiva' : 'Attiva'} "vede tutte le carte"</button>
         <button class="btn" id="aPw">Reimposta password</button>
         <button class="btn ${u.disabled ? 'green' : 'red'}" id="aDis">${u.disabled ? 'Sblocca utente' : 'Blocca utente'}</button></div></div>
-      <div class="dw-sec"><h4>ULTIMI MOVIMENTI</h4><div class="txl">${u.txs.map((x) => `<div><span>${esc(x.title)}<br><small>${dt(x.at)}</small></span><span style="text-align:right">${x.sc ? `<b class="${x.sc > 0 ? 'green' : 'red'}">${x.sc > 0 ? '+' : ''}${usd(x.sc)}</b>` : ''}${x.gc ? `<br><small>${x.gc > 0 ? '+' : ''}${nf(x.gc)} FUN</small>` : ''}</span></div>`).join('') || '<small>Nessun movimento.</small>'}</div></div>
+      <div class="dw-sec"><h4>ULTIMI MOVIMENTI</h4><div class="txl">${u.txs.map((x) => `<div><span>${esc(x.title)}<br><small>${dt(x.at)}</small></span><span style="text-align:right">${x.sc ? `<b class="${x.sc > 0 ? 'green' : 'red'}">${x.sc > 0 ? '+' : ''}${mon(x.sc, u.money)}</b>` : ''}${x.gc ? `<br><small>${x.gc > 0 ? '+' : ''}${nf(x.gc)} FUN</small>` : ''}</span></div>`).join('') || '<small>Nessun movimento.</small>'}</div></div>
     </div></div>`;
   dw.querySelector('.dw-b').scrollTop = scroll;
   dw.querySelectorAll('[data-close]').forEach((b) => b.onclick = closeUser);
   $('aok').onclick = () => { const g = $('ag').value, s = $('as').value; if (!g && !s) return; if (!confirm('Applicare la correzione al saldo di ' + u.username + '?')) return; post('/pokernova/admin/api/user/' + u.id, { gcDelta: +g || 0, scDelta: +s || 0, note: $('an').value }).then(() => drawUser(true)); };
   $('aSee').onclick = () => post('/pokernova/admin/api/user/' + u.id, { seeAll: !u.seeAll }).then(() => drawUser(true));
   $('aDis').onclick = () => { if (u.disabled || confirm('Bloccare ' + u.username + '? Verrà disconnesso e tolto dai tavoli.')) post('/pokernova/admin/api/user/' + u.id, { disabled: !u.disabled }).then(() => drawUser(true)); };
+  const kOk = $('kOk'); if (kOk) kOk.onclick = () => { if (confirm('Confermi di aver controllato i dati e il documento di ' + u.username + '?')) post('/pokernova/admin/api/user/' + u.id, { kycStatus: 'verified' }).then(() => drawUser(true)); };
+  const kNo = $('kNo'); if (kNo) kNo.onclick = () => { if (confirm('Rifiutare il documento di ' + u.username + '?')) post('/pokernova/admin/api/user/' + u.id, { kycStatus: 'rejected' }).then(() => drawUser(true)); };
   $('aPw').onclick = () => { const p = prompt('Nuova password per ' + u.username + ' (min 4 caratteri)'); if (p) post('/pokernova/admin/api/user/' + u.id, { password: p }); };
 }
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (S.user) closeUser(); closeSide(); } });
