@@ -114,11 +114,11 @@ module.exports = function attach(app, server, { dataDir, requireAdmin, express }
     return cf;
   }
   const clean = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, n || 80);
+  // Iscrizione: solo i dati personali (bastano per giocare e depositare)
   function validateKyc(b, selfId) {
     const k = {
       firstName: clean(b.firstName, 40), lastName: clean(b.lastName, 40), birthDate: clean(b.birthDate, 10), email: clean(b.email, 90).toLowerCase(), phone: clean(b.phone, 20).replace(/[^\d+]/g, ''),
-      country: clean(b.country, 2).toUpperCase(), taxCode: clean(b.taxCode, 16).toUpperCase(), address: clean(b.address, 90), city: clean(b.city, 50), zip: clean(b.zip, 10),
-      docType: ['id', 'passport', 'license'].includes(b.docType) ? b.docType : '', docNumber: clean(b.docNumber, 20).toUpperCase(), docExpiry: clean(b.docExpiry, 10),
+      country: clean(b.country, 2).toUpperCase(), address: clean(b.address, 90), city: clean(b.city, 50), zip: clean(b.zip, 10),
     };
     if (k.firstName.length < 2 || k.lastName.length < 2) return { error: 'kyc_name' };
     const bd = new Date(k.birthDate + 'T00:00:00Z'); if (isNaN(bd)) return { error: 'kyc_birth' };
@@ -128,27 +128,34 @@ module.exports = function attach(app, server, { dataDir, requireAdmin, express }
     if (Object.values(db.users).some((x) => x.id !== selfId && x.kyc && x.kyc.email === k.email)) return { error: 'kyc_email_taken' };
     if (!/^\+?\d{8,15}$/.test(k.phone)) return { error: 'kyc_phone' };
     if (!/^[A-Z]{2}$/.test(k.country)) return { error: 'kyc_country' };
-    if (k.country === 'IT') { const cf = checkCF(k.taxCode, bd); if (!cf) return { error: 'kyc_cf' }; k.taxCode = cf; }
-    else k.taxCode = k.taxCode.replace(/[^A-Z0-9-]/g, '');
     if (k.address.length < 4 || k.city.length < 2 || k.zip.length < 3) return { error: 'kyc_address' };
-    const ex = new Date(k.docExpiry + 'T23:59:59Z');
-    if (!k.docType || k.docNumber.length < 5 || isNaN(ex)) return { error: 'kyc_doc' };
-    if (ex < now) return { error: 'kyc_doc_expired' };
     if (b.consent !== true) return { error: 'kyc_consent' };
     k.submittedAt = Date.now();
     return { kyc: k };
+  }
+  // Verifica d'identità (richiesta al primo prelievo): codice fiscale e documento, poi le foto
+  function validateIdentity(b, kyc) {
+    const id = { taxCode: clean(b.taxCode, 16).toUpperCase(), docType: ['id', 'passport', 'license'].includes(b.docType) ? b.docType : '', docNumber: clean(b.docNumber, 20).toUpperCase(), docExpiry: clean(b.docExpiry, 10) };
+    if (kyc.country === 'IT') { const cf = checkCF(id.taxCode, new Date(kyc.birthDate + 'T00:00:00Z')); if (!cf) return { error: 'kyc_cf' }; id.taxCode = cf; }
+    else id.taxCode = id.taxCode.replace(/[^A-Z0-9-]/g, '');
+    const ex = new Date(id.docExpiry + 'T23:59:59Z');
+    if (!id.docType || id.docNumber.length < 5 || isNaN(ex)) return { error: 'kyc_doc' };
+    if (ex < new Date()) return { error: 'kyc_doc_expired' };
+    id.idSubmittedAt = Date.now();
+    return { id };
   }
   // documenti caricati: fronte (e retro, tranne il passaporto) e prova di residenza
   const FILE_KINDS = ['idFront', 'idBack', 'residence'];
   const filesNeeded = (u) => (u && u.kyc && u.kyc.docType === 'passport' ? ['idFront', 'residence'] : FILE_KINDS);
   const filesOk = (u) => filesNeeded(u).every((k) => u.kycFiles && u.kycFiles[k]);
+  const idOk = (u) => !!(u && u.kyc && u.kyc.docNumber);
   // dati anagrafici: servono per depositare e giocare con soldi veri; i documenti caricati servono per prelevare
   const kycOk = (u) => !!(u && u.kyc);
   // soldi veri (Cash Chips) solo con i dati anagrafici compilati
   const needKyc = (u, cur) => cur === 'SC' && !kycOk(u);
 
   const hash = (pw, salt) => crypto.scryptSync(String(pw), salt, 32).toString('hex');
-  const pub = (u) => ({ id: u.id, username: u.username, money: moneyOf(u), kyc: u.kyc ? { firstName: u.kyc.firstName, lastName: u.kyc.lastName, email: u.kyc.email, country: u.kyc.country, docType: u.kyc.docType, status: u.kycStatus || 'pending', files: Object.fromEntries(filesNeeded(u).map((k) => [k, !!(u.kycFiles && u.kycFiles[k])])) } : null, gc: u.gc, sc: u.sc, refCode: u.refCode, firstPurchaseDone: !!u.firstPurchaseDone, seeAll: !!u.seeAll, avatar: u.avatar, lang: u.lang || 'en', txs: (u.txs || []).slice(-30).reverse(), stats: u.stats || { hands: 0, net: { GC: 0, SC: 0 } }, vip: vipTier(u), redemptions: db.redemptions.filter((r) => r.userId === u.id).slice(-10).reverse() });
+  const pub = (u) => ({ id: u.id, username: u.username, money: moneyOf(u), kyc: u.kyc ? { firstName: u.kyc.firstName, lastName: u.kyc.lastName, email: u.kyc.email, country: u.kyc.country, docType: u.kyc.docType || null, idDone: idOk(u), status: u.kycStatus || 'pending', files: Object.fromEntries(filesNeeded(u).map((k) => [k, !!(u.kycFiles && u.kycFiles[k])])) } : null, gc: u.gc, sc: u.sc, refCode: u.refCode, firstPurchaseDone: !!u.firstPurchaseDone, seeAll: !!u.seeAll, avatar: u.avatar, lang: u.lang || 'en', txs: (u.txs || []).slice(-30).reverse(), stats: u.stats || { hands: 0, net: { GC: 0, SC: 0 } }, vip: vipTier(u), redemptions: db.redemptions.filter((r) => r.userId === u.id).slice(-10).reverse() });
   function vipTier(u) { const p = (u.spentUsd || 0); return p >= 500 ? 'DIAMOND' : p >= 150 ? 'PLATINUM' : p >= 20 ? 'GOLD' : 'SILVER'; }
   function tx(u, title, gc, sc) { u.txs = u.txs || []; u.txs.push({ at: Date.now(), title, gc: gc || 0, sc: sc || 0 }); if (u.txs.length > 80) u.txs.shift(); }
   function credit(u, cur, amt, title) { if (cur === 'GC') u.gc += amt; else u.sc += amt; tx(u, title, cur === 'GC' ? amt : 0, cur === 'SC' ? amt : 0); }
@@ -223,6 +230,7 @@ module.exports = function attach(app, server, { dataDir, requireAdmin, express }
   app.post('/pokernova/api/kyc/file', express.raw({ type: () => true, limit: '6mb' }), (req, res) => ready.then(async () => {
     const u = userFromReq(req); if (!u) return res.status(401).json({ error: 'auth' });
     if (!u.kyc) return res.status(400).json({ error: 'kyc' });
+    if (!idOk(u)) return res.status(400).json({ error: 'kyc_doc' });
     const kind = String(req.query.kind || ''); if (!FILE_KINDS.includes(kind)) return res.status(400).json({ error: 'kind' });
     const buf = req.body; if (!Buffer.isBuffer(buf) || buf.length < 2000) return res.status(400).json({ error: 'file_small' });
     const mime = sniff(buf); if (!mime) return res.status(400).json({ error: 'file_type' });
@@ -235,6 +243,12 @@ module.exports = function attach(app, server, { dataDir, requireAdmin, express }
   app.get('/pokernova/admin/api/file/:id', requireAdmin, async (req, res) => {
     const f = await getFile(String(req.params.id).replace(/[^a-f0-9]/g, '')); if (!f) return res.status(404).end();
     res.setHeader('Content-Type', f.mime || sniff(f.data) || 'application/octet-stream'); res.setHeader('Cache-Control', 'private, max-age=3600'); res.setHeader('X-Content-Type-Options', 'nosniff'); res.send(f.data);
+  });
+  api.post('/kyc/identity', (req, res) => {
+    const u = userFromReq(req); if (!u) return res.status(401).json({ error: 'auth' });
+    if (!u.kyc) return res.status(403).json({ error: 'kyc' });
+    const v = validateIdentity(req.body, u.kyc); if (v.error) return res.status(400).json({ error: v.error });
+    Object.assign(u.kyc, v.id); if (u.kycStatus === 'rejected') u.kycStatus = 'pending'; save(); res.json({ user: pub(u) });
   });
   // utenti già iscritti: completano i dati prima di usare soldi veri
   api.post('/kyc', (req, res) => {
@@ -351,7 +365,7 @@ module.exports = function attach(app, server, { dataDir, requireAdmin, express }
   api.post('/redeem', (req, res) => {
     const u = userFromReq(req); if (!u) return res.status(401).json({ error: 'auth' });
     if (!kycOk(u)) return res.status(403).json({ error: 'kyc' });
-    if (!filesOk(u)) return res.status(403).json({ error: 'docs' });
+    if (!idOk(u) || !filesOk(u)) return res.status(403).json({ error: 'docs' });
     const amt = Math.round(Number(req.body.amount) * 100);
     if (!(amt >= MIN_REDEEM_SC)) return res.status(400).json({ error: 'min' });
     if (amt > u.sc) return res.status(400).json({ error: 'balance' });
@@ -601,7 +615,7 @@ module.exports = function attach(app, server, { dataDir, requireAdmin, express }
   app.get('/pokernova/admin', requireAdmin, (req, res) => res.sendFile(path.join(__dirname, 'admin.html')));
   app.get('/pokernova/admin/api/state', requireAdmin, async (req, res) => {
     await ready;
-    const users = Object.values(db.users).map((u) => ({ id: u.id, username: u.username, gc: u.gc, sc: u.sc, inPlay: u.inPlay, createdAt: u.createdAt, lastSeen: u.lastSeen, spentUsd: u.spentUsd || 0, vip: vipTier(u), stats: u.stats, seeAll: !!u.seeAll, disabled: !!u.disabled, money: moneyOf(u), kyc: u.kyc || null, kycFiles: u.kycFiles || {}, filesNeeded: filesNeeded(u), kycStatus: !u.kyc ? 'missing' : !filesOk(u) ? 'nofiles' : (u.kycStatus || 'pending'), signupCountry: u.signupCountry || null, referrals: u.referrals || 0, referredBy: u.referredBy ? (db.users[u.referredBy] || {}).username : null, online: [...sockets].some((s) => s.user && s.user.id === u.id), txs: (u.txs || []).slice(-15).reverse() }));
+    const users = Object.values(db.users).map((u) => ({ id: u.id, username: u.username, gc: u.gc, sc: u.sc, inPlay: u.inPlay, createdAt: u.createdAt, lastSeen: u.lastSeen, spentUsd: u.spentUsd || 0, vip: vipTier(u), stats: u.stats, seeAll: !!u.seeAll, disabled: !!u.disabled, money: moneyOf(u), kyc: u.kyc || null, kycFiles: u.kycFiles || {}, filesNeeded: filesNeeded(u), kycStatus: !u.kyc ? 'missing' : !idOk(u) ? 'noid' : !filesOk(u) ? 'nofiles' : (u.kycStatus || 'pending'), signupCountry: u.signupCountry || null, referrals: u.referrals || 0, referredBy: u.referredBy ? (db.users[u.referredBy] || {}).username : null, online: [...sockets].some((s) => s.user && s.user.id === u.id), txs: (u.txs || []).slice(-15).reverse() }));
     const sum = (k) => users.reduce((t, u) => t + u[k], 0);
     const inPlay = { GC: 0, SC: 0 }; tables.forEach((t) => t.seats.forEach((s) => { if (s && !s.bot && !t.sng) inPlay[t.currency] += s.stack + s.total; }));
     res.json({

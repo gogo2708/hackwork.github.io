@@ -181,7 +181,7 @@ const SYMB = { USD: '$', EUR: '€' };
 const mon = (cents, m) => (cents < 0 ? '-' : '') + (SYMB[m] || '$') + (Math.abs(cents || 0) / 100).toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const monD = (d, m) => mon(Math.round((d || 0) * 100), m);
 const byMoney = (rows, val, mk) => { const o = {}; rows.forEach((r) => { const m = mk ? mk(r) : (r.money || 'USD'); o[m] = (o[m] || 0) + val(r); }); return Object.keys(o).length ? Object.entries(o).sort().map(([m, v]) => mon(v, m)).join(' · ') : mon(0, 'EUR'); };
-const KYC_L = { missing: ['DATI MANCANTI', 'warn'], nofiles: ['SENZA DOCUMENTI', 'blue'], pending: ['DA VERIFICARE', 'vip'], verified: ['VERIFICATO', 'on'], rejected: ['RIFIUTATO', 'warn'] };
+const KYC_L = { missing: ['DATI MANCANTI', 'warn'], noid: ['IDENTITÀ NON VERIFICATA', 'blue'], nofiles: ['SENZA FOTO DOCUMENTI', 'blue'], pending: ['DA VERIFICARE', 'vip'], verified: ['VERIFICATO', 'on'], rejected: ['RIFIUTATO', 'warn'] };
 const kycTag = (u) => { const [l, c] = KYC_L[u.kycStatus] || KYC_L.missing; return `<span class="tag ${c}">${l}</span>`; };
 const DOC = { id: "Carta d'identità", passport: 'Passaporto', license: 'Patente' };
 const am = (v, c) => c === 'SC' ? usd(v) : nf(v) + ' FUN';
@@ -337,7 +337,7 @@ V.users = () => {
   const vips = ['all', ...new Set(D.users.map((u) => u.vip))];
   const html = filters('users', [
     ['status', [['all', 'Tutti gli utenti'], ['online', 'Online ora'], ['payers', 'Hanno depositato'], ['cash', 'Con saldo'], ['invited', 'Arrivati da invito'], ['seeall', 'Vedono le carte'], ['blocked', 'Bloccati']]],
-    ['kyc', [['all', 'Tutti i documenti'], ['pending', 'Da verificare'], ['verified', 'Verificati'], ['nofiles', 'Senza documenti caricati'], ['missing', 'Dati mancanti'], ['rejected', 'Rifiutati']]],
+    ['kyc', [['all', 'Tutti i documenti'], ['pending', 'Da verificare'], ['verified', 'Verificati'], ['noid', 'Identità non ancora inviata'], ['nofiles', 'Senza foto dei documenti'], ['missing', 'Dati mancanti'], ['rejected', 'Rifiutati']]],
     ['money', [['all', 'Euro e dollari'], ['EUR', 'Solo € (Italia)'], ['USD', 'Solo $']]],
     ['vip', vips.map((v) => [v, v === 'all' ? 'Tutti i livelli' : v])],
   ], 'Cerca nome utente, nome, email o codice fiscale…')
@@ -499,7 +499,7 @@ function drawUser(force) {
         <div><span>Email</span><span>${esc(u.kyc.email)}</span></div><div><span>Cellulare</span><span>${esc(u.kyc.phone)}</span></div>
         <div><span>${u.kyc.country === 'IT' ? 'Codice fiscale' : 'Codice fiscale / SSN'}</span><span>${esc(u.kyc.taxCode || '–')}</span></div>
         <div><span>Indirizzo</span><span style="text-align:right">${esc(u.kyc.address)}<br>${esc(u.kyc.zip + ' ' + u.kyc.city + ' (' + u.kyc.country + ')')}</span></div>
-        <div><span>Documento</span><span style="text-align:right">${esc(DOC[u.kyc.docType] || u.kyc.docType)} ${esc(u.kyc.docNumber)}<br><small class="muted">scade il ${esc(u.kyc.docExpiry)}</small></span></div>
+        <div><span>Documento</span><span style="text-align:right">${u.kyc.docNumber ? `${esc(DOC[u.kyc.docType] || u.kyc.docType)} ${esc(u.kyc.docNumber)}<br><small class="muted">scade il ${esc(u.kyc.docExpiry)}</small>` : '<span class="muted">non ancora inviato (lo chiede al primo prelievo)</span>'}</span></div>
         ${(u.filesNeeded || []).map((k) => { const f = (u.kycFiles || {})[k]; const L = { idFront: 'Documento · fronte', idBack: 'Documento · retro', residence: 'Prova di residenza' }[k]; return `<div><span>${L}</span><span>${f ? `<a href="/pokernova/admin/api/file/${f.id}" target="_blank" rel="noopener" class="gold">${/^image/.test(f.mime) ? `<img src="/pokernova/admin/api/file/${f.id}" alt="${L}" style="display:block;max-width:150px;max-height:96px;border-radius:8px;border:1px solid var(--l2);margin-left:auto">` : 'Apri PDF'}</a><small class="muted">${dt(f.at)}</small>` : '<span class="red">non caricato</span>'}</span></div>`; }).join('')}
         <div><span>Paese di accesso all'iscrizione</span><span>${esc(u.signupCountry || 'n.d.')} · ${u.money === 'EUR' ? 'euro' : 'dollari'}</span></div>
       </div><div class="frm" style="margin-top:10px">${u.kycStatus !== 'verified' ? '<button class="btn green" id="kOk">Segna come verificato</button>' : ''}${u.kycStatus !== 'rejected' ? '<button class="btn red" id="kNo">Rifiuta documento</button>' : ''}</div>` : '<div class="muted">Non ha ancora inserito i dati: non può depositare né giocare con soldi veri. Per prelevare servono anche i documenti caricati.</div>'}</div>

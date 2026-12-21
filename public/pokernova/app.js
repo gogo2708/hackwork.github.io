@@ -110,24 +110,24 @@ const T2 = {
     casinoStats: 'Casinò', sngStats: 'Sit & Go', rounds: 'giocate', played: 'giocati', itm: 'a premio' },
 };
 const T3 = {
-  en: { chatEmpty: 'Say hi to the table 👋', chatPh: 'Write a message…', players: 'players', docsH: 'Upload your documents', docsP: 'Clear photos, all four corners visible. Accepted: JPG, PNG or PDF.', fIdFront: 'ID document · front', fIdBack: 'ID document · back', fResidence: 'Proof of residence', fResidenceHint: 'Utility bill, bank statement or residence certificate (last 3 months)', upload: 'Upload', replace: 'Replace', uploaded: 'Uploaded', later: 'Later', docsDone: 'Documents uploaded: we will check them shortly.', docsMissing: 'To withdraw we need your ID (front and back) and a proof of residence.', e_file_type: 'Use a photo (JPG/PNG) or a PDF.', e_file_small: 'The file is too small or unreadable.', e_upload: 'Upload failed, try again.', stepAcc: 'Account', stepMe: 'Personal details', stepDoc: 'Identity document', next: 'Continue', backB: 'Back', userOrEmail: 'Username or email', pwHint: 'At least 8 characters, letters and numbers',
+  en: { idH: 'Verify your identity', idP: 'Needed only to withdraw: we check that the account is really yours.', idStep1: 'Tax code & ID', idStep2: 'Document photos', chatEmpty: 'Say hi to the table 👋', chatPh: 'Write a message…', players: 'players', docsH: 'Upload your documents', docsP: 'Clear photos, all four corners visible. Accepted: JPG, PNG or PDF.', fIdFront: 'ID document · front', fIdBack: 'ID document · back', fResidence: 'Proof of residence', fResidenceHint: 'Utility bill, bank statement or residence certificate (last 3 months)', upload: 'Upload', replace: 'Replace', uploaded: 'Uploaded', later: 'Later', docsDone: 'Documents uploaded: we will check them shortly.', docsMissing: 'To withdraw, verify your identity: tax code, ID document and proof of residence.', e_file_type: 'Use a photo (JPG/PNG) or a PDF.', e_file_small: 'The file is too small or unreadable.', e_upload: 'Upload failed, try again.', stepAcc: 'Account', stepMe: 'Personal details', stepDoc: 'Identity document', next: 'Continue', backB: 'Back', userOrEmail: 'Username or email', pwHint: 'At least 8 characters, letters and numbers',
     firstName: 'First name', lastName: 'Last name', birthDate: 'Date of birth', email: 'Email', phone: 'Mobile number', country: 'Country of residence', taxCode: 'Tax code', taxCodeIT: 'Codice fiscale', address: 'Address', city: 'City', zip: 'ZIP / Postal code',
     docType: 'Document type', docId: 'ID card', docPassport: 'Passport', docLicense: 'Driving licence', docNumber: 'Document number', docExpiry: 'Expiry date',
-    consent: 'I am over 18 and accept the Terms and the Privacy Policy. My details are true and match my ID.', kycH: 'Complete your profile', kycP: 'To play with real money we need your personal details and an identity document, as on every regulated poker site.', kycSave: 'Save details',
+    consent: 'I am over 18 and accept the Terms and the Privacy Policy. My details are true.', kycH: 'Complete your profile', kycP: 'To deposit and play with real money we need your personal details. Identity is checked only when you withdraw.', kycSave: 'Save details',
     kycDone: 'Details saved', kycPending: 'Under review', kycVerified: 'Verified', kycRejected: 'Rejected, contact support', myData: 'Personal details', kycMissing: 'Complete your details to deposit and play for real money.', kycCta: 'Complete now',
     e_kyc_name: 'Enter your first and last name.', e_kyc_birth: 'Check your date of birth.', e_kyc_age: 'You must be at least 18 to play.', e_kyc_email: 'Enter a valid email.', e_kyc_email_taken: 'This email is already registered.', e_kyc_phone: 'Enter a valid mobile number.', e_kyc_country: 'Choose your country.', e_kyc_cf: 'The codice fiscale is not valid or does not match your date of birth.', e_kyc_address: 'Enter your full address.', e_kyc_doc: 'Enter the document details.', e_kyc_doc_expired: 'Your document has expired.', e_kyc_consent: 'Please accept the terms to continue.', e_password8: 'Password: at least 8 characters with letters and numbers.',
     currencyErr: 'This table uses a different currency.', sessionExp: 'Session expired, sign in again.', cardH: 'Pay by card', cardName: 'Cardholder name', payNow: 'Pay', cardSafe: 'Secure payment by Stripe: card details never reach our servers.', iban: 'IBAN', ibanHint: 'Account in your name' },
-  es: { chatEmpty: 'Saluda a la mesa 👋', chatPh: 'Escribe un mensaje…', players: 'jugadores', docsH: 'Sube tus documentos', docsP: 'Fotos nítidas, con las cuatro esquinas visibles. Formatos: JPG, PNG o PDF.', fIdFront: 'Documento · anverso', fIdBack: 'Documento · reverso', fResidence: 'Comprobante de domicilio', fResidenceHint: 'Factura, extracto bancario o certificado de residencia (últimos 3 meses)', upload: 'Subir', replace: 'Cambiar', uploaded: 'Subido', later: 'Más tarde', docsDone: 'Documentos subidos: los revisaremos en breve.', docsMissing: 'Para retirar necesitamos tu documento (anverso y reverso) y un comprobante de domicilio.', e_file_type: 'Usa una foto (JPG/PNG) o un PDF.', e_file_small: 'El archivo es demasiado pequeño o no se lee.', e_upload: 'Error al subir, inténtalo de nuevo.', stepAcc: 'Cuenta', stepMe: 'Datos personales', stepDoc: 'Documento de identidad', next: 'Continuar', backB: 'Atrás', userOrEmail: 'Usuario o email', pwHint: 'Mínimo 8 caracteres, letras y números',
+  es: { idH: 'Verifica tu identidad', idP: 'Solo hace falta para retirar: comprobamos que la cuenta es tuya.', idStep1: 'Número fiscal y documento', idStep2: 'Fotos del documento', chatEmpty: 'Saluda a la mesa 👋', chatPh: 'Escribe un mensaje…', players: 'jugadores', docsH: 'Sube tus documentos', docsP: 'Fotos nítidas, con las cuatro esquinas visibles. Formatos: JPG, PNG o PDF.', fIdFront: 'Documento · anverso', fIdBack: 'Documento · reverso', fResidence: 'Comprobante de domicilio', fResidenceHint: 'Factura, extracto bancario o certificado de residencia (últimos 3 meses)', upload: 'Subir', replace: 'Cambiar', uploaded: 'Subido', later: 'Más tarde', docsDone: 'Documentos subidos: los revisaremos en breve.', docsMissing: 'Para retirar, verifica tu identidad: número fiscal, documento y comprobante de domicilio.', e_file_type: 'Usa una foto (JPG/PNG) o un PDF.', e_file_small: 'El archivo es demasiado pequeño o no se lee.', e_upload: 'Error al subir, inténtalo de nuevo.', stepAcc: 'Cuenta', stepMe: 'Datos personales', stepDoc: 'Documento de identidad', next: 'Continuar', backB: 'Atrás', userOrEmail: 'Usuario o email', pwHint: 'Mínimo 8 caracteres, letras y números',
     firstName: 'Nombre', lastName: 'Apellidos', birthDate: 'Fecha de nacimiento', email: 'Email', phone: 'Móvil', country: 'País de residencia', taxCode: 'Número fiscal', taxCodeIT: 'Codice fiscale', address: 'Dirección', city: 'Ciudad', zip: 'Código postal',
     docType: 'Tipo de documento', docId: 'Documento de identidad', docPassport: 'Pasaporte', docLicense: 'Licencia de conducir', docNumber: 'Número del documento', docExpiry: 'Fecha de vencimiento',
-    consent: 'Soy mayor de 18 años y acepto los Términos y la Política de privacidad. Mis datos son verdaderos y coinciden con mi documento.', kycH: 'Completa tu perfil', kycP: 'Para jugar con dinero real necesitamos tus datos y un documento de identidad, como en cualquier sala de póker regulada.', kycSave: 'Guardar datos',
+    consent: 'Soy mayor de 18 años y acepto los Términos y la Política de privacidad. Mis datos son verdaderos.', kycH: 'Completa tu perfil', kycP: 'Para depositar y jugar con dinero real necesitamos tus datos. La identidad se verifica solo al retirar.', kycSave: 'Guardar datos',
     kycDone: 'Datos guardados', kycPending: 'En revisión', kycVerified: 'Verificado', kycRejected: 'Rechazado, contacta con soporte', myData: 'Datos personales', kycMissing: 'Completa tus datos para depositar y jugar con dinero real.', kycCta: 'Completar ahora',
     e_kyc_name: 'Escribe nombre y apellidos.', e_kyc_birth: 'Revisa la fecha de nacimiento.', e_kyc_age: 'Debes tener al menos 18 años.', e_kyc_email: 'Escribe un email válido.', e_kyc_email_taken: 'Este email ya está registrado.', e_kyc_phone: 'Escribe un móvil válido.', e_kyc_country: 'Elige tu país.', e_kyc_cf: 'El codice fiscale no es válido o no coincide con la fecha de nacimiento.', e_kyc_address: 'Escribe la dirección completa.', e_kyc_doc: 'Escribe los datos del documento.', e_kyc_doc_expired: 'El documento está vencido.', e_kyc_consent: 'Acepta los términos para continuar.', e_password8: 'Contraseña: mínimo 8 caracteres con letras y números.',
     currencyErr: 'Esta mesa usa otra moneda.', sessionExp: 'Sesión caducada, vuelve a entrar.', cardH: 'Pagar con tarjeta', cardName: 'Titular de la tarjeta', payNow: 'Pagar', cardSafe: 'Pago seguro con Stripe: los datos de la tarjeta no pasan por nuestros servidores.', iban: 'IBAN', ibanHint: 'Cuenta a tu nombre' },
-  it: { chatEmpty: 'Saluta il tavolo 👋', chatPh: 'Scrivi un messaggio…', players: 'giocatori', docsH: 'Carica i documenti', docsP: 'Foto nitide, con tutti e quattro gli angoli visibili. Formati: JPG, PNG o PDF.', fIdFront: 'Documento · fronte', fIdBack: 'Documento · retro', fResidence: 'Prova di residenza', fResidenceHint: 'Bolletta, estratto conto o certificato di residenza (ultimi 3 mesi)', upload: 'Carica', replace: 'Sostituisci', uploaded: 'Caricato', later: 'Più tardi', docsDone: 'Documenti caricati: li verificheremo a breve.', docsMissing: 'Per prelevare servono il documento d’identità (fronte e retro) e una prova di residenza.', e_file_type: 'Usa una foto (JPG/PNG) o un PDF.', e_file_small: 'Il file è troppo piccolo o illeggibile.', e_upload: 'Caricamento non riuscito, riprova.', stepAcc: 'Account', stepMe: 'Dati personali', stepDoc: 'Documento d’identità', next: 'Continua', backB: 'Indietro', userOrEmail: 'Nome utente o email', pwHint: 'Almeno 8 caratteri, lettere e numeri',
+  it: { idH: 'Verifica la tua identità', idP: 'Serve solo per prelevare: controlliamo che l’account sia davvero tuo.', idStep1: 'Codice fiscale e documento', idStep2: 'Foto dei documenti', chatEmpty: 'Saluta il tavolo 👋', chatPh: 'Scrivi un messaggio…', players: 'giocatori', docsH: 'Carica i documenti', docsP: 'Foto nitide, con tutti e quattro gli angoli visibili. Formati: JPG, PNG o PDF.', fIdFront: 'Documento · fronte', fIdBack: 'Documento · retro', fResidence: 'Prova di residenza', fResidenceHint: 'Bolletta, estratto conto o certificato di residenza (ultimi 3 mesi)', upload: 'Carica', replace: 'Sostituisci', uploaded: 'Caricato', later: 'Più tardi', docsDone: 'Documenti caricati: li verificheremo a breve.', docsMissing: 'Per prelevare verifica la tua identità: codice fiscale, documento e prova di residenza.', e_file_type: 'Usa una foto (JPG/PNG) o un PDF.', e_file_small: 'Il file è troppo piccolo o illeggibile.', e_upload: 'Caricamento non riuscito, riprova.', stepAcc: 'Account', stepMe: 'Dati personali', stepDoc: 'Documento d’identità', next: 'Continua', backB: 'Indietro', userOrEmail: 'Nome utente o email', pwHint: 'Almeno 8 caratteri, lettere e numeri',
     firstName: 'Nome', lastName: 'Cognome', birthDate: 'Data di nascita', email: 'Email', phone: 'Cellulare', country: 'Paese di residenza', taxCode: 'Codice fiscale', taxCodeIT: 'Codice fiscale', address: 'Indirizzo', city: 'Città', zip: 'CAP',
     docType: 'Tipo di documento', docId: 'Carta d’identità', docPassport: 'Passaporto', docLicense: 'Patente di guida', docNumber: 'Numero del documento', docExpiry: 'Data di scadenza',
-    consent: 'Dichiaro di essere maggiorenne e accetto Termini e Informativa privacy. I miei dati sono veri e corrispondono al documento.', kycH: 'Completa il profilo', kycP: 'Per giocare con soldi veri servono i tuoi dati e un documento d’identità, come su ogni sala di poker regolamentata.', kycSave: 'Salva i dati',
+    consent: 'Dichiaro di essere maggiorenne e accetto Termini e Informativa privacy. I miei dati sono veri.', kycH: 'Completa il profilo', kycP: 'Per depositare e giocare con soldi veri servono i tuoi dati personali. L’identità si verifica solo quando prelevi.', kycSave: 'Salva i dati',
     kycDone: 'Dati salvati', kycPending: 'In verifica', kycVerified: 'Verificato', kycRejected: 'Rifiutato, contatta l’assistenza', myData: 'Dati personali', kycMissing: 'Completa i tuoi dati per depositare e giocare con soldi veri.', kycCta: 'Completa ora',
     e_kyc_name: 'Inserisci nome e cognome.', e_kyc_birth: 'Controlla la data di nascita.', e_kyc_age: 'Devi avere almeno 18 anni per giocare.', e_kyc_email: 'Inserisci un’email valida.', e_kyc_email_taken: 'Questa email è già registrata.', e_kyc_phone: 'Inserisci un numero di cellulare valido.', e_kyc_country: 'Scegli il paese.', e_kyc_cf: 'Il codice fiscale non è valido o non corrisponde alla data di nascita.', e_kyc_address: 'Inserisci l’indirizzo completo.', e_kyc_doc: 'Inserisci i dati del documento.', e_kyc_doc_expired: 'Il documento è scaduto.', e_kyc_consent: 'Accetta i termini per continuare.', e_password8: 'Password: almeno 8 caratteri con lettere e numeri.',
     currencyErr: 'Questo tavolo usa un’altra valuta.', sessionExp: 'Sessione scaduta, accedi di nuovo.', cardH: 'Paga con carta', cardName: 'Intestatario della carta', payNow: 'Paga', cardSafe: 'Pagamento sicuro con Stripe: i dati della carta non passano dai nostri server.', iban: 'IBAN', ibanHint: 'Conto intestato a te' },
@@ -301,25 +301,30 @@ function personFields() {
   <label class="field">${t('email')}<input name="email" type="email" autocomplete="email" required value="${KD('email')}"></label>
   <label class="field">${t('phone')}<input name="phone" type="tel" autocomplete="tel" required inputmode="tel" placeholder="${c === 'IT' ? '+39 333 123 4567' : '+1 555 123 4567'}" value="${KD('phone')}"></label>
   <label class="field">${t('country')}<select name="country" autocomplete="country">${COUNTRIES.map(([k, n]) => `<option value="${k}" ${k === c ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
-  <label class="field" data-cf>${c === 'IT' ? t('taxCodeIT') : t('taxCode')}<input name="taxCode" autocapitalize="characters" ${c === 'IT' ? 'required minlength="16" maxlength="16" placeholder="RSSMRA85T10A562S"' : 'maxlength="16"'} value="${KD('taxCode')}" style="text-transform:uppercase"></label>
   <label class="field">${t('address')}<input name="address" autocomplete="street-address" required value="${KD('address')}"></label>
-  <div class="grid2"><label class="field">${t('city')}<input name="city" autocomplete="address-level2" required value="${KD('city')}"></label><label class="field">${t('zip')}<input name="zip" autocomplete="postal-code" required inputmode="numeric" value="${KD('zip')}"></label></div>`;
+  <div class="grid2"><label class="field">${t('city')}<input name="city" autocomplete="address-level2" required value="${KD('city')}"></label><label class="field">${t('zip')}<input name="zip" autocomplete="postal-code" required inputmode="numeric" value="${KD('zip')}"></label></div>
+  ${consentField()}`;
+}
+const consentField = () => `<label style="display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:1.4;color:var(--muted)"><input type="checkbox" name="consent" ${S.kycDraft.consent ? 'checked' : ''} required style="width:22px;height:22px;flex:none;accent-color:var(--gold);margin-top:1px">${t('consent')}</label>`;
+// verifica d'identità (al primo prelievo): codice fiscale se residente in Italia + dati del documento
+function idFields() {
+  const it = S.user && S.user.kyc && S.user.kyc.country === 'IT';
+  return `<label class="field">${it ? t('taxCodeIT') : t('taxCode')}<input name="taxCode" autocapitalize="characters" ${it ? 'required minlength="16" maxlength="16" placeholder="RSSMRA85T10A562S"' : 'maxlength="16"'} value="${KD('taxCode')}" style="text-transform:uppercase"></label>` + docFields();
 }
 function docFields() {
   const d = S.kycDraft.docType || 'id';
   return `<label class="field">${t('docType')}<select name="docType">${[['id', t('docId')], ['passport', t('docPassport')], ['license', t('docLicense')]].map(([k, n]) => `<option value="${k}" ${k === d ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
   <label class="field">${t('docNumber')}<input name="docNumber" required minlength="5" autocapitalize="characters" value="${KD('docNumber')}" style="text-transform:uppercase"></label>
-  <label class="field">${t('docExpiry')}<input name="docExpiry" type="date" required min="${new Date().toISOString().slice(0, 10)}" value="${KD('docExpiry')}"></label>
-  <label style="display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:1.4;color:var(--muted)"><input type="checkbox" name="consent" ${S.kycDraft.consent ? 'checked' : ''} required style="width:22px;height:22px;flex:none;accent-color:var(--gold);margin-top:1px">${t('consent')}</label>`;
+  <label class="field">${t('docExpiry')}<input name="docExpiry" type="date" required min="${new Date().toISOString().slice(0, 10)}" value="${KD('docExpiry')}"></label>`;
 }
 function keepDraft(form) { new FormData(form).forEach((v, k) => { if (k !== 'password') S.kycDraft[k] = v; }); S.kycDraft.consent = !!(form.elements.consent && form.elements.consent.checked); }
 function bindCountry(form) {
   const sel = form.elements.country; if (!sel) return;
-  sel.onchange = () => { keepDraft(form); const box = form.querySelector('[data-cf]'); const it = sel.value === 'IT'; box.firstChild.textContent = it ? t('taxCodeIT') : t('taxCode'); const i = box.querySelector('input'); i.required = it; i.minLength = it ? 16 : 0; i.placeholder = it ? 'RSSMRA85T10A562S' : ''; };
+  sel.onchange = () => { keepDraft(form); const box = form.querySelector('[data-cf]'); if (!box) return; const it = sel.value === 'IT'; box.firstChild.textContent = it ? t('taxCodeIT') : t('taxCode'); const i = box.querySelector('input'); i.required = it; i.minLength = it ? 16 : 0; i.placeholder = it ? 'RSSMRA85T10A562S' : ''; };
 }
 const kycPayload = () => Object.assign({}, S.kycDraft, { consent: !!S.kycDraft.consent });
 const errText = (code) => t('e_' + code) !== 'e_' + code ? t('e_' + code) : ({ login: t('errLogin'), taken: t('errTaken'), username: t('errUser'), password: t('e_password8') }[code] || code);
-const steps = (n) => `<div class="steps">${[t('stepAcc'), t('stepMe'), t('stepDoc')].map((l, i) => `<span class="${i + 1 <= n ? 'on' : ''}"><b>${i + 1}</b>${l}</span>`).join('')}</div>`;
+const steps = (n, list) => `<div class="steps">${(list || [t('stepAcc'), t('stepMe')]).map((l, i) => `<span class="${i + 1 <= n ? 'on' : ''}"><b>${i + 1}</b>${l}</span>`).join('')}</div>`;
 
 function renderAuth(err) {
   const signup = S.authTab === 'signup'; const step = signup ? (S.authStep || 1) : 0;
@@ -338,9 +343,9 @@ function renderAuth(err) {
     : step === 1 ? `<label class="field">${t('username')}<input name="username" autocomplete="username" autocapitalize="off" required minlength="3" maxlength="16" value="${KD('username')}"></label>
       <label class="field">${t('password')}<input name="password" type="password" autocomplete="new-password" required minlength="8" value="${esc(S.pw || '')}"><small style="color:var(--dim);font-weight:500">${t('pwHint')}</small></label>
       <label class="field">${t('refCode')}<input name="ref" value="${KD('ref', S.ref || '')}" placeholder="NOVA-…" autocapitalize="characters"></label>`
-    : step === 2 ? personFields() : docFields()}
+    : personFields()}
     <div style="display:flex;gap:8px">${step > 1 ? `<button class="btn btn-dark" type="button" data-back style="min-height:54px">${t('backB')}</button>` : ''}
-    <button class="btn btn-gold btn-block" style="min-height:54px;font-size:16px;flex:1" type="submit">${!signup ? t('enter') : step < 3 ? t('next') : t('createAcc')}</button></div>
+    <button class="btn btn-gold btn-block" style="min-height:54px;font-size:16px;flex:1" type="submit">${!signup ? t('enter') : step < 2 ? t('next') : t('createAcc')}</button></div>
     <p class="footer-note" style="text-align:center;margin:0">${esc(t(S.payMode === 'live' ? 'payLive' : S.payMode === 'test' ? 'payTest' : 'demo'))}</p>
   </form></div>`;
   const form = document.getElementById('authf');
@@ -351,7 +356,7 @@ function renderAuth(err) {
   form.onsubmit = async (e) => {
     e.preventDefault();
     if (!form.checkValidity()) { form.reportValidity(); return; }
-    if (signup && step < 3) {
+    if (signup && step < 2) {
       keepDraft(form); if (step === 1) { S.pw = form.elements.password.value; if (S.pw.length < 8 || !/[A-Za-z]/.test(S.pw) || !/\d/.test(S.pw)) return renderAuth(t('e_password8')); }
       S.authStep = step + 1; renderAuth(); window.scrollTo(0, 0); return;
     }
@@ -367,7 +372,7 @@ function renderAuth(err) {
     } catch (x) {
       btn.disabled = false;
       const c = x.code || '';
-      if (signup) { S.authStep = /^(username|password|taken)$/.test(c) ? 1 : /^kyc_(doc|doc_expired|consent)$/.test(c) ? 3 : /^kyc_/.test(c) ? 2 : step; }
+      if (signup) { S.authStep = /^(username|password|taken)$/.test(c) ? 1 : /^kyc_/.test(c) ? 2 : step; }
       renderAuth(errText(c) || x.message);
     }
   };
@@ -376,31 +381,30 @@ const tzHint = () => { try { return Intl.DateTimeFormat().resolvedOptions().time
 // completamento dati per chi era già iscritto (richiesto prima di usare soldi veri)
 function openKyc(err) {
   if (!S.user || S.user.kyc) return;
-  const step = S.kycStep || 2;
   openSheet(`<div class="grab"></div><h3>${t('kycH')}</h3><p style="margin:0;color:var(--muted);font-size:14px">${t('kycP')}</p>
-  ${steps(step)}${err ? `<div class="err">${esc(err)}</div>` : ''}
-  <form id="kycf" class="kycf" novalidate>${step === 2 ? personFields() : docFields()}
-  <div style="display:flex;gap:8px">${step === 3 ? `<button class="btn btn-dark" type="button" data-kback style="min-height:52px">${t('backB')}</button>` : ''}<button class="btn btn-gold" style="flex:1;min-height:52px" type="submit">${step === 2 ? t('next') : t('kycSave')}</button></div></form>`);
-  const f = document.getElementById('kycf'); bindCountry(f);
-  const kb = f.querySelector('[data-kback]'); if (kb) kb.onclick = () => { keepDraft(f); S.kycStep = 2; openKyc(); };
+  ${err ? `<div class="err">${esc(err)}</div>` : ''}
+  <form id="kycf" class="kycf" novalidate>${personFields()}<button class="btn btn-gold" style="min-height:52px" type="submit">${t('kycSave')}</button></form>`);
+  const f = document.getElementById('kycf');
   f.onsubmit = async (e) => {
     e.preventDefault(); if (!f.checkValidity()) { f.reportValidity(); return; }
-    keepDraft(f); if (step === 2) { S.kycStep = 3; return openKyc(); }
-    try { const r = await api('/kyc', kycPayload()); S.user = r.user; S.kycDraft = {}; S.kycStep = 2; closeSheet(); toast(t('kycDone')); render(); }
-    catch (x) { S.kycStep = /^kyc_(doc|doc_expired|consent)$/.test(x.code) ? 3 : 2; openKyc(errText(x.code)); }
+    keepDraft(f);
+    try { const r = await api('/kyc', kycPayload()); S.user = r.user; S.kycDraft = {}; closeSheet(); toast(t('kycDone')); render(); }
+    catch (x) { openKyc(errText(x.code)); }
   };
 }
-const docsMissing = () => S.user && S.user.kyc && Object.values(S.user.kyc.files || {}).some((x) => !x);
-function docsBanner() { return docsMissing() ? `<div class="card kycban" style="margin:0"><div style="flex:1"><b>${t('docsH')}</b><br><small>${t('docsMissing')}</small></div><button class="btn btn-gold" onclick="openDocs()">${t('upload')}</button></div>` : ''; }
+const docsMissing = () => S.user && S.user.kyc && (!S.user.kyc.idDone || Object.values(S.user.kyc.files || {}).some((x) => !x));
+function docsBanner() { return docsMissing() ? `<div class="card kycban" style="margin:0"><div style="flex:1"><b>${t('idH')}</b><br><small>${t('docsMissing')}</small></div><button class="btn btn-gold" onclick="openDocs()">${t('kycCta')}</button></div>` : ''; }
 function kycBanner() { return S.user && !S.user.kyc ? `<div class="card kycban"><div style="flex:1"><b>${t('kycH')}</b><br><small>${t('kycMissing')}</small></div><button class="btn btn-gold" onclick="openKyc()">${t('kycCta')}</button></div>` : ''; }
 function kycCard() {
   const k = S.user && S.user.kyc; if (!k) return kycBanner();
   const st = { pending: ['kycPending', 'var(--gold-l)'], verified: ['kycVerified', 'var(--win)'], rejected: ['kycRejected', 'var(--red)'] }[k.status] || ['kycPending', 'var(--gold-l)'];
   return `<div class="card" style="margin-top:10px;display:flex;flex-direction:column;gap:4px"><div style="display:flex;justify-content:space-between;align-items:center"><small style="color:var(--dim)">${t('myData')}</small><span class="chip" style="color:${st[1]};border:1px solid currentColor;background:none">${t(st[0])}</span></div>
   <b>${esc(k.firstName)} ${esc(k.lastName)}</b><small style="color:var(--muted)">${esc(k.email)} · ${esc(k.country)}</small>
-  <div class="docrow">${Object.entries(k.files || {}).map(([f, ok]) => `<span class="${ok ? 'ok' : ''}">${ok ? '✓' : '•'} ${t(docLabel(f))}</span>`).join('')}</div>
+  <div class="docrow"><span class="${k.idDone ? 'ok' : ''}">${k.idDone ? '✓' : '•'} ${t('idStep1')}</span>${Object.entries(k.files || {}).map(([f, ok]) => `<span class="${ok ? 'ok' : ''}">${ok ? '✓' : '•'} ${t(docLabel(f))}</span>`).join('')}</div>
   ${docsMissing() ? `<button class="btn btn-gold" style="margin-top:8px" onclick="openDocs()">${t('docsH')}</button>` : `<button class="btn btn-dark" style="margin-top:8px" onclick="openDocs()">${t('docsH')}</button>`}</div>`;
 }
+// usate dai pulsanti nei riquadri (onclick)
+window.openDocs = (...a) => openDocs(...a); window.openKyc = (...a) => openKyc(...a);
 const docLabel = (f) => ({ idFront: 'fIdFront', idBack: 'fIdBack', residence: 'fResidence' }[f]);
 // caricamento dei documenti (foto ridotte nel telefono prima dell'invio)
 function shrink(file) {
@@ -409,8 +413,20 @@ function shrink(file) {
 }
 function openDocs(first, err) {
   const k = S.user && S.user.kyc; if (!k) return openKyc();
+  if (!k.idDone) {
+    openSheet(`<div class="grab"></div><h3>${t('idH')}</h3><p style="margin:0;color:var(--muted);font-size:14px">${t('idP')}</p>${steps(1, [t('idStep1'), t('idStep2')])}${err ? `<div class="err">${esc(err)}</div>` : ''}
+    <form id="idf" class="kycf" novalidate>${idFields()}<button class="btn btn-gold" style="min-height:52px" type="submit">${t('next')}</button></form>`);
+    const f = document.getElementById('idf');
+    f.onsubmit = async (e) => {
+      e.preventDefault(); if (!f.checkValidity()) { f.reportValidity(); return; }
+      keepDraft(f);
+      try { const r = await api('/kyc/identity', { taxCode: S.kycDraft.taxCode, docType: S.kycDraft.docType, docNumber: S.kycDraft.docNumber, docExpiry: S.kycDraft.docExpiry }); S.user = r.user; S.kycDraft = {}; openDocs(true); }
+      catch (x) { openDocs(first, errText(x.code)); }
+    };
+    return;
+  }
   const files = k.files || {};
-  openSheet(`<div class="grab"></div><h3>${t('docsH')}</h3><p style="margin:0;color:var(--muted);font-size:14px">${t('docsP')}</p>${err ? `<div class="err">${esc(err)}</div>` : ''}
+  openSheet(`<div class="grab"></div><h3>${t('docsH')}</h3>${steps(2, [t('idStep1'), t('idStep2')])}<p style="margin:0;color:var(--muted);font-size:14px">${t('docsP')}</p>${err ? `<div class="err">${esc(err)}</div>` : ''}
   ${Object.keys(files).map((f) => `<label class="docslot ${files[f] ? 'ok' : ''}"><span class="di">${files[f] ? '✓' : f === 'residence' ? '🏠' : '🪪'}</span><span style="flex:1"><b>${t(docLabel(f))}</b><small>${f === 'residence' ? t('fResidenceHint') : files[f] ? t('uploaded') : ''}</small></span><span class="btn ${files[f] ? 'btn-dark' : 'btn-gold'}" style="min-height:40px">${files[f] ? t('replace') : t('upload')}</span><input type="file" accept="image/*,application/pdf" data-kind="${f}" hidden></label>`).join('')}
   <button class="btn ${Object.values(files).every(Boolean) ? 'btn-gold' : 'btn-dark'}" data-close style="min-height:50px">${Object.values(files).every(Boolean) ? 'OK' : t('later')}</button>`);
   $sheet.querySelectorAll('input[data-kind]').forEach((inp) => inp.onchange = async () => {
