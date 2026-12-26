@@ -2,10 +2,12 @@
 import * as THREE from 'three';
 import { GLTFLoader } from './vendor/jsm/loaders/GLTFLoader.js';
 
-const D = { ready: false, failed: false, canvas: null, play, mount, dealTo, handPoint, tableLine: 0.62 };
+const D = { ready: false, failed: false, canvas: null, play, mount, dealTo, handPoint, tableLine: 0.62, frame: (dt) => loop(dt) };
 window.PNDealer = D;
 
-let renderer, scene, camera, mixer, model, actions = {}, current = null, raf = 0, bones = {}, t0 = performance.now();
+// orologio: normalmente quello del browser; per girare un video si può guidare a mano (window.PN_FILM)
+const NOW = () => (window.PN_FILM ? window.PN_FILM.t : performance.now());
+let renderer, scene, camera, mixer, model, actions = {}, current = null, raf = 0, bones = {}, t0 = NOW();
 // braccia guidate da me (cinematica inversa): mani appoggiate sul tavolo e gesto di distribuzione verso il posto del giocatore
 let tableY = 0, H = 1, arms = null, deck = null, flick = [], tmpV = new THREE.Vector3();
 const clipPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
@@ -112,7 +114,7 @@ function hands(t) {
   const s = arms.side, z0 = arms.cz + H * 0.17, y = tableY + H * 0.012;
   const L = new THREE.Vector3(arms.cx + s * H * 0.085, y, z0 + H * 0.02);
   let R = new THREE.Vector3(arms.cx - s * H * 0.06, y + H * 0.004, z0 + H * 0.05);
-  const now = performance.now();
+  const now = NOW();
   flick = flick.filter((f) => now < f.t + f.d);
   const f = D.debug ? { x: D.debug.x, t: 0, d: 1 } : flick[0];
   if (f && now >= f.t) {
@@ -133,7 +135,7 @@ function hands(t) {
   if (deck) { deck.position.copy(worldPos(bones.LeftHand)).add(new THREE.Vector3(0, H * 0.012, H * 0.012)); deck.rotation.set(0, s * 0.35, 0); }
 }
 // un gesto di distribuzione per ogni carta: x = -1 (sinistra dello schermo) … +1 (destra)
-function dealTo(list, gap = 85) { let t = Math.max(performance.now(), flick.length ? flick[flick.length - 1].t + flick[flick.length - 1].d : 0); const d = Math.max(240, gap); list.forEach((x) => { flick.push({ x, t, d }); t += d; }); }
+function dealTo(list, gap = 85) { let t = Math.max(NOW(), flick.length ? flick[flick.length - 1].t + flick[flick.length - 1].d : 0); const d = Math.max(240, gap); list.forEach((x) => { flick.push({ x, t, d }); t += d; }); }
 // dove si trova (in % del canvas) la mano destra: da lì partono le carte disegnate nella pagina
 function handPoint() { if (!D.ready || !bones.RightHand) return { x: 0.5, y: 0.7 }; return project(worldPos(bones.RightHand)); }
 function fade(name, dur = 0.35) {
@@ -154,16 +156,17 @@ function size() {
     renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
   }
 }
-function loop() {
-  raf = requestAnimationFrame(loop);
-  if (!D.canvas.isConnected || document.hidden) { clock.getDelta(); return; }
+function loop(manualDt) {
+  if (window.PN_FILM && manualDt === undefined) return; // in modalità film disegna solo D.frame()
+  if (manualDt === undefined) raf = requestAnimationFrame(loop);
+  if (manualDt === undefined && (!D.canvas.isConnected || document.hidden)) { clock.getDelta(); return; }
   size();
   // il mixer non riscrive le ossa se la posa non cambia: rimetto la posa "pulita" prima di aggiornare, poi aggiungo il respiro
   for (const k in bones) if (bones[k].userData.q0) bones[k].quaternion.copy(bones[k].userData.q0);
-  mixer.update(Math.min(0.05, clock.getDelta()));
+  mixer.update(manualDt !== undefined ? manualDt : Math.min(0.05, clock.getDelta()));
   for (const k in bones) (bones[k].userData.q0 = bones[k].userData.q0 || new THREE.Quaternion()).copy(bones[k].quaternion);
   // respiro e piccoli movimenti della testa, sopra qualunque animazione
-  const t = (performance.now() - t0) / 1000, br = Math.sin(t * 1.6);
+  const t = (NOW() - t0) / 1000, br = Math.sin(t * 1.6);
   if (bones.Spine1) bones.Spine1.rotation.x += br * 0.012;
   if (bones.Spine2) bones.Spine2.rotation.x += br * 0.015;
   if (bones.LeftShoulder) bones.LeftShoulder.rotation.z += br * 0.01;
