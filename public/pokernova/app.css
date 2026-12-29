@@ -443,3 +443,41 @@ h1,h2,h3,.sg{font-family:'Space Grotesk',sans-serif}
   .actions .raise .quick{grid-column:1/-1}
   .actions .raise .quick button{min-height:32px}
 }
+/* ── Restyling mobile (mockup R1): carte grandi a ventaglio, punto accanto, bottoni con importo sotto ── */
+.me-cards{position:relative;align-items:flex-end}
+.fan .mc{transform-origin:50% 110%;transition:transform .25s}
+.fan.n2 .mc:nth-child(1){transform:rotate(-8deg)}.fan.n2 .mc:nth-child(2){transform:rotate(7deg) translateY(4px);margin-left:-16px}
+.fan.n3 .mc:nth-child(1){transform:rotate(-9deg)}.fan.n3 .mc:nth-child(3){transform:rotate(9deg)}.fan.n3 .mc+.mc{margin-left:-14px}
+.fan.n4 .mc:nth-child(1){transform:rotate(-10deg) translateY(6px)}.fan.n4 .mc:nth-child(2){transform:rotate(-3deg)}.fan.n4 .mc:nth-child(3){transform:rotate(3deg)}.fan.n4 .mc:nth-child(4){transform:rotate(10deg) translateY(6px)}.fan.n4 .mc+.mc{margin-left:-16px}
+.fan .c,.me-cards .c.lg,.me-cards .c.mdl{justify-content:space-between}.me-cards .c.lg .s,.me-cards .c.mdl .s{align-self:center;line-height:.9;margin-bottom:4px}
+.fan .c{box-shadow:0 12px 26px rgba(0,0,0,.55),inset 0 0 0 1px rgba(0,0,0,.06);background:linear-gradient(180deg,#fff,#EEF0F4)}
+.handpill{position:absolute;right:-10px;top:-12px;transform:translateX(50%);z-index:2;padding:5px 11px;border-radius:999px;background:#3DDC97;color:#04130C;font-size:12px;font-weight:800;white-space:nowrap;box-shadow:0 6px 16px rgba(61,220,151,.4);max-width:44vw;overflow:hidden;text-overflow:ellipsis}
+.me-cards:not(.fan) .handpill{position:static;transform:none;align-self:center;margin-left:8px}
+.actions .btn .amt{display:block;font-family:'Space Grotesk',sans-serif;font-size:15px;font-weight:700;margin-top:2px;opacity:.92}
+.actions .row .btn{line-height:1.1;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.btn-call{background:#1F6FEB;color:#fff;border:0}
+.btn-shine{position:relative;overflow:hidden}
+.btn-shine::after{content:"";position:absolute;top:-20px;bottom:-20px;left:0;width:18px;background:rgba(255,255,255,.28);transform:translateX(-120%) rotate(20deg);animation:shine 2.8s ease-in-out infinite;pointer-events:none}
+@keyframes shine{to{transform:translateX(900%) rotate(20deg)}}
+@media (max-width:700px){
+  .me-area{position:relative;z-index:6;margin-top:-18px;padding:0 10px 4px;gap:10px;align-items:flex-end;flex-wrap:nowrap}
+  .me-area.many{flex-direction:column-reverse;align-items:center;gap:6px;margin-top:-14px}
+  .me-area:not(.many) .me-cards{order:2}
+  .me-cards .c.lg{width:84px;height:118px;font-size:28px;padding:7px 9px;border-radius:12px}.me-cards .c.lg .s{font-size:50px}
+  .me-cards .c.mdl{width:66px;height:92px;font-size:22px;padding:6px 7px;border-radius:10px}.me-cards .c.mdl .s{font-size:36px}
+  .me-cards .c.md{width:48px;height:68px;font-size:18px}
+  .board .c{width:46px;height:64px;font-size:18px;padding:5px 6px;border-radius:9px}.board .c .s{font-size:20px}.board{gap:5px}
+  .herob{padding:4px 12px 4px 4px;margin-bottom:6px}.herob .av svg{width:40px;height:40px}
+  .quick button{min-height:38px}
+  .actions .row .btn{min-height:58px;font-size:16px}
+  .actions .row .btn-red{flex:.9}.actions .row .btn-gold{flex:1.3}
+}
+@media (max-width:360px){.me-cards .c.lg{width:78px;height:110px}.me-cards .c.mdl{width:60px;height:84px}.board .c{width:42px;height:59px}}
+@media (prefers-reduced-motion:reduce){.btn-shine::after{animation:none;display:none}}
+
+/* foto della croupier nelle grafiche (al tavolo resta quella 3D) */
+.hero{min-height:250px}
+.hero>*:not(.hero-girl){position:relative;z-index:1}
+.hero-girl{position:absolute;right:-62px;bottom:0;height:100%;max-height:290px;width:auto;object-fit:cover;object-position:top;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 30%),linear-gradient(180deg,transparent 0,#000 22%);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent 0,#000 30%),linear-gradient(180deg,transparent 0,#000 22%);mask-composite:intersect;pointer-events:none}
+.hero h1{max-width:62%}.hero p{max-width:58%}
+@media (min-width:860px){.hero-girl{right:20px;max-height:360px}.hero{min-height:320px}}

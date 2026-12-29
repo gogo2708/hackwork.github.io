@@ -507,7 +507,7 @@ function viewLobby() {
     <h1>${t('hero1')}<br><span class="gold-text">${t('hero2')}</span></h1>
     <p>${t('heroP')}</p>
     <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-gold" data-solo>${t('playNow')}</button><button class="btn btn-dark" data-tut>${t('howTo')}</button></div>
-    <div class="cards" aria-hidden="true"><div class="pc" style="transform:rotate(-12deg) translate(26px,8px)">A<br>♠</div><div class="pc r" style="transform:rotate(8deg)">K<br>♥</div></div>
+    <img class="hero-girl" src="/pokernova/img/croupier.webp?v=1" alt="" aria-hidden="true">
   </section>
   <div class="sec"><h2>${t('modes')}</h2></div>
   <div class="grid2">
@@ -736,10 +736,10 @@ function renderTable(full) {
       const fixed = L.limit === 'FL' || L.minRaiseTo === L.maxRaiseTo;
       actions = `<div class="tbar-timer"><i id="tmr" style="width:100%"></i></div>
       ${L.canRaise && !fixed ? `<div class="raise"><div class="top"><span>${raiseWord}${L.limit === 'PL' ? ' · Pot Limit' : ''}</span><b id="rv">${fmt(S.raiseTo, cur)}</b></div><input id="rr" type="range" min="${L.minRaiseTo}" max="${L.maxRaiseTo}" step="${cur === 'SC' ? 1 : Math.max(1, Math.round(tb.bb / 10))}" value="${S.raiseTo}" aria-label="${raiseWord}">
-        <div class="quick"><button data-q="half">${t('halfPot')}</button><button data-q="pot">${t('potB')}</button><button data-q="all">${L.limit === 'PL' ? 'Max' : t('allin')}</button></div></div>` : ''}
+        <div class="quick"><button data-q="half">${t('halfPot')}</button><button data-q="tq">¾</button><button data-q="pot">${t('potB')}</button><button data-q="all">${L.limit === 'PL' ? 'Max' : t('allin')}</button></div></div>` : ''}
       <div class="row"><button class="btn btn-red" data-a="fold">${t('fold')}</button>
-      <button class="btn btn-dark" data-a="${L.canCheck ? 'check' : 'call'}">${L.canCheck ? t('check') : t('call') + ' ' + fmtS(L.toCall, cur)}</button>
-      ${L.canRaise ? `<button class="btn btn-gold" data-a="raise" id="rb">${raiseWord} ${fmtS(S.raiseTo, cur)}</button>` : ''}</div>`;
+      <button class="btn btn-call" data-a="${L.canCheck ? 'check' : 'call'}">${L.canCheck ? t('check') : `${t('call')}<span class="amt">${fmtS(L.toCall, cur)}</span>`}</button>
+      ${L.canRaise ? `<button class="btn btn-gold btn-shine" data-a="raise" id="rb">${raiseWord}<span class="amt">${fmtS(S.raiseTo, cur)}</span></button>` : ''}</div>`;
     } else if (!sng && meS.stack <= 0 && !meS.inHand) {
       actions = `<div class="row"><button class="btn btn-gold" data-a="rebuy">${t('rebuy')}</button><button class="btn btn-dark" data-a="leave">${t('leave')}</button></div>`;
     } else if (meS.sittingOut && tb.state !== 'registering') {
@@ -773,7 +773,8 @@ function renderTable(full) {
     const selectable = draw && L && L.draw;
     const myCards = stud ? meS.hole.map((c) => [c, '']).concat((meS.up || []).map((c) => [c, 'up'])) : meS.hole.map((c) => [c, '']);
     const size = myCards.length > 5 ? 'md' : myCards.length > 2 ? 'mdl' : 'lg';
-    mine = `<div class="me-area">${heroBar(tb, meS, cur, showdown, winSeats)}<div class="me-cards">${myCards.map(([c, cl], i) => selectable ? `<button class="cbtn ${S.discards.has(i) ? 'disc' : ''}" data-disc="${i}" aria-pressed="${S.discards.has(i)}">${card(c, size)}</button>` : `<span class="mc ${fxCls('m' + tb.handNo + ':' + i, 'dealin', 700, 380 + i * 120)}">${card(c, size + ' ' + cl + (showdown && winSeats.has(me) ? ' win' : ''))}</span>`).join('')}</div>${tb.myHand ? `<div class="handname"><b>${tb.myHand.split(' · ').map(hn).join(' · ')}</b></div>` : ''}</div>`;
+    const nC = myCards.length; const fan = !selectable && nC <= 4;
+    mine = `<div class="me-area ${nC > 2 ? 'many' : ''}">${heroBar(tb, meS, cur, showdown, winSeats)}<div class="me-cards ${fan ? 'fan n' + nC : ''}">${myCards.map(([c, cl], i) => selectable ? `<button class="cbtn ${S.discards.has(i) ? 'disc' : ''}" data-disc="${i}" aria-pressed="${S.discards.has(i)}">${card(c, size)}</button>` : `<span class="mc ${fxCls('m' + tb.handNo + ':' + i, 'dealin', 700, 380 + i * 120)}">${card(c, size + ' ' + cl + (showdown && winSeats.has(me) ? ' win' : ''))}</span>`).join('')}${tb.myHand ? `<span class="handpill">${tb.myHand.split(' · ').map(hn).join(' · ')}</span>` : ''}</div></div>`;
   }
   const enterKey = 'table:' + tb.id;
   if (meS && !mine) mine = `<div class="me-area">${heroBar(tb, meS, cur, showdown, winSeats)}</div>`;
@@ -827,11 +828,11 @@ function bindTable() {
   $app.querySelectorAll('[data-disc]').forEach((b) => b.onclick = () => { const i = +b.dataset.disc; if (S.discards.has(i)) S.discards.delete(i); else S.discards.add(i); vib(15); renderTable(); });
   $app.querySelectorAll('[data-sit]').forEach((b) => b.onclick = () => openBuyIn(Object.assign({}, tb, { id: tb.id })));
   const r = document.getElementById('rr');
-  const upd = () => { const v = document.getElementById('rv'), rb = document.getElementById('rb'); const w = L.canCheck && tb.street !== 'pre' && tb.street !== 'third' ? t('bet') : t('raise'); if (v) v.textContent = fmt(S.raiseTo, cur); if (rb) rb.textContent = w + ' ' + fmtS(S.raiseTo, cur); if (r) r.value = S.raiseTo; };
+  const upd = () => { const v = document.getElementById('rv'), rb = document.getElementById('rb'); const w = L.canCheck && tb.street !== 'pre' && tb.street !== 'third' ? t('bet') : t('raise'); if (v) v.textContent = fmt(S.raiseTo, cur); if (rb) rb.innerHTML = w + '<span class="amt">' + fmtS(S.raiseTo, cur) + '</span>'; if (r) r.value = S.raiseTo; };
   if (r) r.oninput = () => { S.raiseTo = +r.value; upd(); };
   $app.querySelectorAll('[data-q]').forEach((b) => b.onclick = () => {
     const callAmt = L.toCall; const potAfter = tb.pot + callAmt; const myBet = tb.seats[tb.mySeat].bet;
-    const target = b.dataset.q === 'all' ? L.maxRaiseTo : myBet + callAmt + Math.round(potAfter * (b.dataset.q === 'half' ? 0.5 : 1));
+    const target = b.dataset.q === 'all' ? L.maxRaiseTo : myBet + callAmt + Math.round(potAfter * ({ half: 0.5, tq: 0.75 }[b.dataset.q] || 1));
     S.raiseTo = Math.max(L.minRaiseTo, Math.min(L.maxRaiseTo, target)); upd();
   });
   const ch = document.getElementById('chbtn'); if (ch) ch.onclick = () => { S.chatOpen = true; renderTable(); const l = document.getElementById('chatlog'); if (l) l.scrollTop = 1e6; };
@@ -1052,7 +1053,7 @@ function showTutorial(force) {
   const draw = () => {
     const [h, p, x] = steps[i];
     box.innerHTML = `<div class="box" role="dialog" aria-modal="true" aria-label="Guide"><div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:11px;font-weight:800;letter-spacing:.12em;color:var(--gold)">GUIDE · ${i + 1}/4</span><button class="btn btn-dark" style="min-height:40px;padding:0 14px" id="tskip">${t('tutSkip')} ✕</button></div>
-    <div style="display:flex;gap:14px;align-items:center">${avatar(JESS, 64, '3px solid #E9BC52')}<h2>${h}</h2></div><p>${p}</p>${x}
+    <div style="display:flex;gap:14px;align-items:center"><img src="/pokernova/img/croupier-face.webp?v=1" alt="" width="64" height="64" style="border-radius:50%;border:3px solid #E9BC52;object-fit:cover;flex-shrink:0"><h2>${h}</h2></div><p>${p}</p>${x}
     <div style="display:flex;justify-content:space-between;align-items:center"><div class="dots">${steps.map((_, k) => `<i class="${k === i ? 'on' : ''}"></i>`).join('')}</div>
     <div style="display:flex;gap:8px">${i ? `<button class="btn btn-dark" id="tback">${t('back')}</button>` : ''}<button class="btn btn-gold" id="tnext">${i < 3 ? t('next') : t('letsPlay')}</button></div></div></div>`;
     box.querySelector('#tskip').onclick = done;
